@@ -12,6 +12,9 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useDispatch } from "react-redux";
+import { setAuthState } from "../../redux/slices/authSlice";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const { width, height } = Dimensions.get("window");
 
@@ -50,6 +53,7 @@ const ONBOARDING_DATA = [
 
 export default function OnboardingScreen() {
   const router = useRouter();
+  const dispatch = useDispatch();
   const insets = useSafeAreaInsets();
   const [activeIndex, setActiveIndex] = useState(0);
   const flatListRef = useRef<FlatList>(null);
@@ -78,6 +82,7 @@ export default function OnboardingScreen() {
   };
 
   const handleFinish = () => {
+    dispatch(setAuthState({ isFirstTime: false }));
     router.replace("/auth/signin" as any);
   };
 

@@ -13,6 +13,8 @@ import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import CustomInput from "@/components/ui/CustomInput";
 import CustomButton from "@/components/ui/CustomButton";
+import { useDispatch } from "react-redux";
+import { setAuthState } from "../../redux/slices/authSlice";
 
 export default function SignInScreen() {
   const router = useRouter();
@@ -22,6 +24,7 @@ export default function SignInScreen() {
   const [password, setPassword] = useState("");
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
+  const dispatch = useDispatch();
 
   const handleLogin = () => {
     let isValid = true;
@@ -46,8 +49,7 @@ export default function SignInScreen() {
     }
 
     if (isValid) {
-      // Navigate to the verification multi-step subscription flow on successful login
-      router.push("/subscription" as any);
+      dispatch(setAuthState({ isAuthenticated: true, user: { email } }));
     }
   };
 

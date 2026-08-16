@@ -72,8 +72,8 @@ export default function OTPVerificationScreen() {
   };
 
   const handleFinishSignUp = () => {
-    // Navigate to the verification multi-step subscription flow
-    router.replace("/subscription" as any);
+    // Navigate to the multi-step profile setup flow
+    router.replace("/auth/profile" as any);
   };
 
   const handleResend = () => {
@@ -336,7 +336,7 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   continueBtn: {
-    marginBottom: 12,
+    marginBottom: 16,
   },
   helpBtn: {
     width: "100%",

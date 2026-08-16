@@ -17,7 +17,8 @@ src
 │   │   └──reset-password.tsx
 │   │
 │   ├──(tabs)
-│   │   └──index.tsx
+│   │   └──(home)
+│   │       └──index.tsx
 │   │
 │   └──_layout.tsx
 │ 

@@ -13,6 +13,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import CustomModal from "@/components/ui/CustomModal";
 import CustomButton from "@/components/ui/CustomButton";
+import { useDispatch } from "react-redux";
+import { setAuthState } from "../../redux/slices/authSlice";
 
 const { width } = Dimensions.get("window");
 
@@ -64,6 +66,7 @@ const PLANS_DATA: PlanItem[] = [
 
 export default function PlansScreen() {
   const router = useRouter();
+  const dispatch = useDispatch();
   const insets = useSafeAreaInsets();
 
   const [billingPeriod, setBillingPeriod] = useState<"month" | "annual">("month");
@@ -77,7 +80,7 @@ export default function PlansScreen() {
 
   const handleCloseSuccess = () => {
     setShowSuccessModal(false);
-    // Navigate back to the home screen (index)
+    dispatch(setAuthState({ isSubscribed: true }));
     router.replace("/" as any);
   };
 

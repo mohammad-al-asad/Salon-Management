@@ -1,79 +1,136 @@
-import React, { ComponentProps } from "react";
+import React from "react";
 import {
   TouchableOpacity,
   Text,
-  ActivityIndicator,
   StyleSheet,
-  TouchableOpacityProps,
+  ActivityIndicator,
   ViewStyle,
   TextStyle,
+  TouchableOpacityProps,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 
 interface CustomButtonProps extends TouchableOpacityProps {
   title: string;
-  loading?: boolean;
-  outline?: boolean;
-  iconName?: ComponentProps<typeof Ionicons>["name"];
-  iconPosition?: "left" | "right";
+  onPress: () => void;
+  variant?: "primary" | "secondary" | "outline" | "danger" | "ghost";
+  size?: "small" | "medium" | "large";
+  isLoading?: boolean;
+  disabled?: boolean;
+  style?: ViewStyle;
   buttonStyle?: ViewStyle;
   textStyle?: TextStyle;
+  icon?: React.ReactNode;
+  iconPosition?: "left" | "right";
 }
 
 export default function CustomButton({
   title,
-  loading,
-  outline,
-  iconName,
-  iconPosition = "left",
+  onPress,
+  variant = "primary",
+  size = "medium",
+  isLoading = false,
+  disabled = false,
+  style,
   buttonStyle,
   textStyle,
-  disabled,
-  ...props
+  icon,
+  iconPosition = "left",
+  ...rest
 }: CustomButtonProps) {
-  const isButtonDisabled = disabled || loading;
+  const getVariantStyle = (): ViewStyle => {
+    switch (variant) {
+      case "primary":
+        return styles.primaryContainer;
+      case "secondary":
+        return styles.secondaryContainer;
+      case "outline":
+        return styles.outlineContainer;
+      case "danger":
+        return styles.dangerContainer;
+      case "ghost":
+        return styles.ghostContainer;
+      default:
+        return styles.primaryContainer;
+    }
+  };
+
+  const getVariantTextStyle = (): TextStyle => {
+    switch (variant) {
+      case "primary":
+      case "danger":
+        return styles.primaryText;
+      case "secondary":
+        return styles.secondaryText;
+      case "outline":
+      case "ghost":
+        return styles.outlineText;
+      default:
+        return styles.primaryText;
+    }
+  };
+
+  const getSizeStyle = (): ViewStyle => {
+    switch (size) {
+      case "small":
+        return styles.smallContainer;
+      case "medium":
+        return styles.mediumContainer;
+      case "large":
+        return styles.largeContainer;
+      default:
+        return styles.mediumContainer;
+    }
+  };
+
+  const getSizeTextStyle = (): TextStyle => {
+    switch (size) {
+      case "small":
+        return styles.smallText;
+      case "medium":
+        return styles.mediumText;
+      case "large":
+        return styles.largeText;
+      default:
+        return styles.mediumText;
+    }
+  };
 
   return (
     <TouchableOpacity
       style={[
-        styles.button,
-        outline ? styles.outlineButton : styles.primaryButton,
-        isButtonDisabled && styles.disabledButton,
+        styles.container,
+        getVariantStyle(),
+        getSizeStyle(),
+        (disabled || isLoading) && styles.disabledContainer,
+        style,
         buttonStyle,
       ]}
-      disabled={isButtonDisabled}
+      onPress={onPress}
+      disabled={disabled || isLoading}
       activeOpacity={0.8}
-      {...props}
+      {...rest}
     >
-      {loading ? (
-        <ActivityIndicator color={outline ? "#635BFF" : "#FFFFFF"} size="small" />
+      {isLoading ? (
+        <ActivityIndicator
+          color={
+            variant === "outline" || variant === "ghost" ? "#2B63E1" : "#FFFFFF"
+          }
+          size="small"
+        />
       ) : (
         <>
-          {iconName && iconPosition === "left" && (
-            <Ionicons
-              name={iconName as any}
-              size={18}
-              color={outline ? "#635BFF" : "#FFFFFF"}
-              style={styles.leftIcon}
-            />
-          )}
+          {icon && iconPosition === "left" && icon}
           <Text
             style={[
               styles.text,
-              outline ? styles.outlineText : styles.primaryText,
+              getVariantTextStyle(),
+              getSizeTextStyle(),
               textStyle,
             ]}
           >
             {title}
           </Text>
-          {iconName && iconPosition === "right" && (
-            <Ionicons
-              name={iconName as any}
-              size={18}
-              color={outline ? "#635BFF" : "#FFFFFF"}
-              style={styles.rightIcon}
-            />
-          )}
+          {icon && iconPosition === "right" && icon}
         </>
       )}
     </TouchableOpacity>
@@ -81,41 +138,64 @@ export default function CustomButton({
 }
 
 const styles = StyleSheet.create({
-  button: {
-    width: "100%",
-    height: 48,
-    borderRadius: 12,
+  container: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
+    borderRadius: 12,
+    gap: 8,
+  },
+  primaryContainer: {
+    backgroundColor: "#2B63E1",
+  },
+  secondaryContainer: {
+    backgroundColor: "#F3F4F6",
+  },
+  outlineContainer: {
+    backgroundColor: "transparent",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  dangerContainer: {
+    backgroundColor: "#EF4444",
+  },
+  ghostContainer: {
+    backgroundColor: "transparent",
+  },
+  smallContainer: {
+    paddingVertical: 8,
     paddingHorizontal: 16,
   },
-  primaryButton: {
-    backgroundColor: "#635BFF",
+  mediumContainer: {
+    paddingVertical: 14,
+    paddingHorizontal: 24,
   },
-  outlineButton: {
-    backgroundColor: "transparent",
-    borderWidth: 1.5,
-    borderColor: "#635BFF",
-  },
-  disabledButton: {
-    opacity: 0.5,
+  largeContainer: {
+    paddingVertical: 18,
+    paddingHorizontal: 32,
   },
   text: {
-    fontSize: 15,
     fontWeight: "600",
-    fontFamily: "System",
   },
   primaryText: {
     color: "#FFFFFF",
   },
+  secondaryText: {
+    color: "#1F2937",
+  },
   outlineText: {
-    color: "#635BFF",
+    color: "#111827",
   },
-  leftIcon: {
-    marginRight: 8,
+  smallText: {
+    fontSize: 14,
   },
-  rightIcon: {
-    marginLeft: 8,
+  mediumText: {
+    fontSize: 16,
+  },
+  largeText: {
+    fontSize: 18,
+  },
+  disabledContainer: {
+    opacity: 0.6,
   },
 });
