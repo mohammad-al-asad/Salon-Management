@@ -24,25 +24,33 @@ export default function DrawerLayout() {
       <Drawer.Screen
         name="(tabs)"
         options={{
-          drawerLabel: "Dashboard & Tabs",
+          drawerLabel: "Dashboards",
           title: "Accountant Portal",
           drawerIcon: ({ color }) => <Ionicons name="grid-outline" size={22} color={color} />,
         }}
       />
+      <Drawer.Screen
+        name="salons"
+        options={{
+          drawerLabel: "Salons & Invitations",
+          title: "Salons & Invitations",
+          drawerIcon: ({ color }) => <Ionicons name="business-outline" size={22} color={color} />,
+        }}
+      />
+        <Drawer.Screen
+          name="notifications"
+          options={{
+            drawerLabel: "Notifications",
+            title: "Alerts & Notifications",
+            drawerIcon: ({ color }) => <Ionicons name="notifications-outline" size={22} color={color} />,
+          }}
+        />
       <Drawer.Screen
         name="profile"
         options={{
           drawerLabel: "Profile & Settings",
           title: "Accountant Profile",
           drawerIcon: ({ color }) => <Ionicons name="person-circle-outline" size={22} color={color} />,
-        }}
-      />
-      <Drawer.Screen
-        name="notifications"
-        options={{
-          drawerLabel: "Notifications",
-          title: "Alerts & Notifications",
-          drawerIcon: ({ color }) => <Ionicons name="notifications-outline" size={22} color={color} />,
         }}
       />
     </Drawer>

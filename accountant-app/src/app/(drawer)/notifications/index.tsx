@@ -15,217 +15,224 @@ import { DrawerNavigationProp } from "@react-navigation/drawer";
 import {
   NOTIFICATIONS_DATA,
   NotificationItem,
-} from "@/data/mockAccountantData";
+} from "@/data/notificationsData";
 
 export default function NotificationsScreen() {
   const router = useRouter();
   const navigation = useNavigation<DrawerNavigationProp<any>>();
 
-  const [activeFilter, setActiveFilter] = useState<"All" | "Unread" | "Approvals" | "Compliance & Tax" | "System">("All");
+  const [filter, setFilter] = useState<"All" | "Unread" | "Read">("All");
   const [notifications, setNotifications] = useState<NotificationItem[]>(NOTIFICATIONS_DATA);
 
-  const filteredNotifications = notifications.filter((item) => {
-    if (activeFilter === "Unread") return !item.isRead;
-    if (activeFilter === "Approvals") return item.category === "Approvals";
-    if (activeFilter === "Compliance & Tax") return item.category === "Compliance & Tax";
-    if (activeFilter === "System") return item.category === "System";
-    return true;
-  });
-
-  const unreadCount = notifications.filter((n) => !n.isRead).length;
-
-  const handleMarkAllRead = () => {
+  const markAllAsRead = () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
     Alert.alert("Completed", "All notifications marked as read.");
   };
 
-  const handleToggleRead = (id: string) => {
+  const deleteNotification = (id: string) => {
+    setNotifications((prev) => prev.filter((n) => n.id !== id));
+  };
+
+  const toggleReadStatus = (id: string) => {
     setNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, isRead: !n.isRead } : n))
     );
   };
 
-  const handleDeleteNotification = (id: string) => {
-    setNotifications((prev) => prev.filter((n) => n.id !== id));
+  const filteredNotifications = notifications.filter((n) => {
+    if (filter === "Unread") return !n.isRead;
+    if (filter === "Read") return n.isRead;
+    return true;
+  });
+
+  const unreadCount = notifications.filter((n) => !n.isRead).length;
+
+  const getTypeStyle = (type: NotificationItem["type"]) => {
+    switch (type) {
+      case "error":
+        return {
+          bg: "#FFF1F2",
+          border: "#FFE4E6",
+          iconBg: "#FFFFFF",
+          iconColor: "#F43F5E",
+          iconName: "alert-circle",
+        };
+      case "warning":
+        return {
+          bg: "#FFFBEB",
+          border: "#FEF3C7",
+          iconBg: "#FFFFFF",
+          iconColor: "#F59E0B",
+          iconName: "warning",
+        };
+      case "success":
+        return {
+          bg: "#F0FDF4",
+          border: "#DCFCE7",
+          iconBg: "#FFFFFF",
+          iconColor: "#10B981",
+          iconName: "checkmark-circle",
+        };
+      case "info":
+      default:
+        return {
+          bg: "#EEECFF",
+          border: "#E0E7FF",
+          iconBg: "#FFFFFF",
+          iconColor: "#635BFF",
+          iconName: "information-circle",
+        };
+    }
   };
 
   return (
     <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
 
-      {/* Header */}
+      {/* Screen Header */}
       <View style={styles.header}>
-        {/* Centered Title Wrap */}
-        <View style={styles.headerTitleWrap}>
-          <Text style={styles.headerTitle}>Notifications</Text>
-          {unreadCount > 0 && (
-            <View style={styles.unreadCountBadge}>
-              <Text style={styles.unreadCountText}>{unreadCount}</Text>
-            </View>
-          )}
-        </View>
-
-        <TouchableOpacity
-          style={styles.drawerToggle}
-          onPress={() => navigation.openDrawer()}
-          activeOpacity={0.7}
-        >
-          <Ionicons name="menu-outline" size={26} color="#1F2937" />
-        </TouchableOpacity>
-
-        {unreadCount > 0 ? (
+        <View style={styles.headerLeft}>
           <TouchableOpacity
-            style={styles.markReadBtn}
-            onPress={handleMarkAllRead}
+            style={styles.drawerToggle}
+            onPress={() => navigation.openDrawer()}
             activeOpacity={0.7}
           >
-            <Text style={styles.markReadText}>Mark All Read</Text>
+            <Ionicons name="menu-outline" size={26} color="#1F2937" />
           </TouchableOpacity>
-        ) : (
-          <View style={{ width: 80 }} />
+          <View>
+            <Text style={styles.headerSub}>ACCOUNTANT ALERTS</Text>
+            <Text style={styles.headerTitle}>Notifications</Text>
+          </View>
+        </View>
+
+        {unreadCount > 0 && (
+          <TouchableOpacity
+            style={styles.markAllBtn}
+            onPress={markAllAsRead}
+            activeOpacity={0.8}
+          >
+            <Text style={styles.markAllBtnText}>Mark All Read</Text>
+          </TouchableOpacity>
         )}
       </View>
-
-      {/* Category Filter Pills */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.filterScroll}
-        contentContainerStyle={styles.filterContent}
-      >
-        {(["All", "Unread", "Approvals", "Compliance & Tax", "System"] as const).map(
-          (filter) => (
-            <TouchableOpacity
-              key={filter}
-              style={[
-                styles.filterPill,
-                activeFilter === filter && styles.filterPillActive,
-              ]}
-              onPress={() => setActiveFilter(filter)}
-              activeOpacity={0.8}
-            >
-              <Text
-                style={[
-                  styles.filterPillText,
-                  activeFilter === filter && styles.filterPillTextActive,
-                ]}
-              >
-                {filter === "Unread" ? `Unread (${unreadCount})` : filter}
-              </Text>
-            </TouchableOpacity>
-          )
-        )}
-      </ScrollView>
 
       <ScrollView
         style={{ backgroundColor: "#F9FAFB" }}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {filteredNotifications.length === 0 ? (
-          <View style={styles.emptyCard}>
-            <Ionicons name="notifications-off-outline" size={48} color="#9CA3AF" />
-            <Text style={styles.emptyCardTitle}>No notifications</Text>
-            <Text style={styles.emptyCardSub}>
-              You have reviewed all alerts for this category.
-            </Text>
-          </View>
-        ) : (
-          filteredNotifications.map((item) => (
-            <View
-              key={item.id}
-              style={[
-                styles.notifCard,
-                !item.isRead && styles.notifCardUnread,
-              ]}
-            >
-              <View style={styles.notifTopRow}>
-                <View style={styles.notifCategoryWrap}>
-                  <View
-                    style={[
-                      styles.iconCircle,
-                      item.priority === "high"
-                        ? styles.iconHigh
-                        : item.priority === "medium"
-                        ? styles.iconMed
-                        : styles.iconLow,
-                    ]}
-                  >
-                    <Ionicons
-                      name={
-                        item.category === "Approvals"
-                          ? "cash-outline"
-                          : item.category === "Compliance & Tax"
-                          ? "calculator-outline"
-                          : "shield-outline"
-                      }
-                      size={18}
-                      color={
-                        item.priority === "high"
-                          ? "#EF4444"
-                          : item.priority === "medium"
-                          ? "#F59E0B"
-                          : "#635BFF"
-                      }
-                    />
-                  </View>
-                  <View style={styles.categoryBadge}>
-                    <Text style={styles.categoryBadgeText}>{item.category}</Text>
-                  </View>
-                </View>
+        {/* Banner Greeting matching web */}
+        <View style={styles.bannerContainer}>
+          <Text style={styles.bannerDescription}>
+            Review and manage your accountant compliance alerts, payroll approvals, and budget status.
+          </Text>
+        </View>
 
-                <View style={styles.topRightRow}>
-                  {!item.isRead && <View style={styles.unreadDot} />}
-                  <Text style={styles.timestampText}>{item.timestamp}</Text>
-                </View>
+        {/* Filter Pills Bar */}
+        <View style={styles.filterBar}>
+          {(["All", "Unread", "Read"] as const).map((tab) => {
+            const isActive = filter === tab;
+            const count =
+              tab === "Unread"
+                ? unreadCount
+                : tab === "Read"
+                ? notifications.filter((n) => n.isRead).length
+                : notifications.length;
+
+            return (
+              <TouchableOpacity
+                key={tab}
+                style={[styles.filterTab, isActive && styles.filterTabActive]}
+                onPress={() => setFilter(tab)}
+                activeOpacity={0.8}
+              >
+                <Text
+                  style={[
+                    styles.filterTabText,
+                    isActive && styles.filterTabTextActive,
+                  ]}
+                >
+                  {tab} ({count})
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+        {/* Notifications List */}
+        <View style={styles.notifList}>
+          {filteredNotifications.length === 0 ? (
+            <View style={styles.emptyState}>
+              <View style={styles.emptyIconCircle}>
+                <Ionicons name="notifications-outline" size={28} color="#9CA3AF" />
               </View>
-
-              <Text style={styles.notifTitle}>{item.title}</Text>
-              <Text style={styles.notifMessage}>{item.message}</Text>
-
-              {/* Action Buttons */}
-              <View style={styles.notifFooter}>
-                {item.actionRoute && item.actionText ? (
-                  <TouchableOpacity
-                    style={styles.actionBtn}
-                    onPress={() => {
-                      handleToggleRead(item.id);
-                      router.push(item.actionRoute as any);
-                    }}
-                    activeOpacity={0.8}
-                  >
-                    <Text style={styles.actionBtnText}>{item.actionText}</Text>
-                    <Ionicons name="arrow-forward" size={14} color="#635BFF" style={{ marginLeft: 4 }} />
-                  </TouchableOpacity>
-                ) : (
-                  <View />
-                )}
-
-                <View style={styles.footerOptions}>
-                  <TouchableOpacity
-                    style={styles.optionBtn}
-                    onPress={() => handleToggleRead(item.id)}
-                    activeOpacity={0.7}
-                  >
-                    <Ionicons
-                      name={item.isRead ? "mail-unread-outline" : "mail-open-outline"}
-                      size={18}
-                      color="#6B7280"
-                    />
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    style={styles.optionBtn}
-                    onPress={() => handleDeleteNotification(item.id)}
-                    activeOpacity={0.7}
-                  >
-                    <Ionicons name="trash-outline" size={18} color="#EF4444" />
-                  </TouchableOpacity>
-                </View>
-              </View>
+              <Text style={styles.emptyTitle}>No notifications found</Text>
+              <Text style={styles.emptySubtitle}>Everything is up to date!</Text>
             </View>
-          ))
-        )}
+          ) : (
+            filteredNotifications.map((notif) => {
+              const typeSty = getTypeStyle(notif.type);
+
+              return (
+                <View
+                  key={notif.id}
+                  style={[
+                    styles.notifCard,
+                    {
+                      backgroundColor: typeSty.bg,
+                      borderColor: typeSty.border,
+                      opacity: notif.isRead ? 0.85 : 1,
+                    },
+                  ]}
+                >
+                  {/* Status Icon */}
+                  <View style={[styles.iconWrap, { backgroundColor: typeSty.iconBg }]}>
+                    <Ionicons
+                      name={typeSty.iconName as any}
+                      size={20}
+                      color={typeSty.iconColor}
+                    />
+                  </View>
+
+                  {/* Content Detail */}
+                  <View style={styles.cardContent}>
+                    <View style={styles.titleRow}>
+                      <Text style={styles.cardTitle}>{notif.title}</Text>
+                      {!notif.isRead && <View style={styles.unreadDot} />}
+                    </View>
+
+                    <Text style={styles.salonName}>{notif.salon}</Text>
+                    <Text style={styles.descriptionText}>{notif.description}</Text>
+                    <Text style={styles.timeText}>{notif.time}</Text>
+                  </View>
+
+                  {/* Action Icons (Toggle Read & Delete) */}
+                  <View style={styles.actionsCol}>
+                    <TouchableOpacity
+                      style={styles.actionBtn}
+                      onPress={() => toggleReadStatus(notif.id)}
+                      activeOpacity={0.7}
+                    >
+                      <Ionicons
+                        name={notif.isRead ? "mail-unread-outline" : "checkmark-circle-outline"}
+                        size={16}
+                        color={notif.isRead ? "#6B7280" : "#10B981"}
+                      />
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={styles.actionBtn}
+                      onPress={() => deleteNotification(notif.id)}
+                      activeOpacity={0.7}
+                    >
+                      <Ionicons name="trash-outline" size={16} color="#EF4444" />
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              );
+            })
+          )}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -235,94 +242,177 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#FFFFFF",
-    paddingTop: 10,
   },
   header: {
-    height: 52,
     flexDirection: "row",
-    alignItems: "center",
     justifyContent: "space-between",
+    alignItems: "center",
     paddingHorizontal: 16,
-    backgroundColor: "#FFFFFF",
+    paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: "#F3F4F6",
+    backgroundColor: "#FFFFFF",
+  },
+  headerLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    flex: 1,
   },
   drawerToggle: {
     padding: 6,
-    zIndex: 1,
+    marginRight: 8,
+    borderRadius: 8,
   },
-  headerTitleWrap: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
+  headerSub: {
+    fontSize: 9,
+    fontWeight: "700",
+    color: "#6B7280",
+    letterSpacing: 0.5,
+    textTransform: "uppercase",
   },
   headerTitle: {
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: "800",
     color: "#111827",
   },
-  unreadCountBadge: {
-    backgroundColor: "#635BFF",
-    paddingHorizontal: 6,
-    paddingVertical: 2,
+  markAllBtn: {
+    backgroundColor: "#EEECFF",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
     borderRadius: 10,
-    marginLeft: 6,
+    borderWidth: 1,
+    borderColor: "#635BFF",
   },
-  unreadCountText: {
-    fontSize: 10,
-    fontWeight: "700",
-    color: "#FFFFFF",
-  },
-  markReadBtn: {
-    padding: 6,
-    zIndex: 1,
-  },
-  markReadText: {
-    fontSize: 12,
+  markAllBtnText: {
+    fontSize: 11,
     fontWeight: "700",
     color: "#635BFF",
   },
-  filterScroll: {
-    height: 52,
-    flexGrow: 0,
-    backgroundColor: "#FFFFFF",
-    borderBottomWidth: 1,
-    borderBottomColor: "#E5E7EB",
-  },
-  filterContent: {
+  scrollContent: {
     paddingHorizontal: 16,
-    paddingVertical: 8,
-    alignItems: "center",
+    paddingTop: 14,
+    paddingBottom: 40,
+    gap: 14,
   },
-  filterPill: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+  bannerContainer: {
+    backgroundColor: "#FFFFFF",
     borderRadius: 14,
-    backgroundColor: "#F3F4F6",
-    marginRight: 8,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
   },
-  filterPillActive: {
+  bannerDescription: {
+    fontSize: 12,
+    color: "#4B5563",
+    lineHeight: 18,
+  },
+  filterBar: {
+    flexDirection: "row",
+    gap: 8,
+  },
+  filterTab: {
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 10,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  filterTabActive: {
     backgroundColor: "#635BFF",
+    borderColor: "#635BFF",
   },
-  filterPillText: {
+  filterTabText: {
     fontSize: 12,
     fontWeight: "600",
     color: "#4B5563",
   },
-  filterPillTextActive: {
+  filterTabTextActive: {
     color: "#FFFFFF",
+    fontWeight: "700",
   },
-  scrollContent: {
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 36,
+  notifList: {
+    gap: 12,
   },
-  emptyCard: {
+  notifCard: {
+    flexDirection: "row",
+    borderRadius: 16,
+    padding: 14,
+    borderWidth: 1,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.03,
+    shadowRadius: 3,
+    elevation: 1,
+  },
+  iconWrap: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 12,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 1,
+  },
+  cardContent: {
+    flex: 1,
+    marginRight: 8,
+  },
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 2,
+  },
+  cardTitle: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: "#111827",
+    flexShrink: 1,
+  },
+  unreadDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: "#EF4444",
+    marginLeft: 6,
+  },
+  salonName: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#635BFF",
+    marginBottom: 4,
+  },
+  descriptionText: {
+    fontSize: 11,
+    color: "#4B5563",
+    lineHeight: 16,
+    marginBottom: 6,
+  },
+  timeText: {
+    fontSize: 10,
+    color: "#9CA3AF",
+    fontWeight: "600",
+  },
+  actionsCol: {
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingLeft: 4,
+  },
+  actionBtn: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  emptyState: {
     backgroundColor: "#FFFFFF",
     borderRadius: 16,
     padding: 36,
@@ -330,125 +420,24 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderWidth: 1,
     borderColor: "#E5E7EB",
-    marginTop: 40,
   },
-  emptyCardTitle: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: "#111827",
-    marginTop: 12,
-  },
-  emptyCardSub: {
-    fontSize: 12,
-    color: "#6B7280",
-    marginTop: 4,
-    textAlign: "center",
-  },
-  notifCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 14,
-    padding: 14,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-  },
-  notifCardUnread: {
-    borderColor: "#635BFF",
-    backgroundColor: "#FFFFFF",
-    borderLeftWidth: 4,
-    borderLeftColor: "#635BFF",
-  },
-  notifTopRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 8,
-  },
-  notifCategoryWrap: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  iconCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+  emptyIconCircle: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: "#F3F4F6",
     alignItems: "center",
     justifyContent: "center",
-    marginRight: 8,
+    marginBottom: 10,
   },
-  iconHigh: {
-    backgroundColor: "#FEF2F2",
-  },
-  iconMed: {
-    backgroundColor: "#FFFBEB",
-  },
-  iconLow: {
-    backgroundColor: "#EEECFF",
-  },
-  categoryBadge: {
-    backgroundColor: "#F3F4F6",
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 6,
-  },
-  categoryBadgeText: {
-    fontSize: 10,
-    fontWeight: "600",
-    color: "#4B5563",
-  },
-  topRightRow: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  unreadDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: "#635BFF",
-    marginRight: 6,
-  },
-  timestampText: {
-    fontSize: 11,
-    color: "#9CA3AF",
-  },
-  notifTitle: {
+  emptyTitle: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#111827",
-    marginBottom: 4,
+    color: "#374151",
   },
-  notifMessage: {
-    fontSize: 12,
-    color: "#6B7280",
-    lineHeight: 18,
-    marginBottom: 12,
-  },
-  notifFooter: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    borderTopWidth: 1,
-    borderTopColor: "#F3F4F6",
-    paddingTop: 10,
-  },
-  actionBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#EEECFF",
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
-  },
-  actionBtnText: {
+  emptySubtitle: {
     fontSize: 11,
-    fontWeight: "700",
-    color: "#635BFF",
-  },
-  footerOptions: {
-    flexDirection: "row",
-    gap: 8,
-  },
-  optionBtn: {
-    padding: 4,
+    color: "#9CA3AF",
+    marginTop: 2,
   },
 });
