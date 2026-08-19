@@ -6,6 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Alert,
+  Image,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -21,62 +22,74 @@ interface DrawerItem {
 const mainItems: DrawerItem[] = [
   { label: "Dashboard", icon: "grid-outline", route: "/" },
   { label: "Appointments", icon: "calendar-outline", route: "/calendar" },
-  { label: "Clients", icon: "people-outline", route: "/staff" },
-  { label: "Salaries", icon: "card-outline", route: "/salaries", isPlaceholder: true },
+  { label: "Team", icon: "people-outline", route: "/team" },
+  { label: "Salaries", icon: "card-outline", route: "/team/salaries" },
   { label: "Services", icon: "cut-outline", route: "/services", isPlaceholder: true },
-  { label: "Inventory", icon: "cube-outline", route: "/statistics" },
-  { label: "Financial", icon: "bar-chart-outline", route: "/finance" },
-  { label: "Social Media", icon: "globe-outline", route: "/social-media", isPlaceholder: true },
-  { label: "Worked Shifts", icon: "time-outline", route: "/worked-shifts", isPlaceholder: true },
+  { label: "Products", icon: "bag-handle-outline", route: "/products", isPlaceholder: true },
+  { label: "Accounting", icon: "calculator-outline", route: "/accounting", isPlaceholder: true },
+  { label: "Roles", icon: "shield-checkmark-outline", route: "/roles", isPlaceholder: true },
 ];
 
 const otherItems: DrawerItem[] = [
-  { label: "Files", icon: "folder-outline", route: "/files", isPlaceholder: true },
-  { label: "Roles", icon: "shield-checkmark-outline", route: "/roles", isPlaceholder: true },
-  { label: "Support", icon: "help-circle-outline", route: "/support", isPlaceholder: true },
+  { label: "Notifications", icon: "notifications-outline", route: "/notifications", isPlaceholder: true },
+  { label: "Social", icon: "chatbubbles-outline", route: "/social", isPlaceholder: true },
+  { label: "Files", icon: "document-text-outline", route: "/files", isPlaceholder: true },
   { label: "Settings", icon: "settings-outline", route: "/settings", isPlaceholder: true },
+  { label: "Support", icon: "help-circle-outline", route: "/support", isPlaceholder: true },
 ];
 
-export default function CustomDrawerContent(props: any) {
+export default function CustomDrawerContent({ navigation }: any) {
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
   const router = useRouter();
-  const { navigation } = props;
-
-  const isActive = (item: DrawerItem) => {
-    if (item.isPlaceholder) return false;
-    if (item.route === "/") {
-      return pathname === "/" || pathname === "/index";
-    }
-    return pathname.startsWith(item.route);
-  };
 
   const handlePress = (item: DrawerItem) => {
+    navigation.closeDrawer();
     if (item.isPlaceholder) {
-      navigation.closeDrawer();
-      Alert.alert("Coming Soon", `${item.label} module is under development.`);
-    } else {
-      router.push(item.route as any);
-      navigation.closeDrawer();
+      Alert.alert(
+        "Coming Soon",
+        `The ${item.label} feature is currently under development.`,
+        [{ text: "OK" }]
+      );
+      return;
+    }
+
+    if (item.route === "/") {
+      router.replace("/(drawer)/(tabs)/(home)" as any);
+    } else if (item.route === "/calendar") {
+      router.replace("/(drawer)/(tabs)/calendar" as any);
+    } else if (item.route === "/team") {
+      router.replace("/(drawer)/(tabs)/team" as any);
+    } else if (item.route === "/team/salaries") {
+      router.push("/(drawer)/(tabs)/team/salaries" as any);
     }
   };
 
   const renderItem = (item: DrawerItem) => {
-    const active = isActive(item);
+    // Check if the current route matches this item
+    let isActive = false;
+    if (item.route === "/" && (pathname === "/" || pathname.includes("(home)"))) {
+      isActive = true;
+    } else if (item.route === "/calendar" && pathname.includes("calendar")) {
+      isActive = true;
+    } else if (item.route === "/team" && pathname.includes("team")) {
+      isActive = true;
+    }
+
     return (
       <TouchableOpacity
         key={item.label}
-        style={[styles.itemContainer, active && styles.itemContainerActive]}
+        style={[styles.itemContainer, isActive && styles.itemContainerActive]}
         onPress={() => handlePress(item)}
         activeOpacity={0.7}
       >
         <Ionicons
-          name={item.icon as any}
+          name={item.icon}
           size={20}
-          color={active ? "#FFFFFF" : "#4B5563"}
+          color={isActive ? "#FFFFFF" : "#6B7280"}
           style={styles.itemIcon}
         />
-        <Text style={[styles.itemText, active && styles.itemTextActive]}>
+        <Text style={[styles.itemText, isActive && styles.itemTextActive]}>
           {item.label}
         </Text>
       </TouchableOpacity>
@@ -88,7 +101,11 @@ export default function CustomDrawerContent(props: any) {
       {/* Brand Header */}
       <View style={styles.headerRow}>
         <View style={styles.brandContainer}>
-          <Ionicons name="cloudy-outline" size={24} color="#5C55FF" style={styles.brandIcon} />
+          <Image
+            source={require("../../assets/app/transparentIcon.png")}
+            style={styles.brandIcon}
+            resizeMode="contain"
+          />
           <Text style={styles.brandText}>GlamPro</Text>
         </View>
         <TouchableOpacity
@@ -136,6 +153,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   brandIcon: {
+    width: 28,
+    height: 28,
     marginRight: 8,
   },
   brandText: {

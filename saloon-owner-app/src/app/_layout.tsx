@@ -1,11 +1,51 @@
 import { Stack } from "expo-router";
-import { useFonts, Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold } from "@expo-google-fonts/manrope";
+import {
+  useFonts,
+  Manrope_400Regular,
+  Manrope_500Medium,
+  Manrope_600SemiBold,
+  Manrope_700Bold,
+} from "@expo-google-fonts/manrope";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
-import { KeyboardProvider } from "react-native-keyboard-controller";
+import { Provider, useSelector } from "react-redux";
+import { PersistGate } from "redux-persist/integration/react";
+import { store, persistor, RootState } from "../redux/store";
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
+
+function RootLayoutNav() {
+  const { isFirstTime, isAuthenticated, isSubscribed } = useSelector(
+    (state: RootState) => state.auth
+  );
+
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Protected guard={isFirstTime}>
+        <Stack.Screen name="onboarding" />
+      </Stack.Protected>
+
+      <Stack.Protected guard={!isFirstTime && !isAuthenticated}>
+        <Stack.Screen name="auth/signin" />
+        <Stack.Screen name="auth/signup" />
+        <Stack.Screen name="auth/forgot-password" />
+        <Stack.Screen name="auth/otp-verification" />
+        <Stack.Screen name="auth/reset-password" />
+        <Stack.Screen name="auth/profile" />
+      </Stack.Protected>
+
+      <Stack.Protected guard={!isFirstTime && isAuthenticated && !isSubscribed}>
+        <Stack.Screen name="subscription/index" />
+        <Stack.Screen name="subscription/plans" />
+      </Stack.Protected>
+
+      <Stack.Protected guard={!isFirstTime && isAuthenticated && isSubscribed}>
+        <Stack.Screen name="(drawer)" />
+      </Stack.Protected>
+    </Stack>
+  );
+}
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
@@ -26,10 +66,10 @@ export default function RootLayout() {
   }
 
   return (
-    <KeyboardProvider>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(drawer)" />
-      </Stack>
-    </KeyboardProvider>
+    <Provider store={store}>
+      <PersistGate loading={null} persistor={persistor}>
+        <RootLayoutNav />
+      </PersistGate>
+    </Provider>
   );
 }

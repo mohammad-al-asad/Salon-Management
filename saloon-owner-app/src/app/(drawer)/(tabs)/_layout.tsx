@@ -5,7 +5,7 @@ export default function TabLayout() {
   const pathname = usePathname();
   const isRootTab =
     pathname === "/" ||
-    pathname === "/staff" ||
+    pathname === "/team" ||
     pathname === "/calendar" ||
     pathname === "/finance" ||
     pathname === "/statistics";
@@ -31,10 +31,9 @@ export default function TabLayout() {
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger
-        name="staff"
-
+        name="team"
       >
-        <NativeTabs.Trigger.Label>Staff</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>Team</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="person.2" md="people" />
       </NativeTabs.Trigger>
 
