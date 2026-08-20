@@ -24,16 +24,17 @@ const mainItems: DrawerItem[] = [
   { label: "Appointments", icon: "calendar-outline", route: "/calendar" },
   { label: "Team", icon: "people-outline", route: "/team" },
   { label: "Salaries", icon: "card-outline", route: "/team/salaries" },
-  { label: "Services", icon: "cut-outline", route: "/services", isPlaceholder: true },
+  { label: "Services", icon: "cut-outline", route: "/services" },
   { label: "Products", icon: "bag-handle-outline", route: "/products", isPlaceholder: true },
-  { label: "Accounting", icon: "calculator-outline", route: "/accounting", isPlaceholder: true },
+  { label: "Financial", icon: "calculator-outline", route: "/finance" },
   { label: "Roles", icon: "shield-checkmark-outline", route: "/roles", isPlaceholder: true },
 ];
 
 const otherItems: DrawerItem[] = [
+  { label: "Waivers", icon: "document-attach-outline", route: "/waivers" },
+  { label: "Files", icon: "folder-outline", route: "/files" },
   { label: "Notifications", icon: "notifications-outline", route: "/notifications", isPlaceholder: true },
   { label: "Social", icon: "chatbubbles-outline", route: "/social", isPlaceholder: true },
-  { label: "Files", icon: "document-text-outline", route: "/files", isPlaceholder: true },
   { label: "Settings", icon: "settings-outline", route: "/settings", isPlaceholder: true },
   { label: "Support", icon: "help-circle-outline", route: "/support", isPlaceholder: true },
 ];
@@ -62,6 +63,14 @@ export default function CustomDrawerContent({ navigation }: any) {
       router.replace("/(drawer)/(tabs)/team" as any);
     } else if (item.route === "/team/salaries") {
       router.push("/(drawer)/(tabs)/team/salaries" as any);
+    } else if (item.route === "/services") {
+      router.push("/(drawer)/services" as any);
+    } else if (item.route === "/finance") {
+      router.push("/(drawer)/(tabs)/finance" as any);
+    } else if (item.route === "/waivers") {
+      router.push("/(drawer)/waivers" as any);
+    } else if (item.route === "/files") {
+      router.push("/(drawer)/files" as any);
     }
   };
 
@@ -73,6 +82,14 @@ export default function CustomDrawerContent({ navigation }: any) {
     } else if (item.route === "/calendar" && pathname.includes("calendar")) {
       isActive = true;
     } else if (item.route === "/team" && pathname.includes("team")) {
+      isActive = true;
+    } else if (item.route === "/services" && pathname.includes("services")) {
+      isActive = true;
+    } else if (item.route === "/finance" && pathname.includes("finance")) {
+      isActive = true;
+    } else if (item.route === "/waivers" && pathname.includes("waivers")) {
+      isActive = true;
+    } else if (item.route === "/files" && pathname.includes("files")) {
       isActive = true;
     }
 

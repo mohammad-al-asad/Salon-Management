@@ -13,6 +13,9 @@ export default function Layout() {
       drawerContent={(props) => <CustomDrawerContent {...props} />}
     >
       <Drawer.Screen name="(tabs)" />
+      <Drawer.Screen name="services" />
+      <Drawer.Screen name="waivers" />
+      <Drawer.Screen name="files" />
     </Drawer>
   );
 }
