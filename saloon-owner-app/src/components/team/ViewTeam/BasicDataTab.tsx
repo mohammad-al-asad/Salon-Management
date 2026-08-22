@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Switch } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import CustomSwitch from "@/components/ui/CustomSwitch";
 
 interface BasicDataTabProps {
   member: {
@@ -123,11 +124,9 @@ export default function BasicDataTab({ member }: BasicDataTabProps) {
             <Text style={styles.serviceName}>Hair Styling</Text>
             <Text style={styles.serviceDetail}>15 min • € 170</Text>
           </View>
-          <Switch
+          <CustomSwitch
             value={hairStylingEnabled}
             onValueChange={setHairStylingEnabled}
-            trackColor={{ false: "#D1D5DB", true: "#5C55FF" }}
-            thumbColor="#FFFFFF"
           />
         </View>
 
@@ -136,11 +135,9 @@ export default function BasicDataTab({ member }: BasicDataTabProps) {
             <Text style={styles.serviceName}>Coloring & Highlights</Text>
             <Text style={styles.serviceDetail}>30 min • € 120</Text>
           </View>
-          <Switch
+          <CustomSwitch
             value={coloringEnabled}
             onValueChange={setColoringEnabled}
-            trackColor={{ false: "#D1D5DB", true: "#5C55FF" }}
-            thumbColor="#FFFFFF"
           />
         </View>
 

@@ -20,23 +20,19 @@ interface DrawerItem {
 }
 
 const mainItems: DrawerItem[] = [
-  { label: "Dashboard", icon: "grid-outline", route: "/" },
+  { label: "Home", icon: "home-outline", route: "/" },
   { label: "Appointments", icon: "calendar-outline", route: "/calendar" },
   { label: "Team", icon: "people-outline", route: "/team" },
   { label: "Salaries", icon: "card-outline", route: "/team/salaries" },
   { label: "Services", icon: "cut-outline", route: "/services" },
-  { label: "Products", icon: "bag-handle-outline", route: "/products", isPlaceholder: true },
-  { label: "Financial", icon: "calculator-outline", route: "/finance" },
-  { label: "Roles", icon: "shield-checkmark-outline", route: "/roles", isPlaceholder: true },
 ];
 
 const otherItems: DrawerItem[] = [
+  { label: "Roles", icon: "shield-checkmark-outline", route: "/roles" },
   { label: "Waivers", icon: "document-attach-outline", route: "/waivers" },
   { label: "Files", icon: "folder-outline", route: "/files" },
-  { label: "Notifications", icon: "notifications-outline", route: "/notifications", isPlaceholder: true },
-  { label: "Social", icon: "chatbubbles-outline", route: "/social", isPlaceholder: true },
-  { label: "Settings", icon: "settings-outline", route: "/settings", isPlaceholder: true },
-  { label: "Support", icon: "help-circle-outline", route: "/support", isPlaceholder: true },
+  { label: "Settings", icon: "settings-outline", route: "/settings" },
+  { label: "Support", icon: "help-circle-outline", route: "/support" },
 ];
 
 export default function CustomDrawerContent({ navigation }: any) {
@@ -71,6 +67,12 @@ export default function CustomDrawerContent({ navigation }: any) {
       router.push("/(drawer)/waivers" as any);
     } else if (item.route === "/files") {
       router.push("/(drawer)/files" as any);
+    } else if (item.route === "/roles") {
+      router.push("/(drawer)/roles" as any);
+    } else if (item.route === "/settings") {
+      router.push("/(drawer)/settings" as any);
+    } else if (item.route === "/support") {
+      router.push("/(drawer)/support" as any);
     }
   };
 
@@ -90,6 +92,12 @@ export default function CustomDrawerContent({ navigation }: any) {
     } else if (item.route === "/waivers" && pathname.includes("waivers")) {
       isActive = true;
     } else if (item.route === "/files" && pathname.includes("files")) {
+      isActive = true;
+    } else if (item.route === "/roles" && pathname.includes("roles")) {
+      isActive = true;
+    } else if (item.route === "/settings" && pathname.includes("settings")) {
+      isActive = true;
+    } else if (item.route === "/support" && pathname.includes("support")) {
       isActive = true;
     }
 

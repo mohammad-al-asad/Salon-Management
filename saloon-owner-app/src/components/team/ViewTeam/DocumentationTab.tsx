@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Switch, FlatList } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, FlatList } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import CustomSwitch from "@/components/ui/CustomSwitch";
 
 export default function DocumentationTab() {
   const [subTab, setSubTab] = useState<"documents" | "waivers">("documents");
@@ -93,11 +94,9 @@ export default function DocumentationTab() {
               </View>
               <Text style={styles.waiverName}>Marketing consent</Text>
             </View>
-            <Switch
+            <CustomSwitch
               value={fbMarketingConsent}
               onValueChange={setFbMarketingConsent}
-              trackColor={{ false: "#D1D5DB", true: "#5C55FF" }}
-              thumbColor="#FFFFFF"
             />
           </View>
 
@@ -109,11 +108,9 @@ export default function DocumentationTab() {
               </View>
               <Text style={styles.waiverName}>Marketing consent</Text>
             </View>
-            <Switch
+            <CustomSwitch
               value={igMarketingConsent}
               onValueChange={setIgMarketingConsent}
-              trackColor={{ false: "#D1D5DB", true: "#5C55FF" }}
-              thumbColor="#FFFFFF"
             />
           </View>
 
