@@ -16,6 +16,9 @@ export default function Layout() {
       <Drawer.Screen name="services" />
       <Drawer.Screen name="waivers" />
       <Drawer.Screen name="files" />
+      <Drawer.Screen name="roles" />
+      <Drawer.Screen name="support" />
+      <Drawer.Screen name="settings" />
     </Drawer>
   );
 }
