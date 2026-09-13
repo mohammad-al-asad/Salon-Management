@@ -72,8 +72,8 @@ export default function OTPVerificationScreen() {
   };
 
   const handleFinishSignUp = () => {
-    // Navigate to the multi-step profile setup flow
-    router.replace("/auth/profile" as any);
+    // Navigate to sign in
+    router.replace("/auth/signin" as any);
   };
 
   const handleResend = () => {
@@ -113,7 +113,7 @@ export default function OTPVerificationScreen() {
           <View style={styles.textContainer}>
             <Text style={styles.title}>Verification OTP sent</Text>
             <Text style={styles.subtitle}>
-              We've sent a verification code to{" "}
+              We&apos;ve sent a verification code to{" "}
               <Text style={styles.boldEmail}>{email}</Text>{"\n"}Please enter the
               code below to verify your account.
             </Text>
@@ -141,7 +141,7 @@ export default function OTPVerificationScreen() {
 
           {/* Resend Link */}
           <View style={styles.resendContainer}>
-            <Text style={styles.resendInfoText}>Haven't got the OTP yet?</Text>
+            <Text style={styles.resendInfoText}>Haven&apos;t got the OTP yet?</Text>
             <TouchableOpacity
               style={[styles.resendBtn, timer > 0 && styles.resendBtnDisabled]}
               onPress={handleResend}
@@ -203,7 +203,7 @@ export default function OTPVerificationScreen() {
                 Verification Done
               </Text>
               <Text style={styles.subtitle}>
-                Your email Verification Complete. Continue to your profile setup.
+                Your email Verification Complete. Continue to sign in.
               </Text>
             </View>
 
@@ -242,117 +242,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     justifyContent: "center",
   },
-  logoContainer: {
-    alignItems: "center",
-    marginBottom: 20,
-  },
-  logo: {
-    width: 60,
-    height: 60,
-  },
-  textContainer: {
-    alignItems: "center",
-    marginBottom: 28,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: "700",
-    color: "#111827",
-    marginBottom: 8,
-    fontFamily: "System",
-  },
-  greenText: {
-    color: "#10B981",
-  },
-  subtitle: {
-    fontSize: 13,
-    color: "#6B7280",
-    textAlign: "center",
-    lineHeight: 20,
-    fontFamily: "System",
-  },
-  boldEmail: {
-    fontWeight: "600",
-    color: "#1F2937",
-  },
-  typeLabel: {
-    fontSize: 12,
-    fontWeight: "500",
-    color: "#6B7280",
-    marginBottom: 12,
-    fontFamily: "System",
-  },
-  otpRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 24,
-  },
-  otpInput: {
-    width: "14%",
-    aspectRatio: 1,
-    borderWidth: 1.5,
-    borderColor: "#E5E7EB",
-    borderRadius: 8,
-    fontSize: 18,
-    fontWeight: "700",
-    color: "#1F2937",
-    backgroundColor: "#F9FAFB",
-    fontFamily: "System",
-  },
-  resendContainer: {
-    alignItems: "center",
-    marginBottom: 32,
-  },
-  resendInfoText: {
-    fontSize: 11,
-    color: "#6B7280",
-    marginBottom: 8,
-    fontFamily: "System",
-  },
-  resendBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#EEECFF",
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-  },
-  resendBtnDisabled: {
-    backgroundColor: "#F3F4F6",
-  },
-  resendIcon: {
-    marginRight: 6,
-  },
-  resendText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#635BFF",
-    fontFamily: "System",
-  },
-  resendTextDisabled: {
-    color: "#9CA3AF",
-  },
-  bottomButtons: {
-    width: "100%",
-  },
-  continueBtn: {
-    marginBottom: 16,
-  },
-  helpBtn: {
-    width: "100%",
-    height: 48,
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderColor: "#635BFF",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  helpText: {
-    color: "#635BFF",
-    fontSize: 14,
-    fontWeight: "600",
-    fontFamily: "System",
-  },
   doneContainer: {
     flex: 1,
     backgroundColor: "#FFFFFF",
@@ -361,24 +250,123 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     paddingHorizontal: 24,
     justifyContent: "center",
+  },
+  logoContainer: {
     alignItems: "center",
+    marginBottom: 24,
+  },
+  logo: {
+    width: 64,
+    height: 64,
+  },
+  textContainer: {
+    alignItems: "center",
+    marginBottom: 32,
+  },
+  title: {
+    fontSize: 22,
+    fontWeight: "800",
+    color: "#111827",
+    marginBottom: 8,
+    textAlign: "center",
+  },
+  greenText: {
+    color: "#10B981",
+  },
+  subtitle: {
+    fontSize: 14,
+    color: "#6B7280",
+    textAlign: "center",
+    lineHeight: 20,
+    paddingHorizontal: 16,
+  },
+  boldEmail: {
+    fontWeight: "700",
+    color: "#111827",
+  },
+  typeLabel: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#4B5563",
+    textAlign: "center",
+    marginBottom: 16,
+  },
+  otpRow: {
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: 8,
+    marginBottom: 24,
+  },
+  otpInput: {
+    width: 48,
+    height: 52,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    backgroundColor: "#F9FAFB",
+    fontSize: 20,
+    fontWeight: "700",
+    color: "#111827",
+  },
+  resendContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    marginBottom: 36,
+  },
+  resendInfoText: {
+    fontSize: 13,
+    color: "#6B7280",
+  },
+  resendBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  resendBtnDisabled: {
+    opacity: 0.6,
+  },
+  resendIcon: {
+    marginRight: 4,
+  },
+  resendText: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: "#635BFF",
+  },
+  resendTextDisabled: {
+    color: "#9CA3AF",
   },
   statusBadge: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
     backgroundColor: "#ECFDF5",
-    borderWidth: 1,
-    borderColor: "#A7F3D0",
+    paddingVertical: 8,
+    paddingHorizontal: 16,
     borderRadius: 20,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    marginTop: 16,
+    alignSelf: "center",
+    gap: 6,
   },
   statusText: {
-    fontSize: 12,
-    fontWeight: "600",
+    fontSize: 13,
+    fontWeight: "700",
     color: "#10B981",
-    marginLeft: 6,
-    fontFamily: "System",
+  },
+  bottomButtons: {
+    marginTop: "auto",
+    gap: 16,
+    alignItems: "center",
+  },
+  continueBtn: {
+    width: "100%",
+  },
+  helpBtn: {
+    padding: 8,
+  },
+  helpText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#635BFF",
   },
 });

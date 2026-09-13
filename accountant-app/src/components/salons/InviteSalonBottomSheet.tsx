@@ -38,23 +38,29 @@ export default function InviteSalonBottomSheet({
 }: InviteSalonBottomSheetProps) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
 
-  // Step 1 State
+  // Step 1 State matching web
   const [salonName, setSalonName] = useState("");
+  const [commercialName, setCommercialName] = useState("");
+  const [vatNumber, setVatNumber] = useState("");
   const [badge, setBadge] = useState("SRL");
   const [city, setCity] = useState("");
 
-  // Step 2 State
+  // Step 2 State matching web
   const [ownerName, setOwnerName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
 
-  // Step 3 State
+  // Step 3 State matching web
   const [plan, setPlan] = useState<"Basic" | "Premium" | "Enterprise">("Premium");
   const [referralShare, setReferralShare] = useState("30%");
+  const [hasConsent, setHasConsent] = useState(false);
+  const [isTermsExpanded, setIsTermsExpanded] = useState(false);
 
   const handleReset = () => {
     setStep(1);
     setSalonName("");
+    setCommercialName("");
+    setVatNumber("");
     setBadge("SRL");
     setCity("");
     setOwnerName("");
@@ -62,6 +68,8 @@ export default function InviteSalonBottomSheet({
     setPhone("");
     setPlan("Premium");
     setReferralShare("30%");
+    setHasConsent(false);
+    setIsTermsExpanded(false);
   };
 
   const handleClose = () => {
@@ -72,11 +80,11 @@ export default function InviteSalonBottomSheet({
   const handleNext = () => {
     if (step === 1) {
       if (!salonName.trim()) {
-        Alert.alert("Missing Field", "Please enter the salon name.");
+        Alert.alert("Missing Field", "Please enter the company legal name.");
         return;
       }
       if (!city.trim()) {
-        Alert.alert("Missing Field", "Please enter the salon location/city.");
+        Alert.alert("Missing Field", "Please enter the salon city/location.");
         return;
       }
       setStep(2);
@@ -86,13 +94,17 @@ export default function InviteSalonBottomSheet({
         return;
       }
       if (!email.trim() || !email.includes("@")) {
-        Alert.alert("Invalid Email", "Please enter a valid email address.");
+        Alert.alert("Invalid Email", "Please enter a valid owner email address.");
         return;
       }
       setStep(3);
     } else if (step === 3) {
+      if (!hasConsent) {
+        Alert.alert("Consent Required", "Please confirm that you have obtained consent from the salon owner to proceed.");
+        return;
+      }
       onSuccess({
-        salonName,
+        salonName: commercialName.trim() || salonName,
         email,
         plan,
         share: referralShare,
@@ -133,7 +145,7 @@ export default function InviteSalonBottomSheet({
                   step >= s ? styles.stepLabelActive : styles.stepLabelInactive,
                 ]}
               >
-                {s === 1 ? "Salon Info" : s === 2 ? "Contacts" : "Plan & Share"}
+                {s === 1 ? "Salon Info" : s === 2 ? "Contacts" : "Plan & Consent"}
               </Text>
             </View>
           ))}
@@ -143,11 +155,27 @@ export default function InviteSalonBottomSheet({
         {step === 1 && (
           <View style={styles.stepContent}>
             <CustomInput
-              label="Salon / Spa Name *"
+              label="Company Legal Name *"
               value={salonName}
               onChangeText={setSalonName}
-              placeholder="e.g. Elegance Hair Lounge"
+              placeholder="e.g. Glamour Beauty Roma S.R.L."
               iconName="business-outline"
+            />
+
+            <CustomInput
+              label="Commercial / Insegna Name"
+              value={commercialName}
+              onChangeText={setCommercialName}
+              placeholder="e.g. Glamour Beauty"
+              iconName="storefront-outline"
+            />
+
+            <CustomInput
+              label="VAT Number / Partita IVA"
+              value={vatNumber}
+              onChangeText={setVatNumber}
+              placeholder="e.g. IT12345678901"
+              iconName="receipt-outline"
             />
 
             <Text style={styles.inputLabel}>Legal Structure *</Text>
@@ -171,14 +199,13 @@ export default function InviteSalonBottomSheet({
                     {opt}
                   </Text>
                 </TouchableOpacity>
-              ))}
-            </View>
+              ))}\n            </View>
 
             <CustomInput
               label="City / Location *"
               value={city}
               onChangeText={setCity}
-              placeholder="e.g. Milano"
+              placeholder="e.g. Roma"
               iconName="location-outline"
             />
           </View>
@@ -207,14 +234,14 @@ export default function InviteSalonBottomSheet({
               label="Phone Number (Optional)"
               value={phone}
               onChangeText={setPhone}
-              placeholder="e.g. +39 02 1234567"
+              placeholder="e.g. +39 06 1234567"
               keyboardType="phone-pad"
               iconName="call-outline"
             />
           </View>
         )}
 
-        {/* STEP 3: Plan Preference & Referral */}
+        {/* STEP 3: Plan Preference & Referral & Consent */}
         {step === 3 && (
           <View style={styles.stepContent}>
             <Text style={styles.inputLabel}>Select Subscription Plan *</Text>
@@ -270,6 +297,42 @@ export default function InviteSalonBottomSheet({
                 );
               })}
             </View>
+
+            {/* Terms Accordion */}
+            <TouchableOpacity
+              style={styles.termsAccordionBtn}
+              onPress={() => setIsTermsExpanded(!isTermsExpanded)}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.termsAccordionTitle}>Delegation Regulations & Terms</Text>
+              <Ionicons
+                name={isTermsExpanded ? "chevron-up" : "chevron-down"}
+                size={16}
+                color="#6B7280"
+              />
+            </TouchableOpacity>
+
+            {isTermsExpanded && (
+              <View style={styles.termsBox}>
+                <Text style={styles.termsText}>
+                  By inviting this salon, you confirm that you are an authorized commercialista / accountant under Italian fiscal laws. You will receive read-write delegation to submit F24, consult cashier closures, and audit cedolini.
+                </Text>
+              </View>
+            )}
+
+            {/* GDPR Consent Checkbox */}
+            <TouchableOpacity
+              style={styles.consentRow}
+              onPress={() => setHasConsent(!hasConsent)}
+              activeOpacity={0.8}
+            >
+              <View style={[styles.checkbox, hasConsent && styles.checkboxActive]}>
+                {hasConsent && <Ionicons name="checkmark" size={14} color="#FFFFFF" />}
+              </View>
+              <Text style={styles.consentText}>
+                I certify that I have obtained legal authorization and consent from the salon owner to act as their delegated fiscal accountant.
+              </Text>
+            </TouchableOpacity>
           </View>
         )}
 
@@ -294,11 +357,11 @@ export default function InviteSalonBottomSheet({
           <CustomButton
             title={step === 3 ? "Send Invitation" : "Next Step"}
             onPress={handleNext}
-            variant="primary"
+            variant={step === 3 && !hasConsent ? "outline" : "primary"}
             style={styles.actionBtn}
             icon={
               step === 3 ? (
-                <Ionicons name="send" size={16} color="#FFFFFF" />
+                <Ionicons name="send" size={16} color={hasConsent ? "#FFFFFF" : "#9CA3AF"} />
               ) : (
                 <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />
               )
@@ -465,6 +528,62 @@ const styles = StyleSheet.create({
   referralChipTextActive: {
     color: "#635BFF",
     fontWeight: "700",
+  },
+  termsAccordionBtn: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    backgroundColor: "#F9FAFB",
+    borderRadius: 8,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    marginBottom: 12,
+  },
+  termsAccordionTitle: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "#374151",
+  },
+  termsBox: {
+    backgroundColor: "#F9FAFB",
+    borderRadius: 8,
+    padding: 10,
+    marginBottom: 12,
+    borderLeftWidth: 3,
+    borderLeftColor: "#635BFF",
+  },
+  termsText: {
+    fontSize: 11,
+    color: "#6B7280",
+    lineHeight: 16,
+  },
+  consentRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 10,
+    marginBottom: 16,
+  },
+  checkbox: {
+    width: 20,
+    height: 20,
+    borderRadius: 4,
+    borderWidth: 1.5,
+    borderColor: "#D1D5DB",
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 2,
+    backgroundColor: "#FFFFFF",
+  },
+  checkboxActive: {
+    backgroundColor: "#635BFF",
+    borderColor: "#635BFF",
+  },
+  consentText: {
+    flex: 1,
+    fontSize: 12,
+    color: "#4B5563",
+    lineHeight: 18,
   },
   bottomButtonsRow: {
     flexDirection: "row",

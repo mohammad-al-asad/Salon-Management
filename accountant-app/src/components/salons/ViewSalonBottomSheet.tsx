@@ -3,11 +3,13 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   ScrollView,
   Alert,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
+import { useDispatch } from "react-redux";
+import { setSelectedSalon } from "@/redux/slices/salonSlice";
 import { SalonInfo } from "@/data/salonsData";
 import CustomModal from "@/components/ui/CustomModal";
 import CustomButton from "@/components/ui/CustomButton";
@@ -23,10 +25,19 @@ export default function ViewSalonBottomSheet({
   onClose,
   salon,
 }: ViewSalonBottomSheetProps) {
+  const router = useRouter();
+  const dispatch = useDispatch();
+
   if (!salon) return null;
 
   const handleContactOwner = () => {
     Alert.alert("Contact Salon", `Email drafted to: ${salon.email}`);
+  };
+
+  const handleOpenSalonDashboard = () => {
+    dispatch(setSelectedSalon(salon.name));
+    onClose();
+    router.push("/(drawer)/(tabs)/(dashboard)" as any);
   };
 
   const getBadgeColor = (badge: string) => {
@@ -70,21 +81,56 @@ export default function ViewSalonBottomSheet({
           </View>
         </View>
 
-        {/* Section: Company & Owner Information */}
+        {/* Referral Commission Banner matching web CustomAlert */}
+        <View style={styles.referralBanner}>
+          <Ionicons name="trending-up" size={16} color="#10B981" style={{ marginRight: 8 }} />
+          <Text style={styles.referralText}>
+            Salon Referred by You — You are earning {salon.referral} on this salon!
+          </Text>
+        </View>
+
+        {/* Section: Company Legal & Fiscal Information matching web */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Owner & Contact</Text>
+          <Text style={styles.sectionTitle}>Company & Fiscal Information</Text>
           <View style={styles.infoGrid}>
             <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>Owner Name</Text>
+              <Text style={styles.infoLabel}>Company Legal Name</Text>
+              <Text style={styles.infoValue}>
+                {salon.name} {salon.badge !== "Ind." ? salon.badge : ""}
+              </Text>
+            </View>
+            <View style={styles.infoRow}>
+              <Text style={styles.infoLabel}>Partita IVA / VAT</Text>
+              <Text style={styles.infoValue}>IT09876543211</Text>
+            </View>
+            <View style={styles.infoRow}>
+              <Text style={styles.infoLabel}>Codice Destinatario (SDI)</Text>
+              <Text style={styles.infoValue}>M5UXCR1</Text>
+            </View>
+            <View style={styles.infoRow}>
+              <Text style={styles.infoLabel}>PEC Email</Text>
+              <Text style={styles.infoValue}>
+                {salon.name.toLowerCase().replace(/[^a-z0-9]/g, "")}@pec.it
+              </Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Section: Owner & Contact Information */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Owner Contacts</Text>
+          <View style={styles.infoGrid}>
+            <View style={styles.infoRow}>
+              <Text style={styles.infoLabel}>Owner Full Name</Text>
               <Text style={styles.infoValue}>{salon.ownerName}</Text>
             </View>
             <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>Email</Text>
+              <Text style={styles.infoLabel}>Direct Email</Text>
               <Text style={styles.infoValue}>{salon.email}</Text>
             </View>
             <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>Location</Text>
-              <Text style={styles.infoValue}>{salon.city}</Text>
+              <Text style={styles.infoLabel}>Phone Number</Text>
+              <Text style={styles.infoValue}>+39 06 6987 6543</Text>
             </View>
           </View>
         </View>
@@ -94,13 +140,13 @@ export default function ViewSalonBottomSheet({
           <Text style={styles.sectionTitle}>Subscription & Financials</Text>
           <View style={styles.infoGrid}>
             <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>Plan</Text>
+              <Text style={styles.infoLabel}>Plan Tier</Text>
               <View style={styles.planBadge}>
                 <Text style={styles.planText}>{salon.plan}</Text>
               </View>
             </View>
             <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>Pricing</Text>
+              <Text style={styles.infoLabel}>Subscription Fee</Text>
               <Text style={styles.infoValue}>{salon.planPrice}</Text>
             </View>
             <View style={styles.infoRow}>
@@ -140,28 +186,35 @@ export default function ViewSalonBottomSheet({
               <Text style={styles.infoValue}>{salon.nextRenewal}</Text>
             </View>
             <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>Referral Share</Text>
+              <Text style={styles.infoLabel}>Commission to Date</Text>
               <Text style={[styles.infoValue, { color: "#635BFF", fontWeight: "700" }]}>
-                {salon.referral}
+                €1,450.00
               </Text>
             </View>
           </View>
         </View>
 
+        {/* Connected Date Badge */}
+        <View style={styles.connectedCard}>
+          <Text style={styles.connectedLabel}>Connected by</Text>
+          <Text style={styles.connectedDate}>January 9, 2024</Text>
+        </View>
+
         {/* Action Buttons */}
         <View style={styles.actionRow}>
+          <CustomButton
+            title="Open Salon Dashboard"
+            onPress={handleOpenSalonDashboard}
+            variant="primary"
+            style={styles.openDashboardBtn}
+            icon={<Ionicons name="apps-outline" size={16} color="#FFFFFF" />}
+          />
           <CustomButton
             title="Contact Owner"
             onPress={handleContactOwner}
             variant="outline"
             style={styles.contactBtn}
             icon={<Ionicons name="mail-outline" size={16} color="#111827" />}
-          />
-          <CustomButton
-            title="Done"
-            onPress={onClose}
-            variant="primary"
-            style={styles.doneBtn}
           />
         </View>
       </ScrollView>
@@ -171,7 +224,7 @@ export default function ViewSalonBottomSheet({
 
 const styles = StyleSheet.create({
   scrollContainer: {
-    maxHeight: 480,
+    maxHeight: 520,
   },
   headerCard: {
     flexDirection: "row",
@@ -179,7 +232,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#F9FAFB",
     padding: 14,
     borderRadius: 12,
-    marginBottom: 16,
+    marginBottom: 12,
   },
   salonAvatar: {
     width: 48,
@@ -223,41 +276,55 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: "#6B7280",
   },
-  section: {
+  referralBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#ECFDF5",
+    borderWidth: 1,
+    borderColor: "#A7F3D0",
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
     marginBottom: 16,
   },
-  sectionTitle: {
-    fontSize: 13,
+  referralText: {
+    flex: 1,
+    fontSize: 11,
     fontWeight: "700",
-    color: "#374151",
+    color: "#065F46",
+  },
+  section: {
+    marginBottom: 14,
+  },
+  sectionTitle: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#4B5563",
     textTransform: "uppercase",
     letterSpacing: 0.5,
     marginBottom: 8,
   },
   infoGrid: {
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
+    backgroundColor: "#F9FAFB",
     borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
+    padding: 12,
+    gap: 10,
+    borderWidth: 1,
+    borderColor: "#F3F4F6",
   },
   infoRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: "#F3F4F6",
   },
   infoLabel: {
-    fontSize: 13,
+    fontSize: 12,
     color: "#6B7280",
   },
   infoValue: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: "600",
-    color: "#1F2937",
+    color: "#111827",
   },
   planBadge: {
     backgroundColor: "#EEECFF",
@@ -266,16 +333,16 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   planText: {
-    color: "#635BFF",
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: "700",
+    color: "#635BFF",
   },
   statusPill: {
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 12,
+    borderRadius: 8,
   },
   statusInOrder: {
     backgroundColor: "#ECFDF5",
@@ -293,16 +360,31 @@ const styles = StyleSheet.create({
   statusTextLate: {
     color: "#EF4444",
   },
+  connectedCard: {
+    backgroundColor: "#F3F4F6",
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 16,
+  },
+  connectedLabel: {
+    fontSize: 10,
+    color: "#6B7280",
+    marginBottom: 2,
+  },
+  connectedDate: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#111827",
+  },
   actionRow: {
-    flexDirection: "row",
-    gap: 10,
-    marginTop: 8,
-    marginBottom: 6,
+    gap: 8,
+    marginTop: 4,
+    marginBottom: 10,
+  },
+  openDashboardBtn: {
+    width: "100%",
   },
   contactBtn: {
-    flex: 1,
-  },
-  doneBtn: {
-    flex: 1,
+    width: "100%",
   },
 });

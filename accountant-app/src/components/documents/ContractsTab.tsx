@@ -13,7 +13,6 @@ import { Ionicons } from "@expo/vector-icons";
 import {
   ContractItem,
   MOCK_CONTRACTS,
-  CONTRACT_METRIC_CARDS,
 } from "@/data/documentsData";
 import CustomModal from "@/components/ui/CustomModal";
 import CustomInput from "@/components/ui/CustomInput";
@@ -35,6 +34,9 @@ export default function ContractsTab() {
   const [newStartDate, setNewStartDate] = useState("01 Sep 2026");
   const [newEndDate, setNewEndDate] = useState("31 Aug 2027");
   const [newSalary, setNewSalary] = useState("€2,200 / month");
+  const [newCcnlLevel, setNewCcnlLevel] = useState("Livello 3 - Parrucchiere");
+  const [newWeeklyHours, setNewWeeklyHours] = useState("40h / Settimana");
+  const [newTrialPeriod, setNewTrialPeriod] = useState("60 Giorni");
 
   // Modify Contract Modal State
   const [isModifyOpen, setIsModifyOpen] = useState(false);
@@ -103,13 +105,16 @@ export default function ContractsTab() {
       endDate: newEndDate,
       status: "Active",
       salary: newSalary,
+      ccnlLevel: newCcnlLevel,
+      trialPeriod: newTrialPeriod,
+      weeklyHours: newWeeklyHours,
     };
 
     setContracts([newC, ...contracts]);
     setIsNewContractOpen(false);
     setNewEmployeeName("");
     setNewSalonName("");
-    Alert.alert("Contract Created", `Contract drafted for ${newC.employee.name}.`);
+    Alert.alert("Contract Created", `Contract registered for ${newEmployeeName}.`);
   };
 
   const handleModifySubmit = () => {
@@ -130,10 +135,10 @@ export default function ContractsTab() {
 
     setIsModifyOpen(false);
     setModifyingContract(null);
-    Alert.alert("Contract Updated", "Contract details saved successfully.");
+    Alert.alert("Contract Updated", "Changes saved successfully.");
   };
 
-  const handleTerminateConfirm = () => {
+  const handleTerminateSubmit = () => {
     if (!terminatingContract) return;
 
     setContracts((prev) =>
@@ -219,11 +224,6 @@ export default function ContractsTab() {
             value={searchQuery}
             onChangeText={setSearchQuery}
           />
-          {searchQuery ? (
-            <TouchableOpacity onPress={() => setSearchQuery("")}>
-              <Ionicons name="close-circle" size={16} color="#9CA3AF" />
-            </TouchableOpacity>
-          ) : null}
         </View>
 
         <TouchableOpacity
@@ -231,16 +231,16 @@ export default function ContractsTab() {
           onPress={() => setIsNewContractOpen(true)}
           activeOpacity={0.8}
         >
-          <Ionicons name="add" size={18} color="#FFFFFF" style={{ marginRight: 4 }} />
+          <Ionicons name="add" size={18} color="#FFFFFF" />
           <Text style={styles.newContractBtnText}>New Contract</Text>
         </TouchableOpacity>
       </View>
 
-      {/* Type Filter Pills */}
+      {/* Filter Chips */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.filterPillsContent}
+        contentContainerStyle={styles.filterBarContent}
       >
         {filterOptions.map((opt) => (
           <TouchableOpacity
@@ -316,6 +316,24 @@ export default function ContractsTab() {
                     </Text>
                   </View>
                 </View>
+
+                {/* Italian Labour Tags: CCNL & Weekly Hours */}
+                {(contract.ccnlLevel || contract.weeklyHours) && (
+                  <View style={styles.ccnlRow}>
+                    {contract.ccnlLevel && (
+                      <View style={styles.ccnlTag}>
+                        <Ionicons name="briefcase-outline" size={11} color="#635BFF" style={{ marginRight: 3 }} />
+                        <Text style={styles.ccnlText}>{contract.ccnlLevel}</Text>
+                      </View>
+                    )}
+                    {contract.weeklyHours && (
+                      <View style={styles.hoursTag}>
+                        <Ionicons name="time-outline" size={11} color="#4B5563" style={{ marginRight: 3 }} />
+                        <Text style={styles.hoursText}>{contract.weeklyHours}</Text>
+                      </View>
+                    )}
+                  </View>
+                )}
 
                 {/* Dates & Salary Row */}
                 <View style={styles.datesRow}>
@@ -394,25 +412,15 @@ export default function ContractsTab() {
               }}
               activeOpacity={0.7}
             >
-              <Ionicons name="create-outline" size={18} color="#8B5CF6" style={{ marginRight: 12 }} />
-              <Text style={styles.menuModalText}>Modify Contract</Text>
+              <Ionicons name="create-outline" size={20} color="#635BFF" style={{ marginRight: 12 }} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.menuModalItemTitle}>Modify Terms</Text>
+                <Text style={styles.menuModalItemSub}>Update salary, end date, or contract type</Text>
+              </View>
             </TouchableOpacity>
 
             <TouchableOpacity
               style={styles.menuModalItem}
-              onPress={() => {
-                const target = activeMenuContract;
-                setActiveMenuContract(null);
-                handleDownload(target);
-              }}
-              activeOpacity={0.7}
-            >
-              <Ionicons name="download-outline" size={18} color="#10B981" style={{ marginRight: 12 }} />
-              <Text style={styles.menuModalText}>Download PDF</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.menuModalItem, { borderBottomWidth: 0 }]}
               onPress={() => {
                 const target = activeMenuContract;
                 setActiveMenuContract(null);
@@ -421,10 +429,11 @@ export default function ContractsTab() {
               }}
               activeOpacity={0.7}
             >
-              <Ionicons name="close-circle-outline" size={18} color="#EF4444" style={{ marginRight: 12 }} />
-              <Text style={[styles.menuModalText, { color: "#EF4444", fontWeight: "700" }]}>
-                Terminate Contract
-              </Text>
+              <Ionicons name="trash-outline" size={20} color="#EF4444" style={{ marginRight: 12 }} />
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.menuModalItemTitle, { color: "#EF4444" }]}>Terminate Contract</Text>
+                <Text style={styles.menuModalItemSub}>End active employment & set to Inactive</Text>
+              </View>
             </TouchableOpacity>
           </View>
         </CustomModal>
@@ -434,17 +443,14 @@ export default function ContractsTab() {
       <CustomModal
         visible={isNewContractOpen}
         onClose={() => setIsNewContractOpen(false)}
-        title="Draft New Contract"
+        title="Register New Employment Contract"
       >
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 20 }}
-        >
+        <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: 480 }}>
           <CustomInput
             label="Employee Full Name *"
             value={newEmployeeName}
             onChangeText={setNewEmployeeName}
-            placeholder="e.g. Maria Rodriguez"
+            placeholder="e.g. Giulia Moretti"
             iconName="person-outline"
           />
 
@@ -472,6 +478,33 @@ export default function ContractsTab() {
                 </Text>
               </TouchableOpacity>
             ))}
+          </View>
+
+          <CustomInput
+            label="CCNL Level (Livello Inquadramento)"
+            value={newCcnlLevel}
+            onChangeText={setNewCcnlLevel}
+            placeholder="e.g. Livello 3 - Parrucchiere Qualificato"
+            iconName="briefcase-outline"
+          />
+
+          <View style={{ flexDirection: "row", gap: 10 }}>
+            <View style={{ flex: 1 }}>
+              <CustomInput
+                label="Weekly Hours"
+                value={newWeeklyHours}
+                onChangeText={setNewWeeklyHours}
+                placeholder="40h"
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <CustomInput
+                label="Trial Period"
+                value={newTrialPeriod}
+                onChangeText={setNewTrialPeriod}
+                placeholder="60 Giorni"
+              />
+            </View>
           </View>
 
           <CustomInput
@@ -506,7 +539,7 @@ export default function ContractsTab() {
               style={{ flex: 1 }}
             />
             <CustomButton
-              title="Save & Draft"
+              title="Save & Register"
               onPress={handleCreateContract}
               variant="primary"
               style={{ flex: 1 }}
@@ -578,11 +611,13 @@ export default function ContractsTab() {
         <View style={{ paddingTop: 4, gap: 12 }}>
           <View style={styles.terminateWarningBox}>
             <Ionicons name="warning-outline" size={24} color="#EF4444" />
-            <Text style={styles.terminateWarningText}>
-              Are you sure you want to terminate the contract for{" "}
-              <Text style={{ fontWeight: "700" }}>{terminatingContract?.employee.name}</Text>? This
-              will flag the contract as Inactive in the audit log.
-            </Text>
+            <View style={{ flex: 1, marginLeft: 10 }}>
+              <Text style={styles.terminateWarningTitle}>Confirm Employment Termination</Text>
+              <Text style={styles.terminateWarningDesc}>
+                Are you sure you want to terminate the contract for{" "}
+                <Text style={{ fontWeight: "700" }}>{terminatingContract?.employee.name}</Text>? This will notify HR and mark the contract as Inactive.
+              </Text>
+            </View>
           </View>
 
           <View style={styles.modalBtnsRow}>
@@ -594,7 +629,7 @@ export default function ContractsTab() {
             />
             <CustomButton
               title="Terminate"
-              onPress={handleTerminateConfirm}
+              onPress={handleTerminateSubmit}
               variant="danger"
               style={{ flex: 1 }}
             />
@@ -607,13 +642,12 @@ export default function ContractsTab() {
 
 const styles = StyleSheet.create({
   container: {
-    gap: 16,
+    gap: 14,
     paddingBottom: 28,
   },
   metricsRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    gap: 10,
+    gap: 8,
   },
   metricCard: {
     flex: 1,
@@ -624,30 +658,30 @@ const styles = StyleSheet.create({
   },
   metricIconRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 8,
+    justifyContent: "space-between",
+    marginBottom: 6,
   },
   metricIconWrap: {
-    width: 28,
-    height: 28,
-    borderRadius: 8,
+    width: 26,
+    height: 26,
+    borderRadius: 7,
     alignItems: "center",
     justifyContent: "center",
   },
   metricVal: {
-    fontSize: 20,
+    fontSize: 16,
     fontWeight: "800",
     color: "#111827",
   },
   metricTitle: {
     fontSize: 11,
     fontWeight: "700",
-    color: "#4B5563",
+    color: "#374151",
   },
   actionBar: {
     flexDirection: "row",
-    gap: 10,
+    gap: 8,
     alignItems: "center",
   },
   searchWrap: {
@@ -669,28 +703,25 @@ const styles = StyleSheet.create({
   newContractBtn: {
     flexDirection: "row",
     alignItems: "center",
+    gap: 4,
     backgroundColor: "#635BFF",
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     height: 42,
     borderRadius: 12,
-    shadowColor: "#635BFF",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    elevation: 2,
+    justifyContent: "center",
   },
   newContractBtnText: {
     fontSize: 12,
     fontWeight: "700",
     color: "#FFFFFF",
   },
-  filterPillsContent: {
-    gap: 8,
+  filterBarContent: {
+    gap: 6,
   },
   filterPill: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 12,
+    borderRadius: 14,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
     borderColor: "#E5E7EB",
@@ -700,20 +731,21 @@ const styles = StyleSheet.create({
     borderColor: "#635BFF",
   },
   filterPillText: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: "600",
     color: "#4B5563",
   },
   filterPillTextActive: {
     color: "#FFFFFF",
+    fontWeight: "700",
   },
   contractsList: {
-    gap: 12,
+    gap: 10,
   },
   contractCard: {
     backgroundColor: "#FFFFFF",
     borderRadius: 16,
-    padding: 16,
+    padding: 14,
     borderWidth: 1,
     borderColor: "#E5E7EB",
     shadowColor: "#000",
@@ -725,26 +757,26 @@ const styles = StyleSheet.create({
   contractCardTop: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "flex-start",
-    marginBottom: 12,
+    alignItems: "center",
   },
   employeeInfoWrap: {
     flexDirection: "row",
     alignItems: "center",
     flex: 1,
-    marginRight: 10,
   },
   employeeAvatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: "#EEECFF",
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: "#F9FAFB",
     alignItems: "center",
     justifyContent: "center",
     marginRight: 10,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
   },
   employeeName: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: "700",
     color: "#111827",
   },
@@ -754,78 +786,107 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   statusBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 10,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
   },
   statusBadgeText: {
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: "700",
   },
   contractDetailsRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    backgroundColor: "#F9FAFB",
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    marginBottom: 12,
+    marginTop: 10,
   },
   salonTagBox: {
     flexDirection: "row",
     alignItems: "center",
   },
   salonTagName: {
-    fontSize: 12,
+    fontSize: 11,
+    color: "#4B5563",
     fontWeight: "600",
-    color: "#374151",
   },
   typeBadge: {
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 8,
+    borderRadius: 6,
     borderWidth: 1,
   },
   typeBadgeText: {
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: "700",
+  },
+  ccnlRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
+    marginTop: 8,
+  },
+  ccnlTag: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#EEECFF",
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  ccnlText: {
+    fontSize: 10,
+    fontWeight: "600",
+    color: "#635BFF",
+  },
+  hoursTag: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#F3F4F6",
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  hoursText: {
+    fontSize: 10,
+    color: "#4B5563",
+    fontWeight: "500",
   },
   datesRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 12,
-    paddingHorizontal: 2,
+    backgroundColor: "#F9FAFB",
+    borderRadius: 10,
+    padding: 10,
+    marginTop: 10,
+    gap: 12,
   },
   dateCol: {
     flex: 1,
   },
   dateLabel: {
-    fontSize: 10,
-    color: "#9CA3AF",
-    fontWeight: "500",
-    marginBottom: 2,
+    fontSize: 9,
+    color: "#6B7280",
+    textTransform: "uppercase",
+    fontWeight: "600",
   },
   dateVal: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#1F2937",
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#111827",
+    marginTop: 2,
   },
   contractCardFooter: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    marginTop: 10,
+    paddingTop: 10,
     borderTopWidth: 1,
     borderTopColor: "#F3F4F6",
-    paddingTop: 10,
   },
   footerActionBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F9FAFB",
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
+    paddingVertical: 4,
   },
   footerActionText: {
     fontSize: 11,
@@ -833,54 +894,59 @@ const styles = StyleSheet.create({
     color: "#635BFF",
   },
   footerMoreBtn: {
-    padding: 6,
+    padding: 4,
   },
   emptyCard: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 14,
-    padding: 32,
+    borderRadius: 16,
+    padding: 30,
     alignItems: "center",
-    justifyContent: "center",
     borderWidth: 1,
     borderColor: "#E5E7EB",
   },
   emptyTitle: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#374151",
-    marginTop: 8,
+    color: "#111827",
+    marginTop: 10,
   },
   emptySub: {
     fontSize: 11,
-    color: "#9CA3AF",
-    marginTop: 2,
+    color: "#6B7280",
+    marginTop: 4,
   },
   menuModalContent: {
-    gap: 4,
+    paddingTop: 4,
+    gap: 8,
   },
   menuModalItem: {
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: "#F3F4F6",
+    padding: 12,
+    borderRadius: 10,
+    backgroundColor: "#F9FAFB",
   },
-  menuModalText: {
-    fontSize: 14,
-    color: "#1F2937",
-    fontWeight: "600",
+  menuModalItemTitle: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: "#111827",
+  },
+  menuModalItemSub: {
+    fontSize: 11,
+    color: "#6B7280",
+    marginTop: 1,
   },
   inputLabel: {
-    fontSize: 13,
+    fontSize: 11,
     fontWeight: "600",
     color: "#374151",
-    marginBottom: 8,
+    marginBottom: 4,
   },
   modalPillsRow: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 8,
-    marginBottom: 14,
+    gap: 6,
+    marginBottom: 8,
   },
   modalPill: {
     paddingHorizontal: 10,
@@ -889,33 +955,39 @@ const styles = StyleSheet.create({
     backgroundColor: "#F3F4F6",
   },
   modalPillActive: {
-    backgroundColor: "#635BFF",
+    backgroundColor: "#EEECFF",
   },
   modalPillText: {
     fontSize: 11,
-    fontWeight: "600",
     color: "#4B5563",
   },
   modalPillTextActive: {
-    color: "#FFFFFF",
+    color: "#635BFF",
+    fontWeight: "700",
   },
   modalBtnsRow: {
     flexDirection: "row",
     gap: 10,
-    marginTop: 16,
+    marginTop: 12,
   },
   terminateWarningBox: {
     flexDirection: "row",
+    alignItems: "center",
     backgroundColor: "#FEF2F2",
     borderRadius: 12,
     padding: 12,
-    alignItems: "center",
-    gap: 10,
+    borderWidth: 1,
+    borderColor: "#FEE2E2",
   },
-  terminateWarningText: {
-    flex: 1,
-    fontSize: 12,
-    color: "#991B1B",
-    lineHeight: 18,
+  terminateWarningTitle: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: "#DC2626",
+  },
+  terminateWarningDesc: {
+    fontSize: 11,
+    color: "#7F1D1D",
+    marginTop: 2,
+    lineHeight: 16,
   },
 });

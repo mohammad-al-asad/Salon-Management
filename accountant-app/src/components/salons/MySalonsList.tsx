@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   ScrollView,
   TextInput,
+  Alert,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { SalonInfo } from "@/data/salonsData";
@@ -15,12 +16,14 @@ interface MySalonsListProps {
   salons: SalonInfo[];
   onSelectSalon: (salon: SalonInfo) => void;
   onOpenInviteModal: () => void;
+  onUnlinkSalon?: (salon: SalonInfo) => void;
 }
 
 export default function MySalonsList({
   salons,
   onSelectSalon,
   onOpenInviteModal,
+  onUnlinkSalon,
 }: MySalonsListProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"All" | "In order" | "Late">("All");
@@ -52,6 +55,23 @@ export default function MySalonsList({
       default:
         return { bg: "#F3F4F6", text: "#4B5563" };
     }
+  };
+
+  const handleUnlink = (salon: SalonInfo) => {
+    Alert.alert(
+      "Disconnect Salon",
+      `Are you sure you want to unlink ${salon.name}? You will lose accountant administrative access.`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Disconnect",
+          style: "destructive",
+          onPress: () => {
+            if (onUnlinkSalon) onUnlinkSalon(salon);
+          },
+        },
+      ]
+    );
   };
 
   return (
@@ -152,7 +172,7 @@ export default function MySalonsList({
                     <View style={styles.avatarWrap}>
                       <Ionicons name="storefront" size={20} color="#635BFF" />
                     </View>
-                    <View>
+                    <View style={{ flex: 1 }}>
                       <View style={styles.titleRow}>
                         <Text style={styles.cardSalonName} numberOfLines={1}>
                           {salon.name}
@@ -169,7 +189,20 @@ export default function MySalonsList({
                     </View>
                   </View>
 
-                  <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                    {/* Unlink button matching web disconnect action */}
+                    <TouchableOpacity
+                      style={styles.unlinkBtn}
+                      onPress={(e) => {
+                        e.stopPropagation();
+                        handleUnlink(salon);
+                      }}
+                      activeOpacity={0.7}
+                    >
+                      <Ionicons name="link-outline" size={16} color="#9CA3AF" />
+                    </TouchableOpacity>
+                    <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+                  </View>
                 </View>
 
                 <View style={styles.cardDivider} />
@@ -351,7 +384,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "700",
     color: "#111827",
-    maxWidth: 180,
+    maxWidth: 160,
   },
   badgeWrap: {
     paddingHorizontal: 6,
@@ -366,6 +399,11 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: "#6B7280",
     marginTop: 2,
+  },
+  unlinkBtn: {
+    padding: 6,
+    borderRadius: 8,
+    backgroundColor: "#F3F4F6",
   },
   cardDivider: {
     height: 1,
@@ -429,6 +467,7 @@ const styles = StyleSheet.create({
   emptyDesc: {
     fontSize: 12,
     color: "#9CA3AF",
+    textAlign: "center",
     marginTop: 4,
   },
 });

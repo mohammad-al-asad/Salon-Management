@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { DASHBOARD_SALONS, DashboardSalonOverviewItem } from "@/data/dashboardData";
+import { useRouter } from "expo-router";
+import { DASHBOARD_SALONS } from "@/data/dashboardData";
 
 interface DashboardSalonOverviewProps {
   selectedSalon: string;
@@ -12,13 +12,21 @@ export default function DashboardSalonOverview({
   selectedSalon,
   onSelectSalon,
 }: DashboardSalonOverviewProps) {
+  const router = useRouter();
+
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
-        <View>
+        <View style={{ flex: 1 }}>
           <Text style={styles.title}>Salon Overview</Text>
           <Text style={styles.subtitle}>Branch budget health & pending workloads</Text>
         </View>
+        <TouchableOpacity
+          onPress={() => router.push("/salons" as any)}
+          activeOpacity={0.7}
+        >
+          <Text style={styles.viewAllText}>View All</Text>
+        </TouchableOpacity>
       </View>
 
       <View style={styles.salonList}>
@@ -106,6 +114,9 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   headerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     marginBottom: 12,
   },
   title: {
@@ -117,6 +128,11 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: "#6B7280",
     marginTop: 1,
+  },
+  viewAllText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#635BFF",
   },
   salonList: {
     gap: 10,

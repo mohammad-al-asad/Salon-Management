@@ -1,4 +1,4 @@
-// ─── 1. OVERVIEW DATA ──────────────────────────────────────────
+// ─── 1. OVERVIEW DATA ──────────────────────────────────────────────
 
 export interface FinancesKPICardData {
   id: string;
@@ -72,11 +72,11 @@ export interface CategoryExpenseBreakdown {
 }
 
 export const MONTHLY_CATEGORY_EXPENSES: CategoryExpenseBreakdown[] = [
-  { category: "HR & Salaries", amount: 7200, color: "#635BFF", percentage: 30 },
-  { category: "Products", amount: 6500, color: "#8B5CF6", percentage: 27 },
-  { category: "Taxes & F24", amount: 3100, color: "#EC4899", percentage: 13 },
-  { category: "Services", amount: 3000, color: "#F59E0B", percentage: 13 },
-  { category: "Consumables", amount: 2500, color: "#10B981", percentage: 10 },
+  { category: "Products", amount: 8450, color: "#635BFF", percentage: 35 },
+  { category: "HR Payroll", amount: 6200, color: "#8B5CF6", percentage: 26 },
+  { category: "Services", amount: 4100, color: "#EC4899", percentage: 17 },
+  { category: "Taxes F24", amount: 2550, color: "#F59E0B", percentage: 11 },
+  { category: "Consumables", amount: 1000, color: "#10B981", percentage: 4 },
   { category: "Utilities", amount: 1000, color: "#06B6D4", percentage: 4 },
   { category: "Internet", amount: 550, color: "#64748B", percentage: 3 },
 ];
@@ -121,7 +121,7 @@ export const UPCOMING_PAYABLES: UpcomingPayableItem[] = [
   },
 ];
 
-// ─── 2. INCOME DATA ──────────────────────────────────────────
+// ─── 2. INCOME DATA ────────────────────────────────────────────────
 
 export interface IncomeKPIData {
   totalRevenue: number;
@@ -157,20 +157,22 @@ export const CASHIER_CLOSURES: CashierClosureItem[] = [
 ];
 
 export interface StaffPerformanceRevenue {
+  id: string;
   name: string;
   revenue: number;
+  servicesCount: number;
   avatarEmoji: string;
 }
 
 export const STAFF_PERFORMANCE: StaffPerformanceRevenue[] = [
-  { name: "Maria Rodriguez", revenue: 5400, avatarEmoji: "👩" },
-  { name: "Sofia Bianchi", revenue: 4800, avatarEmoji: "👩‍🦰" },
-  { name: "Lucia Moretti", revenue: 4200, avatarEmoji: "👱‍♀️" },
-  { name: "Elena Romano", revenue: 3600, avatarEmoji: "👩‍💼" },
-  { name: "Clara Santi", revenue: 2900, avatarEmoji: "👧" },
+  { id: "staff-1", name: "Maria Rodriguez", revenue: 5400, servicesCount: 84, avatarEmoji: "👩" },
+  { id: "staff-2", name: "Sofia Bianchi", revenue: 4800, servicesCount: 76, avatarEmoji: "👩‍🦰" },
+  { id: "staff-3", name: "Lucia Moretti", revenue: 4200, servicesCount: 65, avatarEmoji: "👱‍♀️" },
+  { id: "staff-4", name: "Elena Romano", revenue: 3600, servicesCount: 52, avatarEmoji: "👩‍💼" },
+  { id: "staff-5", name: "Clara Santi", revenue: 2900, servicesCount: 41, avatarEmoji: "👧" },
 ];
 
-// ─── 3. EXPENSE DATA ──────────────────────────────────────────
+// ─── 3. EXPENSE DATA ───────────────────────────────────────────────
 
 export interface ExpenseItem {
   id: string;
@@ -255,11 +257,11 @@ export const INITIAL_EXPENSES: ExpenseItem[] = [
     note: "Dedicated gigabit line for POS terminals",
     hasAttachment: true,
     attachmentName: "tim_invoice.pdf",
-    avatarEmoji: "📶",
+    avatarEmoji: "📻",
   },
 ];
 
-// ─── 4. PAYMENTS DATA ──────────────────────────────────────────
+// ─── 4. PAYMENTS DATA ──────────────────────────────────────────────
 
 export interface PaymentSaleItem {
   id: string;
@@ -330,7 +332,7 @@ export const INITIAL_PAYMENTS_DATA: PaymentSaleItem[] = [
   },
 ];
 
-// ─── 5. RECEIPTS DATA ──────────────────────────────────────────
+// ─── 5. RECEIPTS DATA ──────────────────────────────────────────────
 
 export interface ElectronicReceiptItem {
   id: string;
@@ -362,7 +364,7 @@ export const INITIAL_RECEIPTS_DATA: ElectronicReceiptItem[] = [
   },
   {
     id: "REC-902",
-    receiptNumber: "FATT-EL-2026-00492",
+    receiptNumber: "FATT-EL-2026-00490",
     date: "16 Aug 2026, 12:15",
     clientName: "Marco Bellini",
     clientEmail: "bellini.m@studio.it",
@@ -375,7 +377,7 @@ export const INITIAL_RECEIPTS_DATA: ElectronicReceiptItem[] = [
   },
   {
     id: "REC-903",
-    receiptNumber: "DRAFT-2026-0012",
+    receiptNumber: "DRAFT-2026-00122",
     date: "15 Aug 2026, 18:00",
     clientName: "Francesca Neri",
     clientEmail: "francesca.neri@live.com",
@@ -388,15 +390,15 @@ export const INITIAL_RECEIPTS_DATA: ElectronicReceiptItem[] = [
   },
   {
     id: "REC-904",
-    receiptNumber: "FATT-CAN-2026-0008",
+    receiptNumber: "CANC-2026-00041",
     date: "14 Aug 2026, 11:20",
-    clientName: "Roberta Serra",
-    clientEmail: "roberta.serra@libero.it",
+    clientName: "Simone Verdi",
+    clientEmail: "simone.v@gmail.com",
     salon: "Glamour Beauty Roma",
-    amount: 120.0,
-    vatAmount: 21.64,
-    netAmount: 98.36,
-    method: "Online Payment",
+    amount: 190.0,
+    vatAmount: 34.26,
+    netAmount: 155.74,
+    method: "Card Terminal",
     status: "Canceled",
   },
 ];

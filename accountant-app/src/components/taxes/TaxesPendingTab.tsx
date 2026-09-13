@@ -64,7 +64,7 @@ export default function TaxesPendingTab() {
   const handleShareTax = async (tax: PendingTaxItem) => {
     try {
       await Share.share({
-        message: `Tax Declaration (${tax.taxType})\nSalon: ${tax.salon}\nAmount: ${tax.amount}\nDue Date: ${tax.dueDate}\nStatus: ${tax.status}`,
+        message: `Tax Declaration (${tax.taxType} - ${tax.tributoCode || ""})\nSalon: ${tax.salon}\nAmount: ${tax.amount}\nDue Date: ${tax.dueDate}\nStatus: ${tax.status}`,
         title: `${tax.taxType} - ${tax.salon}`,
       });
     } catch (e: any) {
@@ -106,7 +106,7 @@ export default function TaxesPendingTab() {
         ) : null}
       </View>
 
-      {/* Status Filter Chips: All, Pending, Declined */}
+      {/* Status Chips */}
       <View style={styles.statusChipsRow}>
         {(["All", "Pending", "Declined"] as const).map((s) => (
           <TouchableOpacity
@@ -115,7 +115,12 @@ export default function TaxesPendingTab() {
             onPress={() => setStatusFilter(s)}
             activeOpacity={0.8}
           >
-            <Text style={[styles.statusChipText, statusFilter === s && styles.statusChipTextActive]}>
+            <Text
+              style={[
+                styles.statusChipText,
+                statusFilter === s && styles.statusChipTextActive,
+              ]}
+            >
               {s}
             </Text>
           </TouchableOpacity>
@@ -193,6 +198,14 @@ export default function TaxesPendingTab() {
                   </View>
                 </View>
 
+                {/* Italian F24 Tributo Code Badge */}
+                {tax.tributoCode && (
+                  <View style={styles.tributoBadge}>
+                    <Ionicons name="document-text-outline" size={11} color="#635BFF" style={{ marginRight: 4 }} />
+                    <Text style={styles.tributoText}>{tax.tributoCode}</Text>
+                  </View>
+                )}
+
                 {/* Amount & Due Date Row */}
                 <View style={styles.amountDueDateRow}>
                   <View>
@@ -213,7 +226,7 @@ export default function TaxesPendingTab() {
                     activeOpacity={0.7}
                   >
                     <Ionicons name="document-text-outline" size={15} color="#635BFF" style={{ marginRight: 4 }} />
-                    <Text style={styles.detailsBtnText}>Details</Text>
+                    <Text style={styles.detailsBtnText}>F24 Details</Text>
                   </TouchableOpacity>
 
                   <View style={styles.actionBtnsGroup}>
@@ -249,65 +262,60 @@ export default function TaxesPendingTab() {
         <CustomModal
           visible={!!selectedTax}
           onClose={() => setSelectedTax(null)}
-          title={`Tax Declaration - ${selectedTax.taxType}`}
+          title="Modello F24 Declaration Details"
         >
-          <View style={{ paddingTop: 4, gap: 12 }}>
-            <View style={styles.modalBanner}>
-              <Ionicons name="calculator-outline" size={28} color="#635BFF" style={{ marginRight: 10 }} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.modalSalonName}>{selectedTax.salon}</Text>
-                <Text style={styles.modalPeriodText}>{selectedTax.period} Declaration</Text>
-              </View>
-            </View>
-
-            <View style={styles.modalInfoBox}>
-              <View style={styles.modalInfoRow}>
-                <Text style={styles.modalInfoLabel}>Tax Type:</Text>
-                <Text style={styles.modalInfoVal}>{selectedTax.taxType}</Text>
-              </View>
-              <View style={styles.modalInfoRow}>
-                <Text style={styles.modalInfoLabel}>Declared Amount:</Text>
-                <Text style={[styles.modalInfoVal, { color: "#635BFF", fontWeight: "800" }]}>
-                  {selectedTax.amount}
+          <View style={{ gap: 14 }}>
+            <View style={styles.modalHeaderRow}>
+              <View style={[styles.taxTypeBadge, { backgroundColor: "#EEECFF" }]}>
+                <Text style={[styles.taxTypeText, { color: "#635BFF" }]}>
+                  {selectedTax.taxType}
                 </Text>
               </View>
-              <View style={styles.modalInfoRow}>
-                <Text style={styles.modalInfoLabel}>Due Date:</Text>
-                <Text style={styles.modalInfoVal}>{selectedTax.dueDate}</Text>
+              <Text style={styles.modalHeaderSalon}>{selectedTax.salon}</Text>
+            </View>
+
+            <View style={styles.detailsBox}>
+              <View style={styles.detailsRow}>
+                <Text style={styles.detailLabel}>Fiscal Tax Code:</Text>
+                <Text style={[styles.detailVal, { color: "#635BFF" }]}>{selectedTax.tributoCode || "F24 Standard"}</Text>
               </View>
-              <View style={styles.modalInfoRow}>
-                <Text style={styles.modalInfoLabel}>Review Status:</Text>
+              <View style={styles.detailsRow}>
+                <Text style={styles.detailLabel}>Declaration Period:</Text>
+                <Text style={styles.detailVal}>{selectedTax.period}</Text>
+              </View>
+              <View style={styles.detailsRow}>
+                <Text style={styles.detailLabel}>Filing Due Date:</Text>
+                <Text style={styles.detailVal}>{selectedTax.dueDate}</Text>
+              </View>
+              <View style={styles.detailsRow}>
+                <Text style={styles.detailLabel}>Current Status:</Text>
                 <Text
                   style={[
-                    styles.modalInfoVal,
-                    {
-                      color: selectedTax.status === "Pending" ? "#F59E0B" : "#EF4444",
-                      fontWeight: "700",
-                    },
+                    styles.detailVal,
+                    { color: selectedTax.status === "Pending" ? "#D97706" : "#DC2626" },
                   ]}
                 >
                   {selectedTax.status}
                 </Text>
               </View>
-              <View style={styles.modalInfoRow}>
-                <Text style={styles.modalInfoLabel}>Filing Protocol:</Text>
-                <Text style={styles.modalInfoVal}>Modello F24 Telematico</Text>
+              <View style={[styles.detailsRow, { borderTopWidth: 1, borderTopColor: "#E5E7EB", paddingTop: 8 }]}>
+                <Text style={[styles.detailLabel, { fontWeight: "700" }]}>Total Payable:</Text>
+                <Text style={[styles.detailVal, { fontSize: 16, fontWeight: "800", color: "#111827" }]}>
+                  {selectedTax.amount}
+                </Text>
               </View>
             </View>
 
-            <View style={{ flexDirection: "row", gap: 10, marginTop: 8 }}>
+            <View style={{ flexDirection: "row", gap: 10 }}>
               <CustomButton
-                title="Share"
+                title="Share Filing"
                 onPress={() => handleShareTax(selectedTax)}
                 variant="outline"
                 style={{ flex: 1 }}
               />
               <CustomButton
-                title="Download F24"
-                onPress={() => {
-                  Alert.alert("Download", `Downloading F24 for ${selectedTax.salon}...`);
-                  setSelectedTax(null);
-                }}
+                title="Close"
+                onPress={() => setSelectedTax(null)}
                 variant="primary"
                 style={{ flex: 1 }}
               />
@@ -321,16 +329,19 @@ export default function TaxesPendingTab() {
         <CustomModal
           visible={!!approvingTax}
           onClose={() => setApprovingTax(null)}
-          title="Approve & File Tax"
+          title="Approve & Transmit Tax"
         >
           <View style={{ paddingTop: 4, gap: 12 }}>
-            <Text style={{ fontSize: 13, color: "#374151", lineHeight: 20 }}>
-              Confirm approval of <Text style={{ fontWeight: "700" }}>{approvingTax.taxType}</Text> for{" "}
-              <Text style={{ fontWeight: "700" }}>{approvingTax.salon}</Text> in the amount of{" "}
-              <Text style={{ fontWeight: "700", color: "#635BFF" }}>{approvingTax.amount}</Text>?
+            <Text style={{ fontSize: 13, color: "#374151" }}>
+              Are you sure you want to approve the {approvingTax.taxType} declaration of{" "}
+              <Text style={{ fontWeight: "700" }}>{approvingTax.amount}</Text> for{" "}
+              <Text style={{ fontWeight: "700" }}>{approvingTax.salon}</Text>?
+            </Text>
+            <Text style={{ fontSize: 11, color: "#6B7280" }}>
+              This will officially authorize transmission to Agenzia delle Entrate via Entratel/Fisconline channel.
             </Text>
 
-            <View style={{ flexDirection: "row", gap: 10, marginTop: 12 }}>
+            <View style={{ flexDirection: "row", gap: 10, marginTop: 8 }}>
               <CustomButton
                 title="Cancel"
                 onPress={() => setApprovingTax(null)}
@@ -338,7 +349,7 @@ export default function TaxesPendingTab() {
                 style={{ flex: 1 }}
               />
               <CustomButton
-                title="Confirm & Pay"
+                title="Approve"
                 onPress={handleApproveConfirm}
                 variant="primary"
                 style={{ flex: 1 }}
@@ -479,7 +490,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "flex-start",
-    marginBottom: 12,
+    marginBottom: 8,
   },
   taxTitleWrap: {
     flexDirection: "row",
@@ -521,58 +532,67 @@ const styles = StyleSheet.create({
   statusBadgeText: {
     fontSize: 10,
     fontWeight: "700",
-    textTransform: "uppercase",
   },
   statusTextPending: {
     color: "#D97706",
   },
   statusTextDeclined: {
-    color: "#DC2626",
+    color: "#EF4444",
+  },
+  tributoBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#F8FAFC",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+    alignSelf: "flex-start",
+    marginBottom: 10,
+  },
+  tributoText: {
+    fontSize: 10,
+    fontWeight: "600",
+    color: "#635BFF",
   },
   amountDueDateRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     backgroundColor: "#F9FAFB",
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    borderRadius: 12,
+    padding: 12,
     marginBottom: 12,
   },
   metaLabel: {
     fontSize: 10,
-    color: "#9CA3AF",
-    fontWeight: "500",
+    color: "#6B7280",
+    textTransform: "uppercase",
+    fontWeight: "600",
   },
   amountText: {
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: "800",
     color: "#111827",
     marginTop: 2,
   },
   dueDateText: {
     fontSize: 12,
-    fontWeight: "600",
-    color: "#DC2626",
-    marginTop: 2,
+    fontWeight: "700",
+    color: "#111827",
+    marginTop: 4,
   },
   cardFooter: {
     flexDirection: "row",
-    alignItems: "center",
     justifyContent: "space-between",
-    borderTopWidth: 1,
-    borderTopColor: "#F3F4F6",
-    paddingTop: 10,
+    alignItems: "center",
   },
   detailsBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#EEECFF",
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
   },
   detailsBtnText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "700",
     color: "#635BFF",
   },
@@ -583,10 +603,12 @@ const styles = StyleSheet.create({
   declineBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FEF2F2",
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
+    backgroundColor: "#FEF2F2",
+    borderWidth: 1,
+    borderColor: "#FEE2E2",
   },
   declineBtnText: {
     fontSize: 11,
@@ -596,10 +618,10 @@ const styles = StyleSheet.create({
   approveBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#10B981",
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 8,
+    backgroundColor: "#10B981",
   },
   approveBtnText: {
     fontSize: 11,
@@ -608,67 +630,61 @@ const styles = StyleSheet.create({
   },
   emptyCard: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 14,
+    borderRadius: 16,
     padding: 32,
     alignItems: "center",
-    justifyContent: "center",
     borderWidth: 1,
     borderColor: "#E5E7EB",
   },
   emptyTitle: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#374151",
+    color: "#111827",
     marginTop: 8,
   },
   emptySub: {
-    fontSize: 11,
-    color: "#9CA3AF",
+    fontSize: 12,
+    color: "#6B7280",
     marginTop: 2,
   },
-  modalBanner: {
+  modalHeaderRow: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#EEECFF",
-    borderRadius: 12,
-    padding: 12,
+    gap: 8,
   },
-  modalSalonName: {
+  modalHeaderSalon: {
     fontSize: 14,
     fontWeight: "700",
     color: "#111827",
   },
-  modalPeriodText: {
-    fontSize: 11,
-    color: "#6B7280",
-  },
-  modalInfoBox: {
+  detailsBox: {
     backgroundColor: "#F9FAFB",
     borderRadius: 12,
     padding: 12,
-    gap: 8,
+    gap: 10,
   },
-  modalInfoRow: {
+  detailsRow: {
     flexDirection: "row",
     justifyContent: "space-between",
+    alignItems: "center",
   },
-  modalInfoLabel: {
+  detailLabel: {
     fontSize: 12,
     color: "#6B7280",
   },
-  modalInfoVal: {
+  detailVal: {
     fontSize: 12,
     fontWeight: "600",
     color: "#111827",
   },
   declineInput: {
     backgroundColor: "#F9FAFB",
-    borderRadius: 12,
-    padding: 12,
+    borderRadius: 10,
     borderWidth: 1,
     borderColor: "#E5E7EB",
-    fontSize: 13,
+    padding: 10,
+    fontSize: 12,
     color: "#111827",
-    minHeight: 80,
+    minHeight: 70,
   },
 });

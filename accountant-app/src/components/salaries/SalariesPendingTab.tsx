@@ -48,7 +48,7 @@ export default function SalariesPendingTab() {
 
   const handleApproveAll = () => {
     setSalaries((prev) =>
-      prev.map((s) => (s.status === "Pending" ? { ...s, status: "Pending" } : s)).filter((s) => s.status !== "Pending")
+      prev.filter((s) => s.status !== "Pending")
     );
     Alert.alert("Bulk Approved", `All ${pendingCount} pending salary packets have been dispatched.`);
   };

@@ -4,12 +4,11 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  ScrollView,
-  Alert,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { PayoutData } from "@/data/salonsData";
 import CustomButton from "@/components/ui/CustomButton";
+import ViewPayoutBottomSheet from "./ViewPayoutBottomSheet";
 
 interface PayoutsViewProps {
   payouts: PayoutData[];
@@ -23,6 +22,7 @@ export default function PayoutsView({
   onOpenRequestModal,
 }: PayoutsViewProps) {
   const [statusFilter, setStatusFilter] = useState<"All" | "Paid" | "Pending">("All");
+  const [selectedPayout, setSelectedPayout] = useState<PayoutData | null>(null);
 
   const filteredPayouts = payouts.filter((p) => {
     if (statusFilter === "All") return true;
@@ -36,13 +36,6 @@ export default function PayoutsView({
   const totalPending = payouts
     .filter((p) => p.status === "Pending")
     .reduce((acc, curr) => acc + parseFloat(curr.amount.replace("€", "").replace(",", "").trim()), 0);
-
-  const handleViewPayoutDetails = (p: PayoutData) => {
-    Alert.alert(
-      p.invoiceNo,
-      `Amount: ${p.amount}\nStatus: ${p.status}\nRequest Date: ${p.requestDate}\nPayment Date: ${p.paymentDate}\nNotes: ${p.note}`
-    );
-  };
 
   return (
     <View style={styles.container}>
@@ -119,7 +112,7 @@ export default function PayoutsView({
               <TouchableOpacity
                 key={p.id}
                 style={styles.payoutCard}
-                onPress={() => handleViewPayoutDetails(p)}
+                onPress={() => setSelectedPayout(p)}
                 activeOpacity={0.8}
               >
                 <View style={styles.payoutCardHeader}>
@@ -176,6 +169,13 @@ export default function PayoutsView({
           })}
         </View>
       )}
+
+      {/* Rich Payout Details Bottom Sheet matching web */}
+      <ViewPayoutBottomSheet
+        visible={!!selectedPayout}
+        onClose={() => setSelectedPayout(null)}
+        payout={selectedPayout}
+      />
     </View>
   );
 }

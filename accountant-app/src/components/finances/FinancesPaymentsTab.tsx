@@ -8,6 +8,7 @@ import {
   Alert,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import {
   PaymentSaleItem,
   INITIAL_PAYMENTS_DATA,
@@ -18,6 +19,7 @@ import CustomButton from "@/components/ui/CustomButton";
 const PAYMENT_METHODS = ["All", "Cash", "Card Terminal", "Gift Card", "Online Payment"];
 
 export default function FinancesPaymentsTab() {
+  const router = useRouter();
   const [selectedMethod, setSelectedMethod] = useState("All");
   const [payments, setPayments] = useState<PaymentSaleItem[]>(INITIAL_PAYMENTS_DATA);
   const [selectedPayment, setSelectedPayment] = useState<PaymentSaleItem | null>(null);
@@ -50,6 +52,27 @@ export default function FinancesPaymentsTab() {
 
   return (
     <View style={styles.container}>
+      {/* Top Action Buttons matching web payments sub-navigation */}
+      <View style={styles.topActionsRow}>
+        <TouchableOpacity
+          style={styles.actionBtn}
+          onPress={() => router.push("/(drawer)/(tabs)/finances/import-payments" as any)}
+          activeOpacity={0.7}
+        >
+          <Ionicons name="cloud-upload-outline" size={16} color="#635BFF" />
+          <Text style={styles.actionBtnText}>Import Payments</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.actionBtn}
+          onPress={() => router.push("/(drawer)/(tabs)/finances/automations" as any)}
+          activeOpacity={0.7}
+        >
+          <Ionicons name="flash-outline" size={16} color="#635BFF" />
+          <Text style={styles.actionBtnText}>Automations</Text>
+        </TouchableOpacity>
+      </View>
+
       {/* 3 Metric Cards matching web */}
       <View style={styles.metricsRow}>
         <View style={[styles.metricCard, { backgroundColor: "#EEECFF" }]}>
@@ -205,21 +228,21 @@ export default function FinancesPaymentsTab() {
               </View>
             </View>
 
-            <View style={{ flexDirection: "row", gap: 10, marginTop: 6 }}>
+            <View style={{ gap: 8, marginTop: 6 }}>
+              <CustomButton
+                title="View Full Sale Details & Timeline"
+                onPress={() => {
+                  const idToPass = selectedPayment.id.replace("#", "");
+                  setSelectedPayment(null);
+                  router.push(`/(drawer)/(tabs)/finances/sale/${idToPass}` as any);
+                }}
+                variant="primary"
+                icon={<Ionicons name="arrow-forward" size={16} color="#FFFFFF" />}
+              />
               <CustomButton
                 title="Close"
                 onPress={() => setSelectedPayment(null)}
                 variant="outline"
-                style={{ flex: 1 }}
-              />
-              <CustomButton
-                title="Print Receipt"
-                onPress={() => {
-                  Alert.alert("Print Dispatch", `Sending receipt for ${selectedPayment.clientName} to POS printer.`);
-                  setSelectedPayment(null);
-                }}
-                variant="primary"
-                style={{ flex: 1 }}
               />
             </View>
           </View>
@@ -233,6 +256,25 @@ const styles = StyleSheet.create({
   container: {
     gap: 16,
     paddingBottom: 28,
+  },
+  topActionsRow: {
+    flexDirection: "row",
+    gap: 10,
+  },
+  actionBtn: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    backgroundColor: "#EEECFF",
+    paddingVertical: 10,
+    borderRadius: 12,
+  },
+  actionBtnText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#635BFF",
   },
   metricsRow: {
     flexDirection: "row",
@@ -252,9 +294,9 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   iconWrap: {
-    width: 24,
-    height: 24,
-    borderRadius: 6,
+    width: 26,
+    height: 26,
+    borderRadius: 7,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -274,27 +316,27 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   filterBarContent: {
-    gap: 8,
+    gap: 6,
   },
   filterPill: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 12,
+    borderRadius: 14,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
     borderColor: "#E5E7EB",
   },
   filterPillActive: {
-    backgroundColor: "#EEECFF",
+    backgroundColor: "#635BFF",
     borderColor: "#635BFF",
   },
   filterPillText: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: "600",
     color: "#4B5563",
   },
   filterPillTextActive: {
-    color: "#635BFF",
+    color: "#FFFFFF",
     fontWeight: "700",
   },
   paymentsList: {
@@ -302,7 +344,7 @@ const styles = StyleSheet.create({
   },
   paymentCard: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 16,
+    borderRadius: 14,
     padding: 14,
     borderWidth: 1,
     borderColor: "#E5E7EB",
@@ -319,18 +361,18 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   clientName: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: "700",
     color: "#111827",
   },
   serviceText: {
-    fontSize: 11,
-    color: "#635BFF",
+    fontSize: 12,
     fontWeight: "600",
-    marginTop: 1,
+    color: "#635BFF",
+    marginTop: 2,
   },
   metaSub: {
-    fontSize: 10,
+    fontSize: 11,
     color: "#6B7280",
     marginTop: 2,
   },
@@ -338,20 +380,19 @@ const styles = StyleSheet.create({
     alignItems: "flex-end",
   },
   amountVal: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: "800",
     color: "#111827",
-    marginBottom: 4,
   },
   statusBadge: {
-    paddingHorizontal: 6,
+    paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 6,
+    marginTop: 4,
   },
   statusText: {
     fontSize: 9,
     fontWeight: "700",
-    textTransform: "uppercase",
   },
   cardBottomRow: {
     flexDirection: "row",
@@ -366,9 +407,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   methodText: {
-    fontSize: 10,
+    fontSize: 11,
     color: "#6B7280",
-    fontWeight: "600",
+    fontWeight: "500",
   },
   issueBadge: {
     flexDirection: "row",
@@ -378,15 +419,15 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   issueText: {
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: "700",
   },
   modalBanner: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#EEECFF",
-    borderRadius: 12,
     padding: 12,
+    borderRadius: 12,
   },
   modalClient: {
     fontSize: 14,
@@ -395,7 +436,8 @@ const styles = StyleSheet.create({
   },
   modalEmail: {
     fontSize: 11,
-    color: "#635BFF",
+    color: "#6B7280",
+    marginTop: 1,
   },
   modalInfoBox: {
     backgroundColor: "#F9FAFB",
@@ -406,9 +448,10 @@ const styles = StyleSheet.create({
   modalInfoRow: {
     flexDirection: "row",
     justifyContent: "space-between",
+    alignItems: "center",
   },
   modalLabel: {
-    fontSize: 12,
+    fontSize: 11,
     color: "#6B7280",
   },
   modalVal: {

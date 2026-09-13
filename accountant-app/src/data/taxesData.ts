@@ -114,6 +114,7 @@ export interface PendingTaxItem {
   amount: string;
   dueDate: string;
   status: TaxStatus;
+  tributoCode?: string;
 }
 
 export const INITIAL_PENDING_TAXES: PendingTaxItem[] = [
@@ -125,6 +126,7 @@ export const INITIAL_PENDING_TAXES: PendingTaxItem[] = [
     amount: "€ 4,200.00",
     dueDate: "Dec 01, 2026",
     status: "Declined",
+    tributoCode: "F24 - Cod. 6031 (IVA Trimestrale)",
   },
   {
     id: "p2",
@@ -134,6 +136,7 @@ export const INITIAL_PENDING_TAXES: PendingTaxItem[] = [
     amount: "€ 4,200.00",
     dueDate: "Dec 01, 2026",
     status: "Pending",
+    tributoCode: "F24 - Cod. 1001 (Ritenute IRPEF)",
   },
   {
     id: "p3",
@@ -143,6 +146,7 @@ export const INITIAL_PENDING_TAXES: PendingTaxItem[] = [
     amount: "€ 8,500.00",
     dueDate: "Nov 05, 2026",
     status: "Declined",
+    tributoCode: "F24 - Cod. 2001 (IRES Acconto)",
   },
   {
     id: "p4",
@@ -152,6 +156,7 @@ export const INITIAL_PENDING_TAXES: PendingTaxItem[] = [
     amount: "€ 3,100.00",
     dueDate: "Nov 10, 2026",
     status: "Pending",
+    tributoCode: "F24 - Cod. 6001 (IVA Mensile)",
   },
   {
     id: "p5",
@@ -161,6 +166,7 @@ export const INITIAL_PENDING_TAXES: PendingTaxItem[] = [
     amount: "€ 1,250.00",
     dueDate: "Oct 12, 2026",
     status: "Pending",
+    tributoCode: "F24 - Cod. 3801 (Addizionale Reg.)",
   },
   {
     id: "p6",
@@ -170,6 +176,7 @@ export const INITIAL_PENDING_TAXES: PendingTaxItem[] = [
     amount: "€ 5,400.00",
     dueDate: "Oct 15, 2026",
     status: "Pending",
+    tributoCode: "F24 - Cod. 1040 (Ritenute Autonomi)",
   },
   {
     id: "p7",
@@ -179,6 +186,7 @@ export const INITIAL_PENDING_TAXES: PendingTaxItem[] = [
     amount: "€ 4,100.00",
     dueDate: "Sep 01, 2026",
     status: "Declined",
+    tributoCode: "F24 - Cod. 6033 (IVA Trimestre 3)",
   },
   {
     id: "p8",
@@ -188,6 +196,7 @@ export const INITIAL_PENDING_TAXES: PendingTaxItem[] = [
     amount: "€ 7,200.00",
     dueDate: "Sep 05, 2026",
     status: "Declined",
+    tributoCode: "F24 - Cod. 3812 (IRAP Saldo)",
   },
 ];
 
@@ -201,6 +210,7 @@ export interface TaxHistoryItem {
   amount: string;
   paidDate: string;
   status: TaxHistoryStatus;
+  tributoCode?: string;
 }
 
 export const INITIAL_TAX_HISTORY: TaxHistoryItem[] = [
@@ -212,6 +222,7 @@ export const INITIAL_TAX_HISTORY: TaxHistoryItem[] = [
     amount: "€ 4,200.00",
     paidDate: "Dec 01, 2025",
     status: "Approved",
+    tributoCode: "F24 - Cod. 6031",
   },
   {
     id: "h2",
@@ -221,6 +232,7 @@ export const INITIAL_TAX_HISTORY: TaxHistoryItem[] = [
     amount: "€ 4,200.00",
     paidDate: "Dec 01, 2025",
     status: "Approved",
+    tributoCode: "F24 - Cod. 1001",
   },
   {
     id: "h3",
@@ -230,6 +242,7 @@ export const INITIAL_TAX_HISTORY: TaxHistoryItem[] = [
     amount: "€ 8,500.00",
     paidDate: "Nov 05, 2025",
     status: "Declined",
+    tributoCode: "F24 - Cod. 2001",
   },
   {
     id: "h4",
@@ -239,6 +252,7 @@ export const INITIAL_TAX_HISTORY: TaxHistoryItem[] = [
     amount: "€ 3,100.00",
     paidDate: "Nov 10, 2025",
     status: "Approved",
+    tributoCode: "F24 - Cod. 6001",
   },
   {
     id: "h5",
@@ -248,6 +262,7 @@ export const INITIAL_TAX_HISTORY: TaxHistoryItem[] = [
     amount: "€ 1,250.00",
     paidDate: "Oct 12, 2025",
     status: "Cancelled",
+    tributoCode: "F24 - Cod. 3801",
   },
   {
     id: "h6",
@@ -257,23 +272,6 @@ export const INITIAL_TAX_HISTORY: TaxHistoryItem[] = [
     amount: "€ 5,400.00",
     paidDate: "Oct 15, 2025",
     status: "Approved",
-  },
-  {
-    id: "h7",
-    taxType: "VAT",
-    salon: "Glamour Beauty Roma",
-    period: "September 2025",
-    amount: "€ 4,100.00",
-    paidDate: "Sep 01, 2025",
-    status: "Approved",
-  },
-  {
-    id: "h8",
-    taxType: "Corporate Tax",
-    salon: "Chic Hair & Beauty",
-    period: "September 2025",
-    amount: "€ 7,200.00",
-    paidDate: "Sep 05, 2025",
-    status: "Declined",
+    tributoCode: "F24 - Cod. 1040",
   },
 ];

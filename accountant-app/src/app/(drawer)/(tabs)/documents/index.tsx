@@ -16,6 +16,7 @@ import ContractsTab from "@/components/documents/ContractsTab";
 import EmployeeNoticesTab from "@/components/documents/EmployeeNoticesTab";
 import OwnerDocumentsTab from "@/components/documents/OwnerDocumentsTab";
 import FolderWiseUpload from "@/components/documents/FolderWiseUpload";
+import SalonGlobalHeader from "@/components/ui/SalonGlobalHeader";
 
 type TabType = "Overview" | "Contracts" | "Notices" | "OwnerDocs" | "Upload";
 
@@ -32,6 +33,9 @@ export default function DocumentsScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+
+      {/* Global Salon Switcher Header */}
+      <SalonGlobalHeader title="Documents" />
 
       {/* Screen Header */}
       <View style={styles.header}>
@@ -104,19 +108,19 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 10,
     borderBottomWidth: 1,
     borderBottomColor: "#F3F4F6",
   },
   headerSubtitle: {
-    fontSize: 11,
+    fontSize: 10,
     color: "#6B7280",
-    fontWeight: "500",
+    fontWeight: "600",
     textTransform: "uppercase",
     letterSpacing: 0.5,
   },
   headerTitle: {
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: "800",
     color: "#111827",
   },
@@ -125,11 +129,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "#635BFF",
     paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingVertical: 7,
     borderRadius: 20,
   },
   uploadNavBtnActive: {
-    backgroundColor: "#374151",
+    backgroundColor: "#EF4444",
   },
   uploadNavBtnText: {
     fontSize: 12,
@@ -138,23 +142,24 @@ const styles = StyleSheet.create({
   },
   subTabsContainer: {
     flexDirection: "row",
-    backgroundColor: "#FFFFFF",
-    paddingHorizontal: 12,
+    paddingHorizontal: 16,
     paddingVertical: 8,
+    gap: 8,
+    backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
-    borderBottomColor: "#E5E7EB",
+    borderBottomColor: "#F3F4F6",
   },
   subTabButton: {
-    flex: 1,
-    paddingVertical: 8,
-    alignItems: "center",
-    borderRadius: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 12,
+    backgroundColor: "#F4F5F7",
   },
   subTabButtonActive: {
     backgroundColor: "#EEECFF",
   },
   subTabText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "600",
     color: "#6B7280",
   },

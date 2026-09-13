@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -20,6 +20,8 @@ interface FinancesOverviewTabProps {
 }
 
 export default function FinancesOverviewTab({ onNavigateToTab }: FinancesOverviewTabProps) {
+  const [showWarningBanner, setShowWarningBanner] = useState(true);
+
   const handlePayableAction = (item: UpcomingPayableItem) => {
     Alert.alert(
       "Payable Action",
@@ -36,6 +38,27 @@ export default function FinancesOverviewTab({ onNavigateToTab }: FinancesOvervie
 
   return (
     <View style={styles.container}>
+      {/* Budget Warning Banner matching web */}
+      {showWarningBanner && (
+        <View style={styles.warningBanner}>
+          <View style={styles.warningLeft}>
+            <Ionicons name="warning" size={20} color="#DC2626" />
+            <View style={{ flex: 1, marginLeft: 8 }}>
+              <Text style={styles.warningBannerTitle}>Budget Overrun Alert</Text>
+              <Text style={styles.warningBannerDesc}>
+                Marketing & Supply expenses have reached 114% of monthly cap for Glamour Beauty Roma. Review recent invoices.
+              </Text>
+            </View>
+          </View>
+          <TouchableOpacity
+            onPress={() => setShowWarningBanner(false)}
+            style={styles.closeWarningBtn}
+          >
+            <Ionicons name="close" size={16} color="#DC2626" />
+          </TouchableOpacity>
+        </View>
+      )}
+
       {/* 4 KPI Cards matching web */}
       <View style={styles.metricsGrid}>
         {FINANCES_OVERVIEW_KPIS.map((card) => (
@@ -58,7 +81,7 @@ export default function FinancesOverviewTab({ onNavigateToTab }: FinancesOvervie
         ))}
       </View>
 
-      {/* Monthly Expense Breakdown Card */}
+      {/* Monthly Expense Breakdown Card matching ExpensesCategoriesChart */}
       <View style={styles.cardContainer}>
         <View style={styles.cardHeaderRow}>
           <View style={{ flex: 1, marginRight: 10 }}>
@@ -98,6 +121,51 @@ export default function FinancesOverviewTab({ onNavigateToTab }: FinancesOvervie
               </Text>
             </View>
           ))}
+        </View>
+      </View>
+
+      {/* Daily Spending & Supplier Mini Highlights matching web */}
+      <View style={styles.cardContainer}>
+        <View style={styles.cardHeaderRow}>
+          <View>
+            <Text style={styles.cardTitle}>Top Vendors & Cash Velocity</Text>
+            <Text style={styles.cardSubtitle}>Highest expenditure volume this cycle</Text>
+          </View>
+        </View>
+
+        <View style={styles.supplierList}>
+          <View style={styles.supplierRow}>
+            <View style={styles.vendorIcon}>
+              <Ionicons name="cube-outline" size={16} color="#635BFF" />
+            </View>
+            <View style={{ flex: 1, marginLeft: 8 }}>
+              <Text style={styles.vendorName}>L&apos;Oréal Professional Italia</Text>
+              <Text style={styles.vendorSub}>Hair dyes & technical products</Text>
+            </View>
+            <Text style={styles.vendorAmount}>€4,250.00</Text>
+          </View>
+
+          <View style={styles.supplierRow}>
+            <View style={[styles.vendorIcon, { backgroundColor: "#FEF3C7" }]}>
+              <Ionicons name="flash-outline" size={16} color="#D97706" />
+            </View>
+            <View style={{ flex: 1, marginLeft: 8 }}>
+              <Text style={styles.vendorName}>Enel Energia S.p.A.</Text>
+              <Text style={styles.vendorSub}>Branch electricity & power</Text>
+            </View>
+            <Text style={styles.vendorAmount}>€1,820.40</Text>
+          </View>
+
+          <View style={styles.supplierRow}>
+            <View style={[styles.vendorIcon, { backgroundColor: "#DCFCE7" }]}>
+              <Ionicons name="people-outline" size={16} color="#16A34A" />
+            </View>
+            <View style={{ flex: 1, marginLeft: 8 }}>
+              <Text style={styles.vendorName}>INPS Contributi Dipendenti</Text>
+              <Text style={styles.vendorSub}>F24 Employer Social Security</Text>
+            </View>
+            <Text style={styles.vendorAmount}>€5,640.00</Text>
+          </View>
         </View>
       </View>
 
@@ -153,64 +221,89 @@ const styles = StyleSheet.create({
     gap: 16,
     paddingBottom: 28,
   },
+  warningBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: "#FEF2F2",
+    borderRadius: 14,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: "#FEE2E2",
+  },
+  warningLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    flex: 1,
+    marginRight: 8,
+  },
+  warningBannerTitle: {
+    fontSize: 12,
+    fontWeight: "800",
+    color: "#B91C1C",
+  },
+  warningBannerDesc: {
+    fontSize: 10,
+    color: "#7F1D1D",
+    lineHeight: 14,
+    marginTop: 1,
+  },
+  closeWarningBtn: {
+    padding: 4,
+  },
   metricsGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    justifyContent: "space-between",
-    rowGap: 12,
+    gap: 8,
   },
   metricCard: {
-    width: "48%",
-    borderRadius: 16,
-    padding: 14,
+    width: "48.5%",
+    borderRadius: 14,
+    padding: 12,
     borderWidth: 1,
     borderColor: "rgba(0,0,0,0.04)",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.03,
-    shadowRadius: 3,
-    elevation: 1,
   },
   metricHeaderRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 8,
+    marginBottom: 6,
   },
   metricIconWrap: {
-    width: 30,
-    height: 30,
-    borderRadius: 8,
+    width: 28,
+    height: 28,
+    borderRadius: 7,
     alignItems: "center",
     justifyContent: "center",
   },
   metricVal: {
-    fontSize: 18,
+    fontSize: 15,
     fontWeight: "800",
     color: "#111827",
   },
   metricTitle: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: "700",
     color: "#374151",
-    marginBottom: 2,
+    marginTop: 2,
   },
   metricSub: {
-    fontSize: 10,
+    fontSize: 9,
     color: "#6B7280",
-    marginBottom: 6,
+    marginTop: 1,
   },
   trendBadge: {
     alignSelf: "flex-start",
-    backgroundColor: "rgba(0,0,0,0.04)",
+    backgroundColor: "rgba(255,255,255,0.7)",
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: 4,
+    marginTop: 6,
   },
   trendText: {
     fontSize: 9,
     fontWeight: "700",
-    color: "#4B5563",
+    color: "#10B981",
   },
   cardContainer: {
     backgroundColor: "#FFFFFF",
@@ -227,36 +320,35 @@ const styles = StyleSheet.create({
   cardHeaderRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "flex-start",
+    alignItems: "center",
     marginBottom: 14,
   },
   cardTitle: {
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "800",
     color: "#111827",
   },
   cardSubtitle: {
     fontSize: 11,
     color: "#6B7280",
-    marginTop: 1,
+    marginTop: 2,
   },
   cardActionLink: {
     flexDirection: "row",
     alignItems: "center",
-    flexShrink: 0,
+    gap: 3,
   },
   cardActionLinkText: {
     fontSize: 12,
     fontWeight: "700",
     color: "#635BFF",
-    marginRight: 2,
   },
   distributionBar: {
     height: 10,
     borderRadius: 5,
     flexDirection: "row",
     overflow: "hidden",
-    marginBottom: 14,
+    marginBottom: 12,
   },
   barSegment: {
     height: "100%",
@@ -264,13 +356,12 @@ const styles = StyleSheet.create({
   legendGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    rowGap: 8,
+    gap: 10,
   },
   legendItem: {
     flexDirection: "row",
     alignItems: "center",
-    width: "50%",
-    paddingRight: 6,
+    width: "46%",
   },
   legendDot: {
     width: 8,
@@ -281,7 +372,41 @@ const styles = StyleSheet.create({
   legendLabel: {
     fontSize: 11,
     color: "#4B5563",
-    fontWeight: "600",
+    fontWeight: "500",
+  },
+  supplierList: {
+    gap: 10,
+  },
+  supplierRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#F9FAFB",
+    borderRadius: 12,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: "#F3F4F6",
+  },
+  vendorIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    backgroundColor: "#EEECFF",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  vendorName: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#111827",
+  },
+  vendorSub: {
+    fontSize: 10,
+    color: "#6B7280",
+  },
+  vendorAmount: {
+    fontSize: 13,
+    fontWeight: "800",
+    color: "#111827",
   },
   payablesList: {
     gap: 10,
@@ -291,24 +416,23 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "#F9FAFB",
     borderRadius: 12,
-    padding: 12,
+    padding: 10,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: "#F3F4F6",
   },
   payableAvatar: {
-    width: 36,
-    height: 36,
+    width: 38,
+    height: 38,
     borderRadius: 10,
     backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
-    marginRight: 10,
     borderWidth: 1,
     borderColor: "#E5E7EB",
   },
   payableMiddle: {
     flex: 1,
-    marginRight: 8,
+    marginHorizontal: 10,
   },
   payableName: {
     fontSize: 13,
@@ -323,32 +447,27 @@ const styles = StyleSheet.create({
   dueBadge: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FEF3C7",
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
-    alignSelf: "flex-start",
     marginTop: 4,
   },
   dueText: {
-    fontSize: 9,
-    fontWeight: "700",
+    fontSize: 10,
+    fontWeight: "600",
     color: "#D97706",
   },
   payableRight: {
     alignItems: "flex-end",
+    gap: 6,
   },
   payableAmount: {
     fontSize: 13,
     fontWeight: "800",
     color: "#111827",
-    marginBottom: 6,
   },
   payNowBtn: {
     backgroundColor: "#635BFF",
     paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 6,
+    paddingVertical: 5,
+    borderRadius: 8,
   },
   payNowText: {
     fontSize: 11,

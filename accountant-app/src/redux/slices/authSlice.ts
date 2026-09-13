@@ -8,9 +8,9 @@ interface AuthState {
 }
 
 const initialState: AuthState = {
-  isFirstTime: true,
+  isFirstTime: false,
   isAuthenticated: false,
-  isSubscribed: false,
+  isSubscribed: true,
   user: null,
 };
 
@@ -27,7 +27,6 @@ const authSlice = createSlice({
     },
     signOut: (state) => {
       state.isAuthenticated = false;
-      state.isSubscribed = false;
       state.user = null;
     },
   },

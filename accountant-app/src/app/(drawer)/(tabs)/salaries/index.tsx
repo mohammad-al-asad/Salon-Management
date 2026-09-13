@@ -15,23 +15,28 @@ import SalariesOverviewTab from "@/components/salaries/SalariesOverviewTab";
 import SalariesPendingTab from "@/components/salaries/SalariesPendingTab";
 import SalariesHistoryTab from "@/components/salaries/SalariesHistoryTab";
 import NewSalaryUploadTab from "@/components/salaries/NewSalaryUploadTab";
+import SalonGlobalHeader from "@/components/ui/SalonGlobalHeader";
 
 type SalaryTabType = "Overview" | "Pending" | "History" | "Upload";
 
 export default function SalariesScreen() {
   const [activeTab, setActiveTab] = useState<SalaryTabType>("Overview");
 
-  const tabItems: { key: "Overview" | "Pending" | "History"; label: string }[] = [
+  const tabItems: { key: SalaryTabType; label: string }[] = [
     { key: "Overview", label: "Overview" },
     { key: "Pending", label: "Pending" },
     { key: "History", label: "History" },
+    { key: "Upload", label: "New Upload" },
   ];
 
   return (
     <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
 
-      {/* Screen Top Header */}
+      {/* Global Salon Switcher Header */}
+      <SalonGlobalHeader title="Salaries" />
+
+      {/* Screen Title & Upload Action Bar */}
       <View style={styles.header}>
         <View>
           <Text style={styles.headerSubtitle}>Payroll & HR Compliance</Text>
@@ -53,25 +58,27 @@ export default function SalariesScreen() {
             style={{ marginRight: 4 }}
           />
           <Text style={styles.uploadNavBtnText}>
-            {activeTab === "Upload" ? "Close Upload" : "New Upload"}
+            {activeTab === "Upload" ? "Close" : "Upload PDF"}
           </Text>
         </TouchableOpacity>
       </View>
 
       {/* Sub Tabs Bar */}
       <View style={styles.subTabsContainer}>
-        {tabItems.map((tab) => (
-          <TouchableOpacity
-            key={tab.key}
-            style={[styles.subTabButton, activeTab === tab.key && styles.subTabButtonActive]}
-            onPress={() => setActiveTab(tab.key)}
-            activeOpacity={0.8}
-          >
-            <Text style={[styles.subTabText, activeTab === tab.key && styles.subTabTextActive]}>
-              {tab.label}
-            </Text>
-          </TouchableOpacity>
-        ))}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+          {tabItems.map((tab) => (
+            <TouchableOpacity
+              key={tab.key}
+              style={[styles.subTabButton, activeTab === tab.key && styles.subTabButtonActive]}
+              onPress={() => setActiveTab(tab.key)}
+              activeOpacity={0.8}
+            >
+              <Text style={[styles.subTabText, activeTab === tab.key && styles.subTabTextActive]}>
+                {tab.label}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
       </View>
 
       {/* Main Scrollable Content */}
@@ -100,70 +107,69 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: "#F3F4F6",
+    justifyContent: "space-between",
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 12,
+    backgroundColor: "#FFFFFF",
   },
   headerSubtitle: {
-    fontSize: 11,
-    color: "#6B7280",
-    fontWeight: "500",
+    fontSize: 12,
+    fontWeight: "600",
+    color: "#635BFF",
     textTransform: "uppercase",
     letterSpacing: 0.5,
   },
   headerTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: "800",
-    color: "#111827",
+    color: "#1E293B",
+    marginTop: 2,
   },
   uploadNavBtn: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#635BFF",
     paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 20,
+    paddingVertical: 8,
+    borderRadius: 8,
   },
   uploadNavBtnActive: {
-    backgroundColor: "#374151",
+    backgroundColor: "#475569",
   },
   uploadNavBtnText: {
+    color: "#FFFFFF",
     fontSize: 12,
     fontWeight: "700",
-    color: "#FFFFFF",
   },
   subTabsContainer: {
-    flexDirection: "row",
+    paddingHorizontal: 20,
+    paddingBottom: 12,
     backgroundColor: "#FFFFFF",
-    paddingHorizontal: 12,
-    paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: "#E5E7EB",
+    borderBottomColor: "#F1F5F9",
   },
   subTabButton: {
-    flex: 1,
-    paddingVertical: 8,
-    alignItems: "center",
+    paddingHorizontal: 14,
+    paddingVertical: 7,
     borderRadius: 8,
+    backgroundColor: "#F8FAFC",
   },
   subTabButtonActive: {
     backgroundColor: "#EEECFF",
   },
   subTabText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: "600",
-    color: "#6B7280",
+    color: "#64748B",
   },
   subTabTextActive: {
     color: "#635BFF",
     fontWeight: "700",
   },
   scrollContent: {
-    paddingHorizontal: 16,
-    paddingTop: 16,
+    padding: 16,
     paddingBottom: 40,
   },
 });

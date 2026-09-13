@@ -11,15 +11,17 @@ import {
 } from 'redux-persist';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import authReducer from './slices/authSlice';
+import salonReducer from './slices/salonSlice';
 
 const rootReducer = combineReducers({
   auth: authReducer,
+  salon: salonReducer,
 });
 
 const persistConfig = {
   key: 'root',
   storage: AsyncStorage,
-  whitelist: ['auth'],
+  whitelist: ['auth', 'salon'],
 };
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

@@ -10,11 +10,13 @@ import {
   Share,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import * as DocumentPicker from "expo-document-picker";
 import {
   OwnerDocumentItem,
   MOCK_OWNER_DOCUMENTS,
 } from "@/data/documentsData";
 import CustomModal from "@/components/ui/CustomModal";
+import CustomInput from "@/components/ui/CustomInput";
 import CustomButton from "@/components/ui/CustomButton";
 
 export default function OwnerDocumentsTab() {
@@ -22,6 +24,14 @@ export default function OwnerDocumentsTab() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [selectedDoc, setSelectedDoc] = useState<OwnerDocumentItem | null>(null);
+
+  // Upload Document Modal State
+  const [isUploadOpen, setIsUploadOpen] = useState(false);
+  const [uploadTitle, setUploadTitle] = useState("");
+  const [uploadCategory, setUploadCategory] = useState<OwnerDocumentItem["category"]>("Chamber of Commerce");
+  const [uploadSalon, setUploadSalon] = useState("Glamour Beauty Roma S.r.l.");
+  const [uploadExpiry, setUploadExpiry] = useState("31 Dec 2027");
+  const [attachedFile, setAttachedFile] = useState<{ name: string; size: string } | null>(null);
 
   const categories = [
     "All",
@@ -42,6 +52,52 @@ export default function OwnerDocumentsTab() {
     return matchesSearch && matchesCategory;
   });
 
+  const handlePickDocument = async () => {
+    try {
+      const res = await DocumentPicker.getDocumentAsync({
+        type: ["application/pdf", "image/*"],
+        copyToCacheDirectory: true,
+      });
+      if (!res.canceled) {
+        const asset = res.assets[0];
+        const sizeInMb = asset.size ? asset.size / (1024 * 1024) : 0;
+        const sizeStr = asset.size
+          ? sizeInMb >= 1
+            ? `${sizeInMb.toFixed(2)} MB`
+            : `${(asset.size / 1024).toFixed(0)} KB`
+          : "1.5 MB";
+
+        setAttachedFile({ name: asset.name, size: sizeStr });
+      }
+    } catch (e) {
+      Alert.alert("Error", "Could not pick document.");
+    }
+  };
+
+  const handleUploadSubmit = () => {
+    if (!uploadTitle.trim()) {
+      Alert.alert("Missing Title", "Please specify a document title.");
+      return;
+    }
+
+    const created: OwnerDocumentItem = {
+      id: `od_${Date.now()}`,
+      title: uploadTitle,
+      category: uploadCategory,
+      salon: uploadSalon,
+      issueDate: "Today, Just now",
+      expiryDate: uploadExpiry || undefined,
+      status: "Verified",
+      size: attachedFile?.size || "2.1 MB",
+    };
+
+    setDocuments([created, ...documents]);
+    setIsUploadOpen(false);
+    setUploadTitle("");
+    setAttachedFile(null);
+    Alert.alert("Upload Successful", `"${created.title}" has been saved to corporate repository.`);
+  };
+
   const handleDownload = (doc: OwnerDocumentItem) => {
     Alert.alert("Download", `Downloading official copy of "${doc.title}"...`);
   };
@@ -59,21 +115,32 @@ export default function OwnerDocumentsTab() {
 
   return (
     <View style={styles.container}>
-      {/* Search Input Bar */}
-      <View style={styles.searchBar}>
-        <Ionicons name="search-outline" size={18} color="#9CA3AF" style={{ marginRight: 8 }} />
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search corporate files, licenses..."
-          placeholderTextColor="#9CA3AF"
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-        />
-        {searchQuery ? (
-          <TouchableOpacity onPress={() => setSearchQuery("")}>
-            <Ionicons name="close-circle" size={16} color="#9CA3AF" />
-          </TouchableOpacity>
-        ) : null}
+      {/* Top Action Bar with Upload Corporate Document */}
+      <View style={styles.topBar}>
+        <View style={styles.searchBar}>
+          <Ionicons name="search-outline" size={16} color="#9CA3AF" style={{ marginRight: 6 }} />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search corporate files, SCIA..."
+            placeholderTextColor="#9CA3AF"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+          />
+          {searchQuery ? (
+            <TouchableOpacity onPress={() => setSearchQuery("")}>
+              <Ionicons name="close-circle" size={16} color="#9CA3AF" />
+            </TouchableOpacity>
+          ) : null}
+        </View>
+
+        <TouchableOpacity
+          style={styles.uploadTopBtn}
+          onPress={() => setIsUploadOpen(true)}
+          activeOpacity={0.8}
+        >
+          <Ionicons name="cloud-upload-outline" size={16} color="#FFFFFF" />
+          <Text style={styles.uploadTopBtnText}>Upload</Text>
+        </TouchableOpacity>
       </View>
 
       {/* Category Pills */}
@@ -127,24 +194,10 @@ export default function OwnerDocumentsTab() {
                 </View>
 
                 <View
-                  style={[
-                    styles.statusBadge,
-                    doc.status === "Verified"
-                      ? styles.statusVerified
-                      : doc.status === "Expired"
-                      ? styles.statusExpired
-                      : styles.statusPending,
-                  ]}
+                  style={styles.statusBadge}
                 >
                   <Text
-                    style={[
-                      styles.statusText,
-                      doc.status === "Verified"
-                        ? styles.statusTextVerified
-                        : doc.status === "Expired"
-                        ? styles.statusTextExpired
-                        : styles.statusTextPending,
-                    ]}
+                    style={styles.statusTextVerified}
                   >
                     {doc.status}
                   </Text>
@@ -161,10 +214,12 @@ export default function OwnerDocumentsTab() {
                   <Text style={styles.metaLabel}>Issue Date</Text>
                   <Text style={styles.metaVal}>{doc.issueDate}</Text>
                 </View>
-                <View style={styles.metaCol}>
-                  <Text style={styles.metaLabel}>File Size</Text>
-                  <Text style={styles.metaVal}>{doc.size}</Text>
-                </View>
+                {doc.expiryDate && (
+                  <View style={styles.metaCol}>
+                    <Text style={styles.metaLabel}>Valid Until</Text>
+                    <Text style={[styles.metaVal, { color: "#D97706" }]}>{doc.expiryDate}</Text>
+                  </View>
+                )}
               </View>
 
               {/* Card Footer Actions */}
@@ -175,24 +230,23 @@ export default function OwnerDocumentsTab() {
                   activeOpacity={0.7}
                 >
                   <Ionicons name="information-circle-outline" size={16} color="#635BFF" style={{ marginRight: 4 }} />
-                  <Text style={styles.viewMetaText}>View Metadata</Text>
+                  <Text style={styles.viewMetaText}>Audit Info</Text>
                 </TouchableOpacity>
 
-                <View style={styles.footerRightBtns}>
+                <View style={styles.rightActions}>
                   <TouchableOpacity
-                    style={styles.footerIconBtn}
+                    style={styles.iconBtn}
                     onPress={() => handleShare(doc)}
                     activeOpacity={0.7}
                   >
-                    <Ionicons name="share-social-outline" size={16} color="#6B7280" />
+                    <Ionicons name="share-social-outline" size={17} color="#4B5563" />
                   </TouchableOpacity>
-
                   <TouchableOpacity
-                    style={styles.footerIconBtn}
+                    style={styles.iconBtn}
                     onPress={() => handleDownload(doc)}
                     activeOpacity={0.7}
                   >
-                    <Ionicons name="download-outline" size={16} color="#10B981" />
+                    <Ionicons name="download-outline" size={17} color="#635BFF" />
                   </TouchableOpacity>
                 </View>
               </View>
@@ -201,48 +255,133 @@ export default function OwnerDocumentsTab() {
         )}
       </View>
 
-      {/* Metadata Modal */}
+      {/* Upload Corporate Document Modal */}
+      <CustomModal
+        visible={isUploadOpen}
+        onClose={() => setIsUploadOpen(false)}
+        title="Upload Corporate Document"
+      >
+        <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: 480 }}>
+          <View style={{ gap: 12, paddingTop: 4 }}>
+            <CustomInput
+              label="Document Title *"
+              value={uploadTitle}
+              onChangeText={setUploadTitle}
+              placeholder="e.g. Certificato Camerale CCIAA 2026"
+              iconName="document-text-outline"
+            />
+
+            <Text style={styles.inputLabel}>Category</Text>
+            <View style={styles.pillsRow}>
+              {(["Chamber of Commerce", "Trade License", "Lease Agreement", "Insurance", "Corporate Bylaws"] as const).map((c) => (
+                <TouchableOpacity
+                  key={c}
+                  style={[styles.modalPill, uploadCategory === c && styles.modalPillActive]}
+                  onPress={() => setUploadCategory(c)}
+                  activeOpacity={0.7}
+                >
+                  <Text style={[styles.modalPillText, uploadCategory === c && styles.modalPillTextActive]}>
+                    {c}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            <CustomInput
+              label="Salon / Corporate Entity *"
+              value={uploadSalon}
+              onChangeText={setUploadSalon}
+              placeholder="e.g. Glamour Beauty Roma S.r.l."
+              iconName="business-outline"
+            />
+
+            <CustomInput
+              label="Expiration Date (if applicable)"
+              value={uploadExpiry}
+              onChangeText={setUploadExpiry}
+              placeholder="e.g. 31 Dec 2027"
+              iconName="calendar-outline"
+            />
+
+            {/* File Attachment Dropzone */}
+            <TouchableOpacity
+              style={[styles.attachBox, attachedFile && styles.attachBoxActive]}
+              onPress={handlePickDocument}
+              activeOpacity={0.8}
+            >
+              <Ionicons
+                name={attachedFile ? "checkmark-circle" : "cloud-upload-outline"}
+                size={24}
+                color={attachedFile ? "#10B981" : "#635BFF"}
+              />
+              <Text style={styles.attachTitle}>
+                {attachedFile ? attachedFile.name : "Tap to pick PDF or document"}
+              </Text>
+              <Text style={styles.attachSub}>
+                {attachedFile ? `Size: ${attachedFile.size}` : "Supported formats: PDF, PNG, JPG up to 25MB"}
+              </Text>
+            </TouchableOpacity>
+
+            <View style={{ flexDirection: "row", gap: 10, marginTop: 6 }}>
+              <CustomButton
+                title="Cancel"
+                onPress={() => setIsUploadOpen(false)}
+                variant="outline"
+                style={{ flex: 1 }}
+              />
+              <CustomButton
+                title="Save & Upload"
+                onPress={handleUploadSubmit}
+                variant="primary"
+                style={{ flex: 1 }}
+              />
+            </View>
+          </View>
+        </ScrollView>
+      </CustomModal>
+
+      {/* Document Details / Metadata Modal */}
       {selectedDoc && (
         <CustomModal
           visible={!!selectedDoc}
           onClose={() => setSelectedDoc(null)}
-          title="Corporate Document"
+          title="Document Audit Metadata"
         >
-          <View style={{ paddingTop: 4, gap: 12 }}>
-            <View style={styles.modalBanner}>
-              <Ionicons name="shield-checkmark" size={32} color="#635BFF" style={{ marginRight: 12 }} />
-              <View style={{ flex: 1 }}>
+          <View style={{ gap: 12 }}>
+            <View style={styles.modalDocHeader}>
+              <Ionicons name="ribbon" size={28} color="#635BFF" />
+              <View style={{ flex: 1, marginLeft: 10 }}>
                 <Text style={styles.modalDocTitle}>{selectedDoc.title}</Text>
                 <Text style={styles.modalDocCategory}>{selectedDoc.category}</Text>
               </View>
             </View>
 
-            <View style={styles.modalInfoBox}>
-              <View style={styles.modalInfoRow}>
-                <Text style={styles.modalInfoLabel}>Registered Salon:</Text>
-                <Text style={styles.modalInfoVal}>{selectedDoc.salon}</Text>
+            <View style={styles.metaAuditBox}>
+              <View style={styles.metaAuditRow}>
+                <Text style={styles.metaAuditLabel}>Legal Entity:</Text>
+                <Text style={styles.metaAuditVal}>{selectedDoc.salon}</Text>
               </View>
-              <View style={styles.modalInfoRow}>
-                <Text style={styles.modalInfoLabel}>Issue Date:</Text>
-                <Text style={styles.modalInfoVal}>{selectedDoc.issueDate}</Text>
+              <View style={styles.metaAuditRow}>
+                <Text style={styles.metaAuditLabel}>Issued On:</Text>
+                <Text style={styles.metaAuditVal}>{selectedDoc.issueDate}</Text>
               </View>
-              <View style={styles.modalInfoRow}>
-                <Text style={styles.modalInfoLabel}>Expiration:</Text>
-                <Text style={styles.modalInfoVal}>{selectedDoc.expiryDate || "Permanent / Indefinite"}</Text>
+              {selectedDoc.expiryDate && (
+                <View style={styles.metaAuditRow}>
+                  <Text style={styles.metaAuditLabel}>Expiry / Renewal:</Text>
+                  <Text style={[styles.metaAuditVal, { color: "#D97706" }]}>{selectedDoc.expiryDate}</Text>
+                </View>
+              )}
+              <View style={styles.metaAuditRow}>
+                <Text style={styles.metaAuditLabel}>File Size:</Text>
+                <Text style={styles.metaAuditVal}>{selectedDoc.size}</Text>
               </View>
-              <View style={styles.modalInfoRow}>
-                <Text style={styles.modalInfoLabel}>Verification Status:</Text>
-                <Text style={[styles.modalInfoVal, { color: "#10B981", fontWeight: "700" }]}>
-                  {selectedDoc.status}
-                </Text>
-              </View>
-              <View style={styles.modalInfoRow}>
-                <Text style={styles.modalInfoLabel}>Encrypted Size:</Text>
-                <Text style={styles.modalInfoVal}>{selectedDoc.size}</Text>
+              <View style={styles.metaAuditRow}>
+                <Text style={styles.metaAuditLabel}>Compliance Status:</Text>
+                <Text style={[styles.metaAuditVal, { color: "#10B981" }]}>{selectedDoc.status}</Text>
               </View>
             </View>
 
-            <View style={{ flexDirection: "row", gap: 10, marginTop: 8 }}>
+            <View style={{ flexDirection: "row", gap: 10, marginTop: 4 }}>
               <CustomButton
                 title="Close"
                 onPress={() => setSelectedDoc(null)}
@@ -250,7 +389,7 @@ export default function OwnerDocumentsTab() {
                 style={{ flex: 1 }}
               />
               <CustomButton
-                title="Download PDF"
+                title="Download Copy"
                 onPress={() => {
                   handleDownload(selectedDoc);
                   setSelectedDoc(null);
@@ -268,10 +407,16 @@ export default function OwnerDocumentsTab() {
 
 const styles = StyleSheet.create({
   container: {
-    gap: 16,
+    gap: 14,
     paddingBottom: 28,
   },
+  topBar: {
+    flexDirection: "row",
+    gap: 8,
+    alignItems: "center",
+  },
   searchBar: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#FFFFFF",
@@ -286,13 +431,28 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: "#111827",
   },
+  uploadTopBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: "#635BFF",
+    paddingHorizontal: 12,
+    height: 42,
+    borderRadius: 12,
+    justifyContent: "center",
+  },
+  uploadTopBtnText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#FFFFFF",
+  },
   categoriesContent: {
-    gap: 8,
+    gap: 6,
   },
   categoryPill: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 12,
+    borderRadius: 14,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
     borderColor: "#E5E7EB",
@@ -302,20 +462,21 @@ const styles = StyleSheet.create({
     borderColor: "#635BFF",
   },
   categoryPillText: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: "600",
     color: "#4B5563",
   },
   categoryPillTextActive: {
     color: "#FFFFFF",
+    fontWeight: "700",
   },
   docList: {
-    gap: 12,
+    gap: 10,
   },
   docCard: {
     backgroundColor: "#FFFFFF",
     borderRadius: 16,
-    padding: 16,
+    padding: 14,
     borderWidth: 1,
     borderColor: "#E5E7EB",
     shadowColor: "#000",
@@ -326,12 +487,11 @@ const styles = StyleSheet.create({
   },
   docCardHeader: {
     flexDirection: "row",
-    alignItems: "flex-start",
-    marginBottom: 12,
+    alignItems: "center",
   },
   docIconWrap: {
-    width: 40,
-    height: 40,
+    width: 38,
+    height: 38,
     borderRadius: 10,
     backgroundColor: "#EEECFF",
     alignItems: "center",
@@ -342,7 +502,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "700",
     color: "#111827",
-    lineHeight: 18,
   },
   docCategory: {
     fontSize: 11,
@@ -352,137 +511,171 @@ const styles = StyleSheet.create({
   statusBadge: {
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 8,
-  },
-  statusVerified: {
+    borderRadius: 6,
     backgroundColor: "#DCFCE7",
   },
-  statusPending: {
-    backgroundColor: "#FEF3C7",
-  },
-  statusExpired: {
-    backgroundColor: "#FEE2E2",
-  },
-  statusText: {
+  statusTextVerified: {
     fontSize: 10,
     fontWeight: "700",
-  },
-  statusTextVerified: {
     color: "#16A34A",
-  },
-  statusTextPending: {
-    color: "#D97706",
-  },
-  statusTextExpired: {
-    color: "#DC2626",
   },
   metaRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
     backgroundColor: "#F9FAFB",
     borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    marginBottom: 12,
+    padding: 10,
+    marginTop: 10,
+    gap: 12,
   },
   metaCol: {
     flex: 1,
   },
   metaLabel: {
-    fontSize: 10,
-    color: "#9CA3AF",
-    fontWeight: "500",
+    fontSize: 9,
+    color: "#6B7280",
+    textTransform: "uppercase",
+    fontWeight: "600",
   },
   metaVal: {
     fontSize: 11,
     fontWeight: "700",
-    color: "#374151",
+    color: "#111827",
     marginTop: 2,
   },
   cardFooter: {
     flexDirection: "row",
-    alignItems: "center",
     justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 10,
+    paddingTop: 10,
     borderTopWidth: 1,
     borderTopColor: "#F3F4F6",
-    paddingTop: 10,
   },
   viewMetaBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#EEECFF",
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
   },
   viewMetaText: {
     fontSize: 11,
     fontWeight: "700",
     color: "#635BFF",
   },
-  footerRightBtns: {
+  rightActions: {
     flexDirection: "row",
-    gap: 8,
+    gap: 6,
   },
-  footerIconBtn: {
-    padding: 6,
-    borderRadius: 8,
-    backgroundColor: "#F9FAFB",
+  iconBtn: {
+    width: 30,
+    height: 30,
+    borderRadius: 7,
+    backgroundColor: "#F3F4F6",
+    alignItems: "center",
+    justifyContent: "center",
   },
   emptyCard: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 14,
-    padding: 32,
+    borderRadius: 16,
+    padding: 30,
     alignItems: "center",
-    justifyContent: "center",
     borderWidth: 1,
     borderColor: "#E5E7EB",
   },
   emptyTitle: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#374151",
-    marginTop: 8,
+    color: "#111827",
+    marginTop: 10,
   },
   emptySub: {
     fontSize: 11,
-    color: "#9CA3AF",
-    marginTop: 2,
+    color: "#6B7280",
+    marginTop: 4,
   },
-  modalBanner: {
+  inputLabel: {
+    fontSize: 11,
+    fontWeight: "600",
+    color: "#374151",
+    marginBottom: 4,
+  },
+  pillsRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
+  },
+  modalPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+    backgroundColor: "#F3F4F6",
+  },
+  modalPillActive: {
+    backgroundColor: "#EEECFF",
+  },
+  modalPillText: {
+    fontSize: 10,
+    color: "#4B5563",
+  },
+  modalPillTextActive: {
+    color: "#635BFF",
+    fontWeight: "700",
+  },
+  attachBox: {
+    alignItems: "center",
+    backgroundColor: "#F9FAFB",
+    padding: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    borderStyle: "dashed",
+    gap: 4,
+  },
+  attachBoxActive: {
+    backgroundColor: "#ECFDF5",
+    borderColor: "#10B981",
+  },
+  attachTitle: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#111827",
+  },
+  attachSub: {
+    fontSize: 10,
+    color: "#6B7280",
+  },
+  modalDocHeader: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#EEECFF",
-    borderRadius: 12,
     padding: 12,
+    borderRadius: 12,
   },
   modalDocTitle: {
-    fontSize: 14,
-    fontWeight: "700",
+    fontSize: 13,
+    fontWeight: "800",
     color: "#111827",
   },
   modalDocCategory: {
     fontSize: 11,
-    color: "#6B7280",
-    marginTop: 2,
+    color: "#635BFF",
+    marginTop: 1,
   },
-  modalInfoBox: {
+  metaAuditBox: {
     backgroundColor: "#F9FAFB",
     borderRadius: 12,
     padding: 12,
     gap: 8,
   },
-  modalInfoRow: {
+  metaAuditRow: {
     flexDirection: "row",
     justifyContent: "space-between",
   },
-  modalInfoLabel: {
-    fontSize: 12,
+  metaAuditLabel: {
+    fontSize: 11,
     color: "#6B7280",
   },
-  modalInfoVal: {
-    fontSize: 12,
-    fontWeight: "600",
+  metaAuditVal: {
+    fontSize: 11,
+    fontWeight: "700",
     color: "#111827",
   },
 });

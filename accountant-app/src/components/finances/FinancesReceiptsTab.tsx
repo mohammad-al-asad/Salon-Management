@@ -8,6 +8,7 @@ import {
   Alert,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import {
   ElectronicReceiptItem,
   INITIAL_RECEIPTS_DATA,
@@ -16,6 +17,7 @@ import CustomModal from "@/components/ui/CustomModal";
 import CustomButton from "@/components/ui/CustomButton";
 
 export default function FinancesReceiptsTab() {
+  const router = useRouter();
   const [statusFilter, setStatusFilter] = useState<"All" | "Issued" | "Draft" | "Canceled">("All");
   const [receipts, setReceipts] = useState<ElectronicReceiptItem[]>(INITIAL_RECEIPTS_DATA);
   const [selectedReceipt, setSelectedReceipt] = useState<ElectronicReceiptItem | null>(null);
@@ -188,12 +190,15 @@ export default function FinancesReceiptsTab() {
               </View>
             </View>
 
-            <View style={{ flexDirection: "row", gap: 10, marginTop: 6 }}>
+            <View style={{ gap: 8, marginTop: 6 }}>
               <CustomButton
-                title="Close"
-                onPress={() => setSelectedReceipt(null)}
-                variant="outline"
-                style={{ flex: 1 }}
+                title="Open Official SDI Invoice Page"
+                onPress={() => {
+                  setSelectedReceipt(null);
+                  router.push("/(drawer)/(tabs)/finances/view-receipt" as any);
+                }}
+                variant="primary"
+                icon={<Ionicons name="eye-outline" size={16} color="#FFFFFF" />}
               />
               <CustomButton
                 title="Download PDF"
@@ -201,8 +206,8 @@ export default function FinancesReceiptsTab() {
                   Alert.alert("Invoice Download", `Downloading ${selectedReceipt.receiptNumber}.pdf...`);
                   setSelectedReceipt(null);
                 }}
-                variant="primary"
-                style={{ flex: 1 }}
+                variant="outline"
+                icon={<Ionicons name="download-outline" size={16} color="#111827" />}
               />
             </View>
           </View>
@@ -235,9 +240,9 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   iconWrap: {
-    width: 24,
-    height: 24,
-    borderRadius: 6,
+    width: 26,
+    height: 26,
+    borderRadius: 7,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -263,22 +268,22 @@ const styles = StyleSheet.create({
   filterChip: {
     paddingHorizontal: 14,
     paddingVertical: 6,
-    borderRadius: 12,
+    borderRadius: 14,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
     borderColor: "#E5E7EB",
   },
   filterChipActive: {
-    backgroundColor: "#EEECFF",
+    backgroundColor: "#635BFF",
     borderColor: "#635BFF",
   },
   filterChipText: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: "600",
     color: "#4B5563",
   },
   filterChipTextActive: {
-    color: "#635BFF",
+    color: "#FFFFFF",
     fontWeight: "700",
   },
   receiptsList: {
@@ -286,7 +291,7 @@ const styles = StyleSheet.create({
   },
   receiptCard: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 16,
+    borderRadius: 14,
     padding: 14,
     borderWidth: 1,
     borderColor: "#E5E7EB",
@@ -303,18 +308,18 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   receiptNum: {
-    fontSize: 11,
-    fontWeight: "700",
+    fontSize: 13,
+    fontWeight: "800",
     color: "#635BFF",
-    marginBottom: 2,
   },
   clientName: {
     fontSize: 13,
     fontWeight: "700",
     color: "#111827",
+    marginTop: 2,
   },
   salonText: {
-    fontSize: 10,
+    fontSize: 11,
     color: "#6B7280",
     marginTop: 2,
   },
@@ -322,20 +327,19 @@ const styles = StyleSheet.create({
     alignItems: "flex-end",
   },
   amountVal: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: "800",
     color: "#111827",
-    marginBottom: 4,
   },
   statusBadge: {
-    paddingHorizontal: 6,
+    paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 6,
+    marginTop: 4,
   },
   statusText: {
     fontSize: 9,
     fontWeight: "700",
-    textTransform: "uppercase",
   },
   cardBottomRow: {
     flexDirection: "row",
@@ -350,9 +354,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   methodText: {
-    fontSize: 10,
+    fontSize: 11,
     color: "#6B7280",
-    fontWeight: "600",
+    fontWeight: "500",
   },
   sdiTag: {
     flexDirection: "row",
@@ -367,17 +371,18 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#EEECFF",
-    borderRadius: 12,
     padding: 12,
+    borderRadius: 12,
   },
   modalReceiptNum: {
     fontSize: 14,
-    fontWeight: "700",
-    color: "#111827",
+    fontWeight: "800",
+    color: "#635BFF",
   },
   modalDate: {
     fontSize: 11,
-    color: "#635BFF",
+    color: "#6B7280",
+    marginTop: 1,
   },
   modalInfoBox: {
     backgroundColor: "#F9FAFB",
@@ -388,9 +393,10 @@ const styles = StyleSheet.create({
   modalInfoRow: {
     flexDirection: "row",
     justifyContent: "space-between",
+    alignItems: "center",
   },
   modalLabel: {
-    fontSize: 12,
+    fontSize: 11,
     color: "#6B7280",
   },
   modalVal: {

@@ -15,49 +15,159 @@ import { useRouter, useNavigation } from "expo-router";
 import { useDispatch } from "react-redux";
 import { DrawerNavigationProp } from "@react-navigation/drawer";
 import { signOut } from "@/redux/slices/authSlice";
-import { SALONS_DATA } from "@/data/mockAccountantData";
 import CustomButton from "@/components/ui/CustomButton";
 import CustomInput from "@/components/ui/CustomInput";
 import CustomSwitch from "@/components/ui/CustomSwitch";
 import CustomBottomSheet from "@/components/ui/CustomBottomSheet";
+
+// Demo profile matching accountant-dashboard/components/settings/data.ts
+const INITIAL_PROFILE = {
+  name: "Mathew Anderson",
+  store: "Maxima Studio",
+  email: "info@modernize.com",
+  phone: "(219) 555-0114",
+  address: "3891 Ranchview Dr. Richardson, California 62639",
+  avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=256&auto=format&fit=crop",
+};
+
+// Demo devices matching accountant-dashboard/components/settings/data.ts
+const INITIAL_DEVICES = [
+  {
+    id: "1",
+    type: "smartphone" as const,
+    name: "iPhone 14",
+    location: "London UK",
+    date: "Oct 23 at 1:15 AM",
+  },
+  {
+    id: "2",
+    type: "laptop" as const,
+    name: "Macbook Air",
+    location: "Gujarat India",
+    date: "Oct 24 at 3:15 AM",
+  },
+];
 
 export default function ProfileScreen() {
   const router = useRouter();
   const dispatch = useDispatch();
   const navigation = useNavigation<DrawerNavigationProp<any>>();
 
-  const [profileName, setProfileName] = useState("Darlene Robertson");
-  const [profileEmail, setProfileEmail] = useState("darlene.accountant@harem.it");
-  const [profilePhone, setProfilePhone] = useState("+39 06 6987 5432");
-  const [profilePec, setProfilePec] = useState("darlene.robertson@pec.commercialisti.it");
-  const [profileVat, setProfileVat] = useState("IT09876543210");
-  const [profileLicense, setProfileLicense] = useState("ODCEC Roma #44921");
+  // Active Tab ("Profile" | "Security") matching SettingsPage on dashboard
+  const [activeTab, setActiveTab] = useState<"Profile" | "Security">("Profile");
 
-  // Settings Toggles
-  const [biometricsEnabled, setBiometricsEnabled] = useState(true);
-  const [twoFactorEnabled, setTwoFactorEnabled] = useState(true);
-  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
-  const [emailAlertsEnabled, setEmailAlertsEnabled] = useState(true);
-  const [selectedLanguage, setSelectedLanguage] = useState<"English" | "Italiano">("English");
+  // Profile State
+  const [profile, setProfile] = useState(INITIAL_PROFILE);
 
-  // Edit Modal State
-  const [showEditModal, setShowEditModal] = useState(false);
-  const [editName, setEditName] = useState(profileName);
-  const [editPhone, setEditPhone] = useState(profilePhone);
-  const [editPec, setEditPec] = useState(profilePec);
+  // Security State matching SecurityTab on dashboard
+  const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
+  const [recoveryEmail, setRecoveryEmail] = useState("test@test.com");
+  const [recoveryPhone, setRecoveryPhone] = useState("3482938493");
+  const [devices, setDevices] = useState(INITIAL_DEVICES);
 
-  const handleSaveProfile = () => {
-    setProfileName(editName);
-    setProfilePhone(editPhone);
-    setProfilePec(editPec);
-    setShowEditModal(false);
-    Alert.alert("Profile Updated", "Your professional profile information has been saved.");
+  // Bottom Sheet Visibility States
+  const [showEditProfileSheet, setShowEditProfileSheet] = useState(false);
+  const [showPasswordSheet, setShowPasswordSheet] = useState(false);
+  const [showRecoveryEmailSheet, setShowRecoveryEmailSheet] = useState(false);
+  const [showRecoveryPhoneSheet, setShowRecoveryPhoneSheet] = useState(false);
+  const [showSignOutAllSheet, setShowSignOutAllSheet] = useState(false);
+  const [deviceToSignOut, setDeviceToSignOut] = useState<typeof INITIAL_DEVICES[0] | null>(null);
+
+  // Edit Profile Form State
+  const [editName, setEditName] = useState(profile.name);
+  const [editStore, setEditStore] = useState(profile.store);
+  const [editEmail, setEditEmail] = useState(profile.email);
+  const [editPhone, setEditPhone] = useState(profile.phone);
+  const [editAddress, setEditAddress] = useState(profile.address);
+
+  // Change Password Form State
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
+  // Recovery Form State
+  const [editRecoveryEmail, setEditRecoveryEmail] = useState(recoveryEmail);
+  const [editRecoveryPhone, setEditRecoveryPhone] = useState(recoveryPhone);
+
+  const handleOpenEditProfile = () => {
+    setEditName(profile.name);
+    setEditStore(profile.store);
+    setEditEmail(profile.email);
+    setEditPhone(profile.phone);
+    setEditAddress(profile.address);
+    setShowEditProfileSheet(true);
   };
 
-  const handleSignOut = () => {
+  const handleSaveProfile = () => {
+    if (!editName.trim() || !editEmail.trim()) {
+      Alert.alert("Required Fields", "Please enter your name and email address.");
+      return;
+    }
+    setProfile({
+      ...profile,
+      name: editName.trim(),
+      store: editStore.trim(),
+      email: editEmail.trim(),
+      phone: editPhone.trim(),
+      address: editAddress.trim(),
+    });
+    setShowEditProfileSheet(false);
+    Alert.alert("Success", "Profile details updated successfully.");
+  };
+
+  const handleSavePassword = () => {
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      Alert.alert("Missing Fields", "Please fill in all password fields.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      Alert.alert("Mismatch", "New password and confirmation do not match.");
+      return;
+    }
+    setShowPasswordSheet(false);
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+    Alert.alert("Success", "Your password has been changed.");
+  };
+
+  const handleSaveRecoveryEmail = () => {
+    if (!editRecoveryEmail.trim() || !editRecoveryEmail.includes("@")) {
+      Alert.alert("Invalid Email", "Please enter a valid recovery email address.");
+      return;
+    }
+    setRecoveryEmail(editRecoveryEmail.trim());
+    setShowRecoveryEmailSheet(false);
+    Alert.alert("Success", "Recovery email configured successfully.");
+  };
+
+  const handleSaveRecoveryPhone = () => {
+    if (!editRecoveryPhone.trim()) {
+      Alert.alert("Invalid Phone", "Please enter a valid recovery phone number.");
+      return;
+    }
+    setRecoveryPhone(editRecoveryPhone.trim());
+    setShowRecoveryPhoneSheet(false);
+    Alert.alert("Success", "Recovery phone number configured successfully.");
+  };
+
+  const handleConfirmSignOutAll = () => {
+    setDevices([]);
+    setShowSignOutAllSheet(false);
+    Alert.alert("Signed Out", "All active device sessions have been revoked.");
+  };
+
+  const handleConfirmSignOutDevice = () => {
+    if (!deviceToSignOut) return;
+    setDevices((prev) => prev.filter((d) => d.id !== deviceToSignOut.id));
+    setDeviceToSignOut(null);
+    Alert.alert("Signed Out", `${deviceToSignOut.name} session signed out.`);
+  };
+
+  const handleSignOutApp = () => {
     Alert.alert(
       "Sign Out",
-      "Are you sure you want to sign out of your accountant account?",
+      "Are you sure you want to sign out of your account?",
       [
         { text: "Cancel", style: "cancel" },
         {
@@ -83,271 +193,480 @@ export default function ProfileScreen() {
           onPress={() => navigation.openDrawer()}
           activeOpacity={0.7}
         >
-          <Ionicons name="menu-outline" size={26} color="#1F2937" />
+          <Ionicons name="menu-outline" size={26} color="#1E293B" />
         </TouchableOpacity>
 
-        <Text style={styles.headerTitle}>Accountant Profile</Text>
+        <Text style={styles.headerTitle}>Settings</Text>
 
         <TouchableOpacity
-          style={styles.editHeaderBtn}
-          onPress={() => {
-            setEditName(profileName);
-            setEditPhone(profilePhone);
-            setEditPec(profilePec);
-            setShowEditModal(true);
-          }}
+          style={styles.logoutHeaderBtn}
+          onPress={handleSignOutApp}
           activeOpacity={0.7}
         >
-          <Ionicons name="create-outline" size={20} color="#635BFF" />
+          <Ionicons name="log-out-outline" size={22} color="#EF4444" />
         </TouchableOpacity>
       </View>
 
+      {/* Segmented Tabs matching SettingsPage ("Profile" | "Security") */}
+      <View style={styles.tabsContainer}>
+        {(["Profile", "Security"] as const).map((tab) => {
+          const isActive = activeTab === tab;
+          return (
+            <TouchableOpacity
+              key={tab}
+              style={[styles.tabButton, isActive && styles.tabButtonActive]}
+              onPress={() => setActiveTab(tab)}
+              activeOpacity={0.8}
+            >
+              <Text style={[styles.tabButtonText, isActive && styles.tabButtonTextActive]}>
+                {tab}
+              </Text>
+              {isActive && <View style={styles.activeTabIndicator} />}
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+
       <ScrollView
-        style={{ backgroundColor: "#F9FAFB" }}
+        style={{ backgroundColor: "#F8FAFC" }}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Profile Card Header */}
-        <View style={styles.profileCard}>
-          <View style={styles.avatarWrap}>
-            <Image
-              source={{
-                uri: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=256&auto=format&fit=crop",
-              }}
-              style={styles.avatarImage}
-            />
-            <View style={styles.verifiedBadge}>
-              <Ionicons name="shield-checkmark" size={14} color="#FFFFFF" />
+        {/* ================= TAB 1: PROFILE ================= */}
+        {activeTab === "Profile" && (
+          <View style={styles.tabContentWrap}>
+            {/* Profile Overview Card matching ProfileDetails.tsx */}
+            <View style={styles.card}>
+              <View style={styles.profileHeaderRow}>
+                <Image
+                  source={{ uri: profile.avatarUrl }}
+                  style={styles.avatarImage}
+                />
+                <View style={styles.profileInfoText}>
+                  <Text style={styles.profileName}>{profile.name}</Text>
+                  <Text style={styles.profileStore}>Store: {profile.store}</Text>
+                </View>
+              </View>
+
+              <CustomButton
+                title="Edit Profile"
+                onPress={handleOpenEditProfile}
+                variant="primary"
+                style={{ marginTop: 16 }}
+              />
+            </View>
+
+            {/* Personal Details Card matching ProfileDetails.tsx */}
+            <View style={styles.card}>
+              <Text style={styles.cardSectionTitle}>Personal Details</Text>
+
+              <View style={styles.detailBlock}>
+                <Text style={styles.fieldLabel}>Email Address</Text>
+                <Text style={styles.fieldValue}>{profile.email}</Text>
+              </View>
+
+              <View style={styles.detailDivider} />
+
+              <View style={styles.detailBlock}>
+                <Text style={styles.fieldLabel}>Phone Number</Text>
+                <Text style={styles.fieldValue}>{profile.phone}</Text>
+              </View>
+
+              <View style={styles.detailDivider} />
+
+              <View style={styles.detailBlock}>
+                <Text style={styles.fieldLabel}>Store Address</Text>
+                <Text style={styles.fieldValue}>{profile.address}</Text>
+              </View>
             </View>
           </View>
+        )}
 
-          <Text style={styles.profileNameText}>{profileName}</Text>
-          <Text style={styles.profileRoleText}>Senior CPA & Certified Accountant</Text>
-          <View style={styles.licensePill}>
-            <Text style={styles.licenseText}>{profileLicense}</Text>
-          </View>
-        </View>
-
-        {/* Contact & Business Info */}
-        <Text style={styles.sectionHeading}>Professional Credentials</Text>
-        <View style={styles.infoCard}>
-          <View style={styles.infoRow}>
-            <View style={styles.infoIconBox}>
-              <Ionicons name="mail-outline" size={18} color="#635BFF" />
-            </View>
-            <View style={styles.infoTextWrap}>
-              <Text style={styles.infoLabel}>Email Address</Text>
-              <Text style={styles.infoValue}>{profileEmail}</Text>
-            </View>
-          </View>
-
-          <View style={styles.divider} />
-
-          <View style={styles.infoRow}>
-            <View style={styles.infoIconBox}>
-              <Ionicons name="call-outline" size={18} color="#635BFF" />
-            </View>
-            <View style={styles.infoTextWrap}>
-              <Text style={styles.infoLabel}>Phone Number</Text>
-              <Text style={styles.infoValue}>{profilePhone}</Text>
-            </View>
-          </View>
-
-          <View style={styles.divider} />
-
-          <View style={styles.infoRow}>
-            <View style={styles.infoIconBox}>
-              <Ionicons name="lock-closed-outline" size={18} color="#635BFF" />
-            </View>
-            <View style={styles.infoTextWrap}>
-              <Text style={styles.infoLabel}>PEC Certified Email</Text>
-              <Text style={styles.infoValue}>{profilePec}</Text>
-            </View>
-          </View>
-
-          <View style={styles.divider} />
-
-          <View style={styles.infoRow}>
-            <View style={styles.infoIconBox}>
-              <Ionicons name="business-outline" size={18} color="#635BFF" />
-            </View>
-            <View style={styles.infoTextWrap}>
-              <Text style={styles.infoLabel}>Partita IVA (Tax ID)</Text>
-              <Text style={styles.infoValue}>{profileVat}</Text>
-            </View>
-          </View>
-        </View>
-
-        {/* Managed Salons List */}
-        <Text style={styles.sectionHeading}>Assigned Salons Portfolio</Text>
-        <View style={styles.salonsCard}>
-          {SALONS_DATA.map((salon, index) => (
-            <View key={salon.id}>
-              <View style={styles.salonItemRow}>
-                <Image source={{ uri: salon.logo }} style={styles.salonLogo} />
-                <View style={styles.salonInfo}>
-                  <Text style={styles.salonTitle}>{salon.name}</Text>
-                  <Text style={styles.salonLoc}>{salon.location}</Text>
-                  <Text style={styles.salonStats}>
-                    Revenue: {salon.totalRevenue} • {salon.pendingApprovals} pending
+        {/* ================= TAB 2: SECURITY ================= */}
+        {activeTab === "Security" && (
+          <View style={styles.tabContentWrap}>
+            {/* Security Settings List matching SecuritySettingsList.tsx */}
+            <View style={styles.card}>
+              {/* 1. Two-factor Authentication */}
+              <View style={styles.settingRow}>
+                <View style={{ flex: 1, marginRight: 12 }}>
+                  <Text style={styles.settingTitle}>Two-factor Authentication</Text>
+                  <Text style={styles.settingSubtitle}>
+                    Mandatory 2FA for all super admin accounts
                   </Text>
                 </View>
-                <View style={styles.activeTag}>
-                  <Text style={styles.activeTagText}>Active</Text>
+                <CustomSwitch
+                  value={twoFactorEnabled}
+                  onValueChange={setTwoFactorEnabled}
+                />
+              </View>
+
+              <View style={styles.detailDivider} />
+
+              {/* 2. Password */}
+              <View style={styles.settingRow}>
+                <View style={{ flex: 1, marginRight: 12 }}>
+                  <Text style={styles.settingTitle}>Password</Text>
+                  <Text style={styles.passwordDots}>••••••••••••</Text>
                 </View>
+                <TouchableOpacity
+                  style={styles.actionBtn}
+                  onPress={() => setShowPasswordSheet(true)}
+                  activeOpacity={0.7}
+                >
+                  <Text style={styles.actionBtnText}>Change</Text>
+                </TouchableOpacity>
               </View>
-              {index < SALONS_DATA.length - 1 && <View style={styles.divider} />}
-            </View>
-          ))}
-        </View>
 
-        {/* Security & Authentication Preferences */}
-        <Text style={styles.sectionHeading}>Security & App Settings</Text>
-        <View style={styles.settingsCard}>
-          <View style={styles.switchRow}>
-            <View style={styles.switchLeft}>
-              <Ionicons name="finger-print-outline" size={20} color="#1F2937" style={{ marginRight: 10 }} />
-              <View>
-                <Text style={styles.switchTitle}>Biometric Authentication</Text>
-                <Text style={styles.switchSub}>Unlock app with FaceID / TouchID</Text>
+              <View style={styles.detailDivider} />
+
+              {/* 3. Recovery Email */}
+              <View style={styles.settingRow}>
+                <View style={{ flex: 1, marginRight: 12 }}>
+                  <Text style={styles.settingTitle}>Recovery email</Text>
+                  <Text style={styles.settingSubtitle} numberOfLines={1}>
+                    {recoveryEmail}
+                  </Text>
+                </View>
+                <TouchableOpacity
+                  style={styles.actionBtn}
+                  onPress={() => {
+                    setEditRecoveryEmail(recoveryEmail);
+                    setShowRecoveryEmailSheet(true);
+                  }}
+                  activeOpacity={0.7}
+                >
+                  <Text style={styles.actionBtnText}>Setup</Text>
+                </TouchableOpacity>
+              </View>
+
+              <View style={styles.detailDivider} />
+
+              {/* 4. Recovery Phone Number */}
+              <View style={styles.settingRow}>
+                <View style={{ flex: 1, marginRight: 12 }}>
+                  <Text style={styles.settingTitle}>Recovery phone number</Text>
+                  <Text style={styles.settingSubtitle}>
+                    {recoveryPhone}
+                  </Text>
+                </View>
+                <TouchableOpacity
+                  style={styles.actionBtn}
+                  onPress={() => {
+                    setEditRecoveryPhone(recoveryPhone);
+                    setShowRecoveryPhoneSheet(true);
+                  }}
+                  activeOpacity={0.7}
+                >
+                  <Text style={styles.actionBtnText}>Edit</Text>
+                </TouchableOpacity>
               </View>
             </View>
-            <CustomSwitch
-              value={biometricsEnabled}
-              onValueChange={setBiometricsEnabled}
-            />
+
+            {/* Devices Card matching SecurityDevicesList.tsx */}
+            <View style={styles.card}>
+              <Text style={styles.cardSectionTitle}>Devices</Text>
+              <Text style={styles.devicesDescription}>
+                View and manage all devices currently logged into your account. Sign out of any sessions you do not recognize.
+              </Text>
+
+              <TouchableOpacity
+                style={styles.signOutAllBtn}
+                onPress={() => setShowSignOutAllSheet(true)}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.signOutAllBtnText}>Sign out from all devices</Text>
+              </TouchableOpacity>
+
+              <View style={styles.devicesList}>
+                {devices.length === 0 ? (
+                  <Text style={styles.emptyDevicesText}>No active device sessions found.</Text>
+                ) : (
+                  devices.map((device, index) => (
+                    <View key={device.id}>
+                      <View style={styles.deviceRow}>
+                        <View style={styles.deviceIcon}>
+                          <Ionicons
+                            name={device.type === "smartphone" ? "phone-portrait-outline" : "laptop-outline"}
+                            size={20}
+                            color="#64748B"
+                          />
+                        </View>
+                        <View style={{ flex: 1 }}>
+                          <Text style={styles.deviceName}>{device.name}</Text>
+                          <Text style={styles.deviceLocationDate}>
+                            {device.location}, {device.date}
+                          </Text>
+                        </View>
+                        <TouchableOpacity
+                          style={styles.moreDeviceBtn}
+                          onPress={() => setDeviceToSignOut(device)}
+                          activeOpacity={0.7}
+                        >
+                          <Ionicons name="ellipsis-vertical" size={18} color="#94A3B8" />
+                        </TouchableOpacity>
+                      </View>
+                      {index < devices.length - 1 && <View style={styles.detailDivider} />}
+                    </View>
+                  ))
+                )}
+              </View>
+            </View>
           </View>
-
-          <View style={styles.divider} />
-
-          <View style={styles.switchRow}>
-            <View style={styles.switchLeft}>
-              <Ionicons name="shield-outline" size={20} color="#1F2937" style={{ marginRight: 10 }} />
-              <View>
-                <Text style={styles.switchTitle}>Two-Factor Verification (2FA)</Text>
-                <Text style={styles.switchSub}>Require SMS / Auth code for approvals</Text>
-              </View>
-            </View>
-            <CustomSwitch
-              value={twoFactorEnabled}
-              onValueChange={setTwoFactorEnabled}
-            />
-          </View>
-
-          <View style={styles.divider} />
-
-          <View style={styles.switchRow}>
-            <View style={styles.switchLeft}>
-              <Ionicons name="notifications-outline" size={20} color="#1F2937" style={{ marginRight: 10 }} />
-              <View>
-                <Text style={styles.switchTitle}>Push Notifications</Text>
-                <Text style={styles.switchSub}>Urgent tax deadlines & approval alerts</Text>
-              </View>
-            </View>
-            <CustomSwitch
-              value={notificationsEnabled}
-              onValueChange={setNotificationsEnabled}
-            />
-          </View>
-        </View>
-
-        {/* Language Preference */}
-        <Text style={styles.sectionHeading}>Language & Region</Text>
-        <View style={styles.langRow}>
-          <TouchableOpacity
-            style={[
-              styles.langBtn,
-              selectedLanguage === "English" && styles.langBtnActive,
-            ]}
-            onPress={() => setSelectedLanguage("English")}
-            activeOpacity={0.8}
-          >
-            <Text
-              style={[
-                styles.langBtnText,
-                selectedLanguage === "English" && styles.langBtnTextActive,
-              ]}
-            >
-              English (US / UK)
-            </Text>
-            {selectedLanguage === "English" && (
-              <Ionicons name="checkmark-circle" size={18} color="#635BFF" />
-            )}
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              styles.langBtn,
-              selectedLanguage === "Italiano" && styles.langBtnActive,
-            ]}
-            onPress={() => setSelectedLanguage("Italiano")}
-            activeOpacity={0.8}
-          >
-            <Text
-              style={[
-                styles.langBtnText,
-                selectedLanguage === "Italiano" && styles.langBtnTextActive,
-              ]}
-            >
-              Italiano (IT)
-            </Text>
-            {selectedLanguage === "Italiano" && (
-              <Ionicons name="checkmark-circle" size={18} color="#635BFF" />
-            )}
-          </TouchableOpacity>
-        </View>
-
-        {/* Sign Out Button */}
-        <TouchableOpacity
-          style={styles.signOutBtn}
-          onPress={handleSignOut}
-          activeOpacity={0.8}
-        >
-          <Ionicons name="log-out-outline" size={20} color="#EF4444" style={{ marginRight: 8 }} />
-          <Text style={styles.signOutText}>Sign Out of Accountant Account</Text>
-        </TouchableOpacity>
-
-        <Text style={styles.versionText}>Accountant Portal v2.4.0 • Enterprise Edition</Text>
+        )}
       </ScrollView>
 
-      {/* Edit Profile Bottom Sheet */}
+      {/* ================= BOTTOM SHEETS ================= */}
+
+      {/* 1. Edit Profile Bottom Sheet matching EditProfile.tsx */}
       <CustomBottomSheet
-        visible={showEditModal}
-        onClose={() => setShowEditModal(false)}
-        title="Edit Profile Information"
+        visible={showEditProfileSheet}
+        onClose={() => setShowEditProfileSheet(false)}
+        title="Change Profile"
       >
         <ScrollView showsVerticalScrollIndicator={false}>
+          {/* Avatar Preview */}
+          <View style={styles.avatarEditWrap}>
+            <Image
+              source={{ uri: profile.avatarUrl }}
+              style={styles.avatarEditImage}
+            />
+          </View>
+
           <CustomInput
-            label="Full Name *"
-            placeholder="Darlene Robertson"
-            iconName="person-outline"
+            label="Your Name *"
             value={editName}
             onChangeText={setEditName}
+            placeholder="Mathew Anderson"
           />
+
+          <CustomInput
+            label="Store Name *"
+            value={editStore}
+            onChangeText={setEditStore}
+            placeholder="Maxima Studio"
+          />
+
+          <CustomInput
+            label="Email *"
+            value={editEmail}
+            onChangeText={setEditEmail}
+            placeholder="info@modernize.com"
+            keyboardType="email-address"
+            autoCapitalize="none"
+          />
+
+          <CustomInput
+            label="Phone"
+            value={editPhone}
+            onChangeText={setEditPhone}
+            placeholder="(219) 555-0114"
+            keyboardType="phone-pad"
+          />
+
+          <CustomInput
+            label="Address"
+            value={editAddress}
+            onChangeText={setEditAddress}
+            placeholder="3891 Ranchview Dr. Richardson, California 62639"
+          />
+
+          <View style={styles.sheetButtonsRow}>
+            <CustomButton
+              title="Cancel"
+              onPress={() => setShowEditProfileSheet(false)}
+              variant="outline"
+              style={{ flex: 1 }}
+            />
+            <CustomButton
+              title="Save Changes"
+              onPress={handleSaveProfile}
+              variant="primary"
+              style={{ flex: 1 }}
+            />
+          </View>
+        </ScrollView>
+      </CustomBottomSheet>
+
+      {/* 2. Change Password Bottom Sheet matching ChangePassword.tsx */}
+      <CustomBottomSheet
+        visible={showPasswordSheet}
+        onClose={() => setShowPasswordSheet(false)}
+        title="Change Password"
+      >
+        <ScrollView showsVerticalScrollIndicator={false}>
+          <Text style={styles.sheetSubNotice}>
+            To change your password please confirm here.
+          </Text>
+
+          <CustomInput
+            label="Current Password *"
+            value={currentPassword}
+            onChangeText={setCurrentPassword}
+            placeholder="••••••••••••"
+            secureTextEntry
+          />
+
+          <CustomInput
+            label="New Password *"
+            value={newPassword}
+            onChangeText={setNewPassword}
+            placeholder="••••••••••••"
+            secureTextEntry
+          />
+
+          <CustomInput
+            label="Confirm Password *"
+            value={confirmPassword}
+            onChangeText={setConfirmPassword}
+            placeholder="••••••••••••"
+            secureTextEntry
+          />
+
+          <View style={styles.sheetButtonsRow}>
+            <CustomButton
+              title="Cancel"
+              onPress={() => setShowPasswordSheet(false)}
+              variant="outline"
+              style={{ flex: 1 }}
+            />
+            <CustomButton
+              title="Save Changes"
+              onPress={handleSavePassword}
+              variant="primary"
+              style={{ flex: 1 }}
+            />
+          </View>
+        </ScrollView>
+      </CustomBottomSheet>
+
+      {/* 3. Setup Recovery Email Bottom Sheet matching SetupRecoveryEmail.tsx */}
+      <CustomBottomSheet
+        visible={showRecoveryEmailSheet}
+        onClose={() => setShowRecoveryEmailSheet(false)}
+        title="Setup Recovery Email"
+      >
+        <ScrollView showsVerticalScrollIndicator={false}>
+          <Text style={styles.sheetSubNotice}>
+            Enter a secure email address we can use to help you recover your account if you lose access.
+          </Text>
+
+          <CustomInput
+            label="Recovery Email *"
+            value={editRecoveryEmail}
+            onChangeText={setEditRecoveryEmail}
+            placeholder="email@example.com"
+            keyboardType="email-address"
+            autoCapitalize="none"
+          />
+
+          <View style={styles.sheetButtonsRow}>
+            <CustomButton
+              title="Cancel"
+              onPress={() => setShowRecoveryEmailSheet(false)}
+              variant="outline"
+              style={{ flex: 1 }}
+            />
+            <CustomButton
+              title="Save Changes"
+              onPress={handleSaveRecoveryEmail}
+              variant="primary"
+              style={{ flex: 1 }}
+            />
+          </View>
+        </ScrollView>
+      </CustomBottomSheet>
+
+      {/* 4. Edit Recovery Phone Bottom Sheet matching EditRecoveryPhone.tsx */}
+      <CustomBottomSheet
+        visible={showRecoveryPhoneSheet}
+        onClose={() => setShowRecoveryPhoneSheet(false)}
+        title="Edit Recovery Phone"
+      >
+        <ScrollView showsVerticalScrollIndicator={false}>
+          <Text style={styles.sheetSubNotice}>
+            Enter a phone number to receive recovery SMS codes.
+          </Text>
 
           <CustomInput
             label="Phone Number *"
-            placeholder="+39 06 6987 5432"
-            iconName="call-outline"
+            value={editRecoveryPhone}
+            onChangeText={setEditRecoveryPhone}
+            placeholder="Enter phone number"
             keyboardType="phone-pad"
-            value={editPhone}
-            onChangeText={setEditPhone}
           />
 
-          <CustomInput
-            label="PEC Certified Email *"
-            placeholder="name@pec.commercialisti.it"
-            iconName="lock-closed-outline"
-            value={editPec}
-            onChangeText={setEditPec}
-          />
-
-          <CustomButton
-            title="Save Changes"
-            onPress={handleSaveProfile}
-            style={{ marginTop: 20, marginBottom: 16 }}
-          />
+          <View style={styles.sheetButtonsRow}>
+            <CustomButton
+              title="Cancel"
+              onPress={() => setShowRecoveryPhoneSheet(false)}
+              variant="outline"
+              style={{ flex: 1 }}
+            />
+            <CustomButton
+              title="Save Changes"
+              onPress={handleSaveRecoveryPhone}
+              variant="primary"
+              style={{ flex: 1 }}
+            />
+          </View>
         </ScrollView>
+      </CustomBottomSheet>
+
+      {/* 5. Sign Out All Devices Bottom Sheet matching SignOutAllDevicesModal.tsx */}
+      <CustomBottomSheet
+        visible={showSignOutAllSheet}
+        onClose={() => setShowSignOutAllSheet(false)}
+        title="Sign Out All Devices"
+      >
+        <View style={{ paddingVertical: 8 }}>
+          <Text style={styles.sheetSubNotice}>
+            Are you sure you want to sign out from all other active sessions? You will remain signed in on your current device.
+          </Text>
+
+          <View style={styles.sheetButtonsRow}>
+            <CustomButton
+              title="Cancel"
+              onPress={() => setShowSignOutAllSheet(false)}
+              variant="outline"
+              style={{ flex: 1 }}
+            />
+            <CustomButton
+              title="Sign Out All"
+              onPress={handleConfirmSignOutAll}
+              variant="danger"
+              style={{ flex: 1 }}
+            />
+          </View>
+        </View>
+      </CustomBottomSheet>
+
+      {/* 6. Sign Out Specific Device Bottom Sheet matching SignOutDeviceModal.tsx */}
+      <CustomBottomSheet
+        visible={!!deviceToSignOut}
+        onClose={() => setDeviceToSignOut(null)}
+        title="Sign Out Device"
+      >
+        <View style={{ paddingVertical: 8 }}>
+          <Text style={styles.sheetSubNotice}>
+            Are you sure you want to sign out from {deviceToSignOut?.name}? Any unsaved work on that device may be lost.
+          </Text>
+
+          <View style={styles.sheetButtonsRow}>
+            <CustomButton
+              title="Cancel"
+              onPress={() => setDeviceToSignOut(null)}
+              variant="outline"
+              style={{ flex: 1 }}
+            />
+            <CustomButton
+              title="Sign Out"
+              onPress={handleConfirmSignOutDevice}
+              variant="danger"
+              style={{ flex: 1 }}
+            />
+          </View>
+        </View>
       </CustomBottomSheet>
     </SafeAreaView>
   );
@@ -357,262 +676,242 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#FFFFFF",
-    paddingTop: 10,
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 16,
-    paddingBottom: 12,
-    backgroundColor: "#FFFFFF",
+    paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: "#F3F4F6",
+    borderBottomColor: "#E2E8F0",
+    backgroundColor: "#FFFFFF",
   },
   drawerToggle: {
-    padding: 6,
+    width: 40,
+    height: 40,
+    borderRadius: 8,
+    backgroundColor: "#F8FAFC",
+    alignItems: "center",
+    justifyContent: "center",
   },
   headerTitle: {
-    fontSize: 17,
-    fontWeight: "800",
-    color: "#111827",
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#1E293B",
   },
-  editHeaderBtn: {
-    padding: 6,
-  },
-  scrollContent: {
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 36,
-  },
-  profileCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    padding: 20,
+  logoutHeaderBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 8,
+    backgroundColor: "#FEF2F2",
     alignItems: "center",
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
+    justifyContent: "center",
   },
-  avatarWrap: {
+  tabsContainer: {
+    flexDirection: "row",
+    backgroundColor: "#FFFFFF",
+    paddingHorizontal: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: "#E2E8F0",
+  },
+  tabButton: {
+    paddingVertical: 14,
+    marginRight: 24,
     position: "relative",
-    marginBottom: 12,
   },
-  avatarImage: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: "#E5E7EB",
+  tabButtonActive: {},
+  tabButtonText: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#64748B",
   },
-  verifiedBadge: {
+  tabButtonTextActive: {
+    color: "#635BFF",
+  },
+  activeTabIndicator: {
     position: "absolute",
     bottom: 0,
+    left: 0,
     right: 0,
-    backgroundColor: "#10B981",
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 2,
-    borderColor: "#FFFFFF",
+    height: 2,
+    backgroundColor: "#635BFF",
+    borderTopLeftRadius: 2,
+    borderTopRightRadius: 2,
   },
-  profileNameText: {
-    fontSize: 18,
-    fontWeight: "800",
-    color: "#111827",
-    marginBottom: 3,
+  scrollContent: {
+    padding: 16,
+    paddingBottom: 40,
   },
-  profileRoleText: {
-    fontSize: 13,
-    color: "#6B7280",
-    marginBottom: 8,
+  tabContentWrap: {
+    gap: 16,
   },
-  licensePill: {
-    backgroundColor: "#EEECFF",
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  licenseText: {
-    fontSize: 11,
-    fontWeight: "700",
-    color: "#635BFF",
-  },
-  sectionHeading: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: "#374151",
-    marginBottom: 10,
-  },
-  infoCard: {
+  card: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 14,
-    padding: 14,
-    marginBottom: 20,
+    borderRadius: 12,
+    padding: 20,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: "#E2E8F0",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.03,
+    shadowRadius: 4,
+    elevation: 1,
   },
-  infoRow: {
+  profileHeaderRow: {
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical: 8,
+    gap: 16,
   },
-  infoIconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: "#EEECFF",
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: 12,
+  avatarImage: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
   },
-  infoTextWrap: {
+  profileInfoText: {
     flex: 1,
   },
-  infoLabel: {
-    fontSize: 11,
-    color: "#6B7280",
-  },
-  infoValue: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: "#111827",
-    marginTop: 1,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: "#F3F4F6",
-    marginVertical: 4,
-  },
-  salonsCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 14,
-    padding: 14,
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-  },
-  salonItemRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 8,
-  },
-  salonLogo: {
-    width: 44,
-    height: 44,
-    borderRadius: 10,
-    marginRight: 12,
-    backgroundColor: "#E5E7EB",
-  },
-  salonInfo: {
-    flex: 1,
-  },
-  salonTitle: {
-    fontSize: 14,
+  profileName: {
+    fontSize: 20,
     fontWeight: "700",
-    color: "#111827",
+    color: "#1E293B",
   },
-  salonLoc: {
-    fontSize: 11,
-    color: "#6B7280",
-    marginTop: 1,
-  },
-  salonStats: {
-    fontSize: 11,
-    color: "#10B981",
+  profileStore: {
+    fontSize: 14,
     fontWeight: "500",
-    marginTop: 2,
+    color: "#64748B",
+    marginTop: 3,
   },
-  activeTag: {
-    backgroundColor: "#ECFDF5",
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-  },
-  activeTagText: {
-    fontSize: 10,
+  cardSectionTitle: {
+    fontSize: 16,
     fontWeight: "700",
-    color: "#10B981",
-  },
-  settingsCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 14,
-    padding: 14,
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-  },
-  switchRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingVertical: 8,
-  },
-  switchLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    flex: 1,
-    marginRight: 10,
-  },
-  switchTitle: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: "#111827",
-  },
-  switchSub: {
-    fontSize: 11,
-    color: "#6B7280",
-    marginTop: 1,
-  },
-  langRow: {
-    marginBottom: 24,
-    gap: 8,
-  },
-  langBtn: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    backgroundColor: "#FFFFFF",
-    padding: 14,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-  },
-  langBtnActive: {
-    borderColor: "#635BFF",
-    backgroundColor: "#EEECFF",
-  },
-  langBtnText: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: "#374151",
-  },
-  langBtnTextActive: {
-    color: "#635BFF",
-    fontWeight: "700",
-  },
-  signOutBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#FEF2F2",
-    borderWidth: 1.5,
-    borderColor: "#FECACA",
-    borderRadius: 12,
-    height: 50,
+    color: "#1E293B",
     marginBottom: 16,
   },
-  signOutText: {
+  detailBlock: {
+    gap: 4,
+  },
+  fieldLabel: {
+    fontSize: 11,
+    fontWeight: "600",
+    color: "#94A3B8",
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+  },
+  fieldValue: {
+    fontSize: 14,
+    fontWeight: "500",
+    color: "#1E293B",
+  },
+  detailDivider: {
+    height: 1,
+    backgroundColor: "#E2E8F0",
+    marginVertical: 14,
+  },
+  settingRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  settingTitle: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#EF4444",
+    color: "#1E293B",
   },
-  versionText: {
+  settingSubtitle: {
+    fontSize: 13,
+    color: "#94A3B8",
+    marginTop: 2,
+  },
+  passwordDots: {
+    fontSize: 16,
+    letterSpacing: 2,
+    color: "#1E293B",
+    marginTop: 2,
+  },
+  actionBtn: {
+    backgroundColor: "#635BFF",
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 8,
+  },
+  actionBtnText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "#FFFFFF",
+  },
+  devicesDescription: {
+    fontSize: 13,
+    color: "#94A3B8",
+    marginBottom: 16,
+    lineHeight: 18,
+  },
+  signOutAllBtn: {
+    backgroundColor: "#635BFF",
+    borderRadius: 8,
+    paddingVertical: 10,
+    alignItems: "center",
+    marginBottom: 20,
+  },
+  signOutAllBtnText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#FFFFFF",
+  },
+  devicesList: {
+    gap: 4,
+  },
+  deviceRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  deviceIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 8,
+    backgroundColor: "#F8FAFC",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  deviceName: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#1E293B",
+  },
+  deviceLocationDate: {
+    fontSize: 12,
+    color: "#94A3B8",
+    marginTop: 2,
+  },
+  moreDeviceBtn: {
+    padding: 6,
+  },
+  emptyDevicesText: {
+    fontSize: 13,
+    color: "#94A3B8",
     textAlign: "center",
-    fontSize: 11,
-    color: "#9CA3AF",
+    paddingVertical: 12,
   },
-
-  // Modal
+  avatarEditWrap: {
+    alignItems: "center",
+    marginBottom: 16,
+  },
+  avatarEditImage: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+  },
+  sheetSubNotice: {
+    fontSize: 13,
+    color: "#64748B",
+    marginBottom: 16,
+    lineHeight: 18,
+  },
+  sheetButtonsRow: {
+    flexDirection: "row",
+    gap: 10,
+    marginTop: 20,
+    marginBottom: 10,
+  },
 });
