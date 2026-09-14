@@ -8,7 +8,6 @@ import {
   TextInput,
   Alert,
   Image,
-  Dimensions,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -69,7 +68,7 @@ export default function TeamMembersScreen() {
             text: isSuspending ? "Suspend" : "Activate",
             style: isSuspending ? "destructive" : "default",
             onPress: () => {
-              staffStore.toggleSuspend(member.id);
+              teamStore.toggleSuspend(member.id);
               Alert.alert(
                 "Success",
                 `${member.name} has been ${isSuspending ? "suspended" : "activated"}.`
@@ -85,10 +84,12 @@ export default function TeamMembersScreen() {
     router.push("/(drawer)/(tabs)/team/add" as any);
   };
 
+  const handleImportMembers = () => {
+    router.push("/(drawer)/(tabs)/team/import" as any);
+  };
+
   return (
     <View style={[styles.container, { paddingTop: Math.max(insets.top, 15) }]}>
-
-
       {/* Header */}
       <View style={styles.header}>
         <View style={styles.headerLeft}>
@@ -98,12 +99,11 @@ export default function TeamMembersScreen() {
           <Text style={styles.headerTitle}>Team Members</Text>
         </View>
         <View style={styles.headerRight}>
-          <TouchableOpacity style={styles.iconBtn} onPress={handleAddMember} activeOpacity={0.7}>
-            <Ionicons name="person-add-outline" size={22} color="#5C55FF" />
+          <TouchableOpacity style={styles.iconBtn} onPress={handleImportMembers} activeOpacity={0.7}>
+            <Ionicons name="cloud-upload-outline" size={20} color="#635BFF" />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.iconBtn} activeOpacity={0.7}>
-            <Ionicons name="notifications" size={20} color="#FFB020" />
-            <View style={styles.badge} />
+          <TouchableOpacity style={styles.iconBtn} onPress={handleAddMember} activeOpacity={0.7}>
+            <Ionicons name="person-add-outline" size={20} color="#5C55FF" />
           </TouchableOpacity>
           <Avatar
             name="Maria Fernandez"
@@ -154,7 +154,7 @@ export default function TeamMembersScreen() {
             ]}
           >
             <View style={styles.memberInfo}>
-              <Image source={{ uri: member.avatar }} style={styles.avatarImage} />
+              <Image source={{ uri: member.avatarUrl || (member as any).avatar }} style={styles.avatarImage} />
               <View style={styles.textContainer}>
                 <Text style={[styles.memberName, member.isSuspended && styles.textSuspended]}>
                   {member.name}
@@ -249,17 +249,17 @@ const styles = StyleSheet.create({
   backdrop: {
     position: "absolute",
     top: 0,
+    bottom: 0,
     left: 0,
     right: 0,
-    bottom: 0,
     zIndex: 90,
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 20,
-    height: 54,
+    paddingHorizontal: 16,
+    paddingBottom: 12,
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
     borderBottomColor: "#F3F4F6",
@@ -267,44 +267,24 @@ const styles = StyleSheet.create({
   headerLeft: {
     flexDirection: "row",
     alignItems: "center",
+    gap: 12,
   },
   backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "#F3F4F6",
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: 10,
+    padding: 4,
   },
   headerTitle: {
+    fontSize: 18,
     fontFamily: "Manrope_700Bold",
-    fontSize: 16,
-    color: "#1F2937",
+    color: "#111827",
   },
   headerRight: {
     flexDirection: "row",
     alignItems: "center",
+    gap: 12,
   },
   iconBtn: {
+    padding: 4,
     position: "relative",
-    marginRight: 12,
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  badge: {
-    position: "absolute",
-    top: 6,
-    right: 6,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: "#EF4444",
-    borderWidth: 1.5,
-    borderColor: "#FFFFFF",
   },
   searchContainer: {
     paddingHorizontal: 16,
@@ -326,55 +306,49 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    height: "100%",
-    fontSize: 13,
-    color: "#1F2937",
+    fontSize: 14,
     fontFamily: "Manrope_500Medium",
-    padding: 0,
+    color: "#1F2937",
+    paddingVertical: 0,
   },
   scrollContent: {
     padding: 16,
     paddingBottom: 100,
-    flexGrow: 1,
+    gap: 12,
   },
   memberCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: "#F3F4F6",
-    padding: 14,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 10,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 12,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
     position: "relative",
-    elevation: 1,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.03,
-    shadowRadius: 2,
   },
   memberCardSuspended: {
-    backgroundColor: "#FFF1F2",
-    borderColor: "#FFE4E6",
+    backgroundColor: "#FEF2F2",
+    borderColor: "#FCA5A5",
   },
   memberInfo: {
     flexDirection: "row",
     alignItems: "center",
+    gap: 12,
+    flex: 1,
   },
   avatarImage: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    marginRight: 12,
-    backgroundColor: "#ECEEF2",
+    backgroundColor: "#E5E7EB",
   },
   textContainer: {
-    justifyContent: "center",
+    flex: 1,
   },
   memberName: {
-    fontFamily: "Manrope_700Bold",
     fontSize: 14,
+    fontFamily: "Manrope_600SemiBold",
     color: "#1F2937",
     marginBottom: 2,
   },
@@ -383,71 +357,68 @@ const styles = StyleSheet.create({
     textDecorationLine: "line-through",
   },
   memberRole: {
-    fontFamily: "Manrope_600SemiBold",
-    fontSize: 11,
-    color: "#5C55FF",
+    fontSize: 12,
+    fontFamily: "Manrope_500Medium",
+    color: "#6B7280",
   },
   optionsBtn: {
-    width: 36,
-    height: 36,
-    alignItems: "center",
-    justifyContent: "center",
+    padding: 8,
   },
   dropdownMenu: {
     position: "absolute",
-    right: 14,
-    top: 50,
+    right: 12,
+    top: 48,
     backgroundColor: "#FFFFFF",
     borderRadius: 8,
     borderWidth: 1,
     borderColor: "#E5E7EB",
-    width: 140,
-    paddingVertical: 4,
-    zIndex: 200,
-    // Shadow
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 5,
+    shadowRadius: 10,
+    elevation: 8,
+    paddingVertical: 4,
+    minWidth: 150,
+    zIndex: 101,
   },
   dropdownItem: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 12,
     paddingVertical: 8,
+    paddingHorizontal: 12,
+    gap: 8,
   },
   dropdownIcon: {
-    marginRight: 8,
+    width: 16,
   },
   dropdownText: {
-    fontFamily: "Manrope_500Medium",
     fontSize: 12,
-    color: "#1F2937",
+    fontFamily: "Manrope_500Medium",
+    color: "#374151",
   },
   dropdownItemDelete: {
     borderTopWidth: 1,
     borderTopColor: "#F3F4F6",
   },
   dropdownTextDelete: {
-    fontFamily: "Manrope_600SemiBold",
     fontSize: 12,
+    fontFamily: "Manrope_600SemiBold",
     color: "#F43F5E",
   },
   fab: {
     position: "absolute",
-    bottom: 90,
-    right: 24,
-    width: 50,
-    height: 50,
-    borderRadius: 25,
+    bottom: 24,
+    right: 20,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     backgroundColor: "#5C55FF",
-    alignItems: "center",
     justifyContent: "center",
-    elevation: 5,
+    alignItems: "center",
     shadowColor: "#5C55FF",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
-    shadowRadius: 6,
+    shadowRadius: 8,
+    elevation: 6,
   },
 });

@@ -1,155 +1,317 @@
-import React from "react";
-import { View, Text, StyleSheet, Image } from "react-native";
+import React, { useState } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  TextInput,
+  Alert,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import Svg, { Path, Circle } from "react-native-svg";
+import Svg, { Circle } from "react-native-svg";
+import CustomBottomSheet from "@/components/ui/CustomBottomSheet";
+
+interface ShiftItem {
+  id: string;
+  date: string;
+  timeRange: string;
+  hours: string;
+  relativeTime: string;
+}
+
+const INITIAL_SHIFTS: ShiftItem[] = [
+  { id: "1", date: "Nov 29, 2024", timeRange: "09:00 - 19:00", hours: "10h", relativeTime: "2 hours ago" },
+  { id: "2", date: "Oct 30, 2024", timeRange: "09:00 - 19:00", hours: "10h", relativeTime: "2 hours ago" },
+  { id: "3", date: "Sep 29, 2024", timeRange: "09:00 - 19:00", hours: "10h", relativeTime: "2 hours ago" },
+  { id: "4", date: "Aug 30, 2024", timeRange: "09:00 - 19:00", hours: "10h", relativeTime: "2 hours ago" },
+  { id: "5", date: "Jul 29, 2024", timeRange: "09:00 - 19:00", hours: "10h", relativeTime: "2 hours ago" },
+];
 
 export default function ActivityTab() {
+  const [shifts, setShifts] = useState<ShiftItem[]>(INITIAL_SHIFTS);
+  const [isAddShiftOpen, setIsAddShiftOpen] = useState(false);
+  const [shiftDate, setShiftDate] = useState("");
+  const [shiftStart, setShiftStart] = useState("09:00");
+  const [shiftEnd, setShiftEnd] = useState("19:00");
+  const [shiftHours, setShiftHours] = useState("10h");
+
+  const handleAddShift = () => {
+    if (!shiftDate.trim()) {
+      Alert.alert("Error", "Please enter shift date.");
+      return;
+    }
+    const newShift: ShiftItem = {
+      id: Date.now().toString(),
+      date: shiftDate.trim(),
+      timeRange: `${shiftStart} - ${shiftEnd}`,
+      hours: shiftHours.trim() || "8h",
+      relativeTime: "Just now",
+    };
+    setShifts([newShift, ...shifts]);
+    setIsAddShiftOpen(false);
+    setShiftDate("");
+    Alert.alert("Success", "New shift logged successfully.");
+  };
+
   return (
     <View style={styles.container}>
-      {/* Stats Cards Row */}
+      {/* 2 Top Metric Summary Cards */}
       <View style={styles.statsRow}>
-        <View style={[styles.statsCard, { backgroundColor: "#5C55FF" }]}>
+        <View style={[styles.statsCard, { backgroundColor: "#EEF2FF", borderColor: "#C7D2FE" }]}>
           <View style={styles.statsHeader}>
-            <Text style={[styles.statsLabel, { color: "#E0E0FF" }]}>APPTS COMPLETED</Text>
-            <View style={styles.statsIconBox}>
-              <Ionicons name="checkmark-circle" size={16} color="#FFFFFF" />
-            </View>
+            <Ionicons name="calendar" size={14} color="#635BFF" />
+            <Text style={styles.statsTitle}>Appointments Done</Text>
           </View>
-          <Text style={styles.statsValue}>45</Text>
-          <Text style={styles.statsSub}>Last 30 days</Text>
+          <Text style={styles.statsMainValue}>142</Text>
+          <Text style={styles.statsSubtitle}>Month of November</Text>
         </View>
 
-        <View style={[styles.statsCard, { backgroundColor: "#00A896", marginRight: 0 }]}>
+        <View style={[styles.statsCard, { backgroundColor: "#ECFDF5", borderColor: "#A7F3D0" }]}>
           <View style={styles.statsHeader}>
-            <Text style={[styles.statsLabel, { color: "#D1F2EE" }]}>APPTS BOOK NOW</Text>
-            <View style={styles.statsIconBox}>
-              <Ionicons name="calendar" size={16} color="#FFFFFF" />
-            </View>
+            <Ionicons name="cash" size={14} color="#10B981" />
+            <Text style={styles.statsTitle}>Total Revenue</Text>
           </View>
-          <Text style={styles.statsValue}>52</Text>
-          <Text style={styles.statsSub}>Last 30 days</Text>
+          <Text style={styles.statsMainValue}>€ 8,450</Text>
+          <Text style={styles.statsSubtitle}>Month of November</Text>
         </View>
       </View>
 
-      {/* Weekly Appointments Chart */}
+      {/* Production by Category Card matching Web Dashboard */}
       <View style={styles.card}>
-        <View style={styles.cardHeader}>
-          <Text style={styles.cardTitle}>Weekly Appointments</Text>
-          <View style={styles.filterBadge}>
-            <Text style={styles.filterBadgeText}>This Week</Text>
-            <Ionicons name="chevron-down" size={12} color="#6B7280" />
-          </View>
+        <View style={styles.cardTitleBlock}>
+          <Text style={styles.cardTitle}>Production by Category</Text>
+          <Text style={styles.cardSubtitle}>Visual split across salon treatments</Text>
         </View>
 
-        {/* SVG Line Chart */}
-        <View style={styles.chartContainer}>
-          <Svg height="80" width="300" style={styles.svg}>
-            {/* Draw curve path */}
-            <Path
-              d="M 10 50 Q 50 45 90 52 T 170 48 T 250 15 T 290 20"
-              fill="none"
-              stroke="#00C49F"
-              strokeWidth="2.5"
-            />
-            {/* Draw active points */}
-            <Circle cx="10" cy="50" r="4" fill="#00C49F" />
-            <Circle cx="90" cy="52" r="4" fill="#00C49F" />
-            <Circle cx="250" cy="15" r="4" fill="#00C49F" />
-          </Svg>
-          <View style={styles.chartDaysRow}>
-            {["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"].map((d, idx) => (
-              <Text key={idx} style={styles.chartDayText}>{d}</Text>
-            ))}
+        <View style={styles.chartRow}>
+          {/* Donut Chart Visual */}
+          <View style={styles.donutWrapper}>
+            <Svg height="120" width="120" viewBox="0 0 100 100">
+              <Circle
+                cx="50"
+                cy="50"
+                r="38"
+                stroke="#635BFF"
+                strokeWidth="14"
+                strokeDasharray="140 240"
+                strokeDashoffset="0"
+                fill="none"
+              />
+              <Circle
+                cx="50"
+                cy="50"
+                r="38"
+                stroke="#10B981"
+                strokeWidth="14"
+                strokeDasharray="65 240"
+                strokeDashoffset="-140"
+                fill="none"
+              />
+              <Circle
+                cx="50"
+                cy="50"
+                r="38"
+                stroke="#F59E0B"
+                strokeWidth="14"
+                strokeDasharray="35 240"
+                strokeDashoffset="-175"
+                fill="none"
+              />
+            </Svg>
+            <View style={styles.donutCenter}>
+              <Text style={styles.donutTotal}>€ 8.4k</Text>
+              <Text style={styles.donutLabel}>Total</Text>
+            </View>
+          </View>
+
+          {/* Legend */}
+          <View style={styles.legendContainer}>
+            <View style={styles.legendItem}>
+              <View style={[styles.legendIndicator, { backgroundColor: "#635BFF" }]} />
+              <Text style={styles.legendCategory}>Hair Coloring</Text>
+              <Text style={styles.legendPercent}>58%</Text>
+            </View>
+            <View style={styles.legendItem}>
+              <View style={[styles.legendIndicator, { backgroundColor: "#10B981" }]} />
+              <Text style={styles.legendCategory}>Cuts & Styling</Text>
+              <Text style={styles.legendPercent}>26%</Text>
+            </View>
+            <View style={styles.legendItem}>
+              <View style={[styles.legendIndicator, { backgroundColor: "#F59E0B" }]} />
+              <Text style={styles.legendCategory}>Treatments</Text>
+              <Text style={styles.legendPercent}>16%</Text>
+            </View>
           </View>
         </View>
       </View>
 
-      {/* Top 3 Services */}
+      {/* Recent Shifts Section matching Web Dashboard */}
       <View style={styles.card}>
-        <View style={styles.cardHeader}>
-          <Text style={styles.cardTitle}>Top 3 Services</Text>
+        <View style={styles.shiftsHeaderRow}>
+          <View style={styles.shiftsTitleBlock}>
+            <Text style={styles.cardTitle}>Recent Shifts</Text>
+            <Text style={styles.cardSubtitle}>Last shifts performed this month</Text>
+          </View>
+          <View style={styles.shiftsHeaderActions}>
+            <TouchableOpacity
+              style={styles.exportBtn}
+              onPress={() => Alert.alert("Export", "Exported shifts log.")}
+              activeOpacity={0.7}
+            >
+              <Ionicons name="download-outline" size={14} color="#635BFF" style={{ marginRight: 2 }} />
+              <Text style={styles.exportBtnText}>Export</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.addShiftBtn}
+              onPress={() => setIsAddShiftOpen(true)}
+              activeOpacity={0.7}
+            >
+              <Ionicons name="add" size={14} color="#FFFFFF" style={{ marginRight: 2 }} />
+              <Text style={styles.addShiftBtnText}>Add Shift</Text>
+            </TouchableOpacity>
+          </View>
         </View>
 
-        {[1, 2, 3].map((num) => (
-          <View key={num} style={styles.topServiceRow}>
-            <View style={styles.topServiceLeft}>
-              <View style={styles.numberBadge}>
-                <Text style={styles.numberBadgeText}>{num}</Text>
+        {shifts.map((item) => (
+          <View key={item.id} style={styles.shiftItem}>
+            <View style={styles.shiftItemTop}>
+              <Text style={styles.shiftDateText}>{item.date}</Text>
+              <View style={styles.shiftBadge}>
+                <Text style={styles.shiftBadgeText}>{item.hours}</Text>
               </View>
-              <Text style={styles.serviceName}>Cut and Fold</Text>
             </View>
-            <Text style={styles.serviceCount}>25</Text>
+            <View style={styles.shiftItemBottom}>
+              <Text style={styles.shiftTimeRange}>{item.timeRange}</Text>
+              <Text style={styles.shiftRelative}>{item.relativeTime}</Text>
+            </View>
           </View>
         ))}
       </View>
 
-      {/* Most Loyal Customers */}
+      {/* Top 5 Most Frequent Customers Card */}
       <View style={styles.card}>
-        <View style={styles.cardHeader}>
-          <Text style={styles.cardTitle}>Most Loyal Customers</Text>
+        <View style={styles.cardTitleBlock}>
+          <Text style={styles.cardTitle}>Top 5 Most Frequent Customers</Text>
+          <Text style={styles.cardSubtitle}>Highest loyalty with this team member</Text>
         </View>
 
-        <View style={styles.customerRow}>
-          <View style={styles.customerLeft}>
-            <Image
-              source={{ uri: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&q=80" }}
-              style={styles.customerAvatar}
-            />
-            <View>
-              <Text style={styles.customerName}>Sofa Biachi</Text>
-              <Text style={styles.customerLastVisit}>Last visit: Nov 27, 2024</Text>
+        {[
+          { id: "1", name: "Elena Rossi", visits: "24 visits", amount: "€ 1,240", icon: "person" },
+          { id: "2", name: "Giulia Ferrari", visits: "19 visits", amount: "€ 980", icon: "person" },
+          { id: "3", name: "Marco Bianchi", visits: "15 visits", amount: "€ 820", icon: "person" },
+          { id: "4", name: "Francesca Conti", visits: "12 visits", amount: "€ 640", icon: "person" },
+          { id: "5", name: "Sofia De Luca", visits: "11 visits", amount: "€ 590", icon: "person" },
+        ].map((cust, idx) => (
+          <View key={cust.id} style={[styles.clientItem, idx === 4 && { borderBottomWidth: 0 }]}>
+            <View style={styles.clientAvatar}>
+              <Text style={styles.clientInitial}>{cust.name.charAt(0)}</Text>
             </View>
+            <View style={styles.clientInfo}>
+              <Text style={styles.clientName}>{cust.name}</Text>
+              <Text style={styles.clientVisits}>{cust.visits}</Text>
+            </View>
+            <Text style={styles.clientAmount}>{cust.amount}</Text>
           </View>
-          <View style={styles.customerRight}>
-            <Text style={styles.customerAppts}>25 Appts</Text>
-            <Text style={styles.customerValue}>€ 1,700</Text>
-          </View>
+        ))}
+      </View>
+
+      {/* Days Worked Other Card */}
+      <View style={styles.card}>
+        <View style={styles.cardTitleBlock}>
+          <Text style={styles.cardTitle}>Days Worked (Other)</Text>
+          <Text style={styles.cardSubtitle}>Attendance, sick days and leave breakdown</Text>
         </View>
 
-        <View style={[styles.customerRow, { borderBottomWidth: 0, paddingBottom: 0 }]}>
-          <View style={styles.customerLeft}>
-            <Image
-              source={{ uri: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80" }}
-              style={styles.customerAvatar}
-            />
-            <View>
-              <Text style={styles.customerName}>Guy Hawkins</Text>
-              <Text style={styles.customerLastVisit}>Last visit: Oct 04, 2024</Text>
-            </View>
+        <View style={styles.workStatsGrid}>
+          <View style={styles.gridItem}>
+            <Text style={styles.gridItemLabel}>Total Days Worked</Text>
+            <Text style={styles.gridItemValue}>218 days</Text>
           </View>
-          <View style={styles.customerRight}>
-            <Text style={styles.customerAppts}>24 Appts</Text>
-            <Text style={styles.customerValue}>€ 1,500</Text>
+          <View style={styles.gridItem}>
+            <Text style={styles.gridItemLabel}>Vacation Taken</Text>
+            <Text style={styles.gridItemValue}>14 days</Text>
+          </View>
+          <View style={styles.gridItem}>
+            <Text style={styles.gridItemLabel}>Sick Leave</Text>
+            <Text style={styles.gridItemValue}>3 days</Text>
+          </View>
+          <View style={styles.gridItem}>
+            <Text style={styles.gridItemLabel}>Next Evaluation</Text>
+            <Text style={styles.gridItemValue}>Mar 14, 2025</Text>
           </View>
         </View>
       </View>
 
-      {/* Days Worked Grid */}
-      <View style={styles.gridRow}>
-        <View style={styles.gridCard}>
-          <Text style={styles.gridLabel}>DAYS WORKED</Text>
-          <View style={styles.gridItem}>
-            <Text style={styles.gridItemLabel}>Matured</Text>
-            <Text style={styles.gridItemValue}>22 days</Text>
+      {/* Add Shift Sheet using CustomBottomSheet */}
+      <CustomBottomSheet
+        visible={isAddShiftOpen}
+        onClose={() => setIsAddShiftOpen(false)}
+        title="Add Shift"
+      >
+        <View style={styles.sheetFormContainer}>
+          <View style={styles.formGroup}>
+            <Text style={styles.formLabel}>Shift Date *</Text>
+            <TextInput
+              style={styles.formInput}
+              placeholder="e.g. Dec 02, 2024"
+              placeholderTextColor="#94A3B8"
+              value={shiftDate}
+              onChangeText={setShiftDate}
+            />
           </View>
-          <View style={styles.gridItem}>
-            <Text style={styles.gridItemLabel}>Enjoyed</Text>
-            <Text style={[styles.gridItemValue, { color: "#5C55FF" }]}>8 days</Text>
-          </View>
-        </View>
 
-        <View style={[styles.gridCard, { marginRight: 0 }]}>
-          <Text style={styles.gridLabel}>OTHER DATA</Text>
-          <View style={styles.gridItem}>
-            <Text style={styles.gridItemLabel}>Sick Days</Text>
-            <Text style={[styles.gridItemValue, { color: "#EF4444" }]}>2</Text>
+          <View style={styles.formRow}>
+            <View style={[styles.formGroup, { flex: 1 }]}>
+              <Text style={styles.formLabel}>Start Time</Text>
+              <TextInput
+                style={styles.formInput}
+                placeholder="09:00"
+                placeholderTextColor="#94A3B8"
+                value={shiftStart}
+                onChangeText={setShiftStart}
+              />
+            </View>
+            <View style={[styles.formGroup, { flex: 1 }]}>
+              <Text style={styles.formLabel}>End Time</Text>
+              <TextInput
+                style={styles.formInput}
+                placeholder="19:00"
+                placeholderTextColor="#94A3B8"
+                value={shiftEnd}
+                onChangeText={setShiftEnd}
+              />
+            </View>
           </View>
-          <View style={styles.gridItem}>
-            <Text style={styles.gridItemLabel}>Evaluation</Text>
-            <Text style={styles.gridItemValue}>Mar 14</Text>
+
+          <View style={styles.formGroup}>
+            <Text style={styles.formLabel}>Total Hours</Text>
+            <TextInput
+              style={styles.formInput}
+              placeholder="10h"
+              placeholderTextColor="#94A3B8"
+              value={shiftHours}
+              onChangeText={setShiftHours}
+            />
+          </View>
+
+          <View style={styles.sheetModalActions}>
+            <TouchableOpacity
+              style={styles.sheetCancelBtn}
+              onPress={() => setIsAddShiftOpen(false)}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.sheetCancelText}>Cancel</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.sheetSaveBtn}
+              onPress={handleAddShift}
+              activeOpacity={0.85}
+            >
+              <Text style={styles.sheetSaveText}>Save Shift</Text>
+            </TouchableOpacity>
           </View>
         </View>
-      </View>
+      </CustomBottomSheet>
     </View>
   );
 }
@@ -160,217 +322,327 @@ const styles = StyleSheet.create({
   },
   statsRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
+    gap: 12,
     marginBottom: 16,
   },
   statsCard: {
     flex: 1,
     borderRadius: 12,
     padding: 16,
-    marginRight: 10,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
+    borderWidth: 1,
   },
   statsHeader: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     marginBottom: 8,
+    gap: 6,
   },
-  statsLabel: {
-    fontSize: 9,
-    fontFamily: "Manrope_700Bold",
+  statsTitle: {
+    fontSize: 12,
+    fontFamily: "Manrope_600SemiBold",
+    color: "#475569",
   },
-  statsIconBox: {
-    opacity: 0.8,
+  statsMainValue: {
+    fontSize: 24,
+    fontFamily: "Manrope_800ExtraBold",
+    color: "#0F172A",
+    marginBottom: 2,
   },
-  statsValue: {
-    fontSize: 22,
-    fontFamily: "Manrope_700Bold",
-    color: "#FFFFFF",
-    marginBottom: 4,
-  },
-  statsSub: {
-    fontSize: 9,
-    fontFamily: "Manrope_400Regular",
-    color: "#FFFFFF",
-    opacity: 0.8,
+  statsSubtitle: {
+    fontSize: 11,
+    fontFamily: "Manrope_500Medium",
+    color: "#64748B",
   },
   card: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 12,
+    borderRadius: 14,
     padding: 16,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: "#F3F4F6",
+    borderColor: "#E2E8F0",
+  },
+  cardTitleBlock: {
+    marginBottom: 14,
   },
   cardHeader: {
     flexDirection: "row",
-    alignItems: "center",
     justifyContent: "space-between",
+    alignItems: "center",
     marginBottom: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: "#F3F4F6",
-    paddingBottom: 12,
   },
   cardTitle: {
-    fontSize: 14,
+    fontSize: 15,
     fontFamily: "Manrope_700Bold",
-    color: "#111827",
+    color: "#1E293B",
   },
-  filterBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-    borderRadius: 6,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-  },
-  filterBadgeText: {
+  cardSubtitle: {
     fontSize: 11,
-    fontFamily: "Manrope_600SemiBold",
-    color: "#4B5563",
-    marginRight: 4,
+    fontFamily: "Manrope_500Medium",
+    color: "#64748B",
+    marginTop: 2,
   },
-  chartContainer: {
-    alignItems: "center",
-    marginTop: 10,
-  },
-  svg: {
-    alignSelf: "center",
-  },
-  chartDaysRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    width: "100%",
-    paddingHorizontal: 6,
-    marginTop: 12,
-  },
-  chartDayText: {
-    fontSize: 8,
-    fontFamily: "Manrope_600SemiBold",
-    color: "#9CA3AF",
-  },
-  topServiceRow: {
+  chartRow: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-around",
+    paddingVertical: 8,
+  },
+  donutWrapper: {
+    position: "relative",
+    alignItems: "center",
+    justifyContent: "center",
+    width: 120,
+    height: 120,
+  },
+  donutCenter: {
+    position: "absolute",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  donutTotal: {
+    fontSize: 16,
+    fontFamily: "Manrope_800ExtraBold",
+    color: "#0F172A",
+  },
+  donutLabel: {
+    fontSize: 10,
+    fontFamily: "Manrope_600SemiBold",
+    color: "#94A3B8",
+  },
+  legendContainer: {
+    gap: 10,
+  },
+  legendItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  legendIndicator: {
+    width: 10,
+    height: 10,
+    borderRadius: 3,
+  },
+  legendCategory: {
+    fontSize: 12,
+    fontFamily: "Manrope_500Medium",
+    color: "#475569",
+    width: 90,
+  },
+  legendPercent: {
+    fontSize: 12,
+    fontFamily: "Manrope_700Bold",
+    color: "#1E293B",
+  },
+  shiftsHeaderRow: {
+    flexDirection: "row",
     justifyContent: "space-between",
-    paddingVertical: 12,
+    alignItems: "flex-start",
+    marginBottom: 16,
+    gap: 10,
+  },
+  shiftsTitleBlock: {
+    flex: 1,
+    marginRight: 6,
+  },
+  shiftsHeaderActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    flexShrink: 0,
+    marginTop: 2,
+  },
+  exportBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#EEF2FF",
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 6,
+  },
+  exportBtnText: {
+    fontSize: 11,
+    fontFamily: "Manrope_700Bold",
+    color: "#635BFF",
+  },
+  addShiftBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#635BFF",
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 6,
+  },
+  addShiftBtnText: {
+    fontSize: 11,
+    fontFamily: "Manrope_700Bold",
+    color: "#FFFFFF",
+  },
+  shiftItem: {
+    backgroundColor: "#F8FAFC",
+    padding: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    marginBottom: 8,
+  },
+  shiftItemTop: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 4,
+  },
+  shiftDateText: {
+    fontSize: 13,
+    fontFamily: "Manrope_700Bold",
+    color: "#1E293B",
+  },
+  shiftBadge: {
+    backgroundColor: "#EEF2FF",
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
+  shiftBadgeText: {
+    fontSize: 11,
+    fontFamily: "Manrope_700Bold",
+    color: "#635BFF",
+  },
+  shiftItemBottom: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  shiftTimeRange: {
+    fontSize: 12,
+    fontFamily: "Manrope_500Medium",
+    color: "#64748B",
+  },
+  shiftRelative: {
+    fontSize: 11,
+    fontFamily: "Manrope_500Medium",
+    color: "#94A3B8",
+  },
+  clientItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: "#F3F4F6",
+    borderBottomColor: "#F1F5F9",
   },
-  topServiceLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  numberBadge: {
-    width: 20,
-    height: 20,
-    borderRadius: 4,
-    backgroundColor: "#EEF2F6",
+  clientAvatar: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: "#EEF2FF",
     alignItems: "center",
     justifyContent: "center",
     marginRight: 10,
   },
-  numberBadgeText: {
-    fontSize: 11,
-    fontFamily: "Manrope_700Bold",
-    color: "#5C55FF",
-  },
-  serviceName: {
-    fontSize: 13,
-    fontFamily: "Manrope_600SemiBold",
-    color: "#1F2937",
-  },
-  serviceCount: {
+  clientInitial: {
     fontSize: 13,
     fontFamily: "Manrope_700Bold",
-    color: "#111827",
+    color: "#635BFF",
   },
-  customerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: "#F3F4F6",
-  },
-  customerLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  customerAvatar: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    marginRight: 10,
-    backgroundColor: "#ECEEF2",
-  },
-  customerName: {
-    fontSize: 13,
-    fontFamily: "Manrope_700Bold",
-    color: "#1F2937",
-    marginBottom: 2,
-  },
-  customerLastVisit: {
-    fontSize: 10,
-    fontFamily: "Manrope_500Medium",
-    color: "#9CA3AF",
-  },
-  customerRight: {
-    alignItems: "flex-end",
-  },
-  customerAppts: {
-    fontSize: 11,
-    fontFamily: "Manrope_500Medium",
-    color: "#6B7280",
-    marginBottom: 2,
-  },
-  customerValue: {
-    fontSize: 13,
-    fontFamily: "Manrope_700Bold",
-    color: "#10B981",
-  },
-  gridRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 16,
-  },
-  gridCard: {
+  clientInfo: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#F3F4F6",
-    padding: 14,
-    marginRight: 10,
   },
-  gridLabel: {
-    fontSize: 9,
+  clientName: {
+    fontSize: 13,
     fontFamily: "Manrope_700Bold",
-    color: "#9CA3AF",
-    marginBottom: 12,
+    color: "#1E293B",
+  },
+  clientVisits: {
+    fontSize: 11,
+    fontFamily: "Manrope_500Medium",
+    color: "#64748B",
+  },
+  clientAmount: {
+    fontSize: 13,
+    fontFamily: "Manrope_700Bold",
+    color: "#1E293B",
+  },
+  workStatsGrid: {
+    gap: 12,
   },
   gridItem: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingVertical: 8,
+    paddingVertical: 6,
     borderBottomWidth: 1,
-    borderBottomColor: "#F3F4F6",
+    borderBottomColor: "#F8FAFC",
+    gap: 8,
   },
   gridItemLabel: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: "Manrope_500Medium",
-    color: "#6B7280",
+    color: "#64748B",
+    flexShrink: 0,
   },
   gridItemValue: {
+    fontSize: 13,
+    fontFamily: "Manrope_700Bold",
+    color: "#1E293B",
+    flexShrink: 0,
+  },
+  sheetFormContainer: {
+    gap: 14,
+    paddingBottom: 8,
+  },
+  formGroup: {
+    gap: 6,
+  },
+  formRow: {
+    flexDirection: "row",
+    gap: 10,
+  },
+  formLabel: {
     fontSize: 12,
     fontFamily: "Manrope_700Bold",
-    color: "#111827",
+    color: "#334155",
+  },
+  formInput: {
+    borderWidth: 1,
+    borderColor: "#CBD5E1",
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 13,
+    fontFamily: "Manrope_500Medium",
+    color: "#1E293B",
+    backgroundColor: "#FFFFFF",
+  },
+  sheetModalActions: {
+    flexDirection: "row",
+    gap: 12,
+    marginTop: 8,
+  },
+  sheetCancelBtn: {
+    flex: 1,
+    height: 44,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#CBD5E1",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#FFFFFF",
+  },
+  sheetCancelText: {
+    fontSize: 13,
+    fontFamily: "Manrope_600SemiBold",
+    color: "#64748B",
+  },
+  sheetSaveBtn: {
+    flex: 1,
+    height: 44,
+    borderRadius: 10,
+    backgroundColor: "#635BFF",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  sheetSaveText: {
+    fontSize: 13,
+    fontFamily: "Manrope_700Bold",
+    color: "#FFFFFF",
   },
 });

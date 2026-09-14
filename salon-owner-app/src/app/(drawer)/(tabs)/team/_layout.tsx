@@ -10,6 +10,7 @@ export default function StaffLayout() {
       <Stack.Screen name="details/[id]" />
       <Stack.Screen name="scheduleShift/index" />
       <Stack.Screen name="scheduleShift/add" />
+      <Stack.Screen name="workedShift/[id]" />
       <Stack.Screen name="revolut/payment" />
       <Stack.Screen name="revolut/setup" />
     </Stack>

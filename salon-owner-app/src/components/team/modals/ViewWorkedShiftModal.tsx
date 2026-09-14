@@ -5,6 +5,7 @@ import {
   StyleSheet,
   Modal,
   TouchableOpacity,
+  Pressable,
   ScrollView,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -17,6 +18,7 @@ interface ViewWorkedShiftModalProps {
     name: string;
     role: string;
     avatarUrl: string;
+    uploader?: string;
     date?: string;
     clockIn: string;
     clockOut: string;
@@ -40,23 +42,30 @@ export default function ViewWorkedShiftModal({
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <TouchableOpacity style={styles.overlay} activeOpacity={1} onPress={onClose}>
-        <TouchableOpacity style={styles.container} activeOpacity={1} onPress={(e) => e.stopPropagation()}>
+      <View style={styles.overlay}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
+        <View style={styles.container}>
           {/* Header */}
           <View style={styles.header}>
             <Text style={styles.headerTitle}>Worked Shift Details</Text>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+            <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
               <Ionicons name="close" size={20} color="#64748B" />
             </TouchableOpacity>
           </View>
 
-          <ScrollView style={styles.body} contentContainerStyle={styles.bodyContent} showsVerticalScrollIndicator={false}>
+          <ScrollView
+            style={styles.body}
+            contentContainerStyle={styles.bodyContent}
+            showsVerticalScrollIndicator={true}
+            bounces={true}
+            keyboardShouldPersistTaps="handled"
+          >
             {/* Member Profile */}
             <View style={styles.memberCard}>
               <Avatar name={shiftData.name} uri={shiftData.avatarUrl} size={48} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.memberName}>{shiftData.name}</Text>
-                <Text style={styles.memberRole}>{shiftData.role}</Text>
+                <Text style={styles.memberRole}>{shiftData.role} · Uploaded by: {shiftData.uploader || "Mario Rossi"}</Text>
               </View>
               <View style={styles.statusBadge}>
                 <Text style={styles.statusText}>{shiftData.status || "Completed"}</Text>
@@ -71,15 +80,23 @@ export default function ViewWorkedShiftModal({
               </View>
               <View style={styles.gridItem}>
                 <Text style={styles.gridLabel}>Total Hours</Text>
-                <Text style={[styles.gridValue, { color: "#635BFF" }]}>{shiftData.totalHours}</Text>
+                <Text style={[styles.gridValue, { color: "#635BFF" }]}>{shiftData.totalHours || "160h"}</Text>
+              </View>
+              <View style={styles.gridItem}>
+                <Text style={styles.gridLabel}>Days Worked</Text>
+                <Text style={styles.gridValue}>{shiftData.daysWorked || 21} Days</Text>
+              </View>
+              <View style={styles.gridItem}>
+                <Text style={styles.gridLabel}>Avg / Day</Text>
+                <Text style={styles.gridValue}>{shiftData.avgDay || "7.6h"}</Text>
               </View>
               <View style={styles.gridItem}>
                 <Text style={styles.gridLabel}>Clock In</Text>
-                <Text style={styles.gridValue}>{shiftData.clockIn}</Text>
+                <Text style={styles.gridValue}>{shiftData.clockIn || "09:00 AM"}</Text>
               </View>
               <View style={styles.gridItem}>
                 <Text style={styles.gridLabel}>Clock Out</Text>
-                <Text style={styles.gridValue}>{shiftData.clockOut}</Text>
+                <Text style={styles.gridValue}>{shiftData.clockOut || "05:00 PM"}</Text>
               </View>
               <View style={styles.gridItem}>
                 <Text style={styles.gridLabel}>Break Time</Text>
@@ -95,7 +112,7 @@ export default function ViewWorkedShiftModal({
             <View style={styles.noteBox}>
               <Text style={styles.noteTitle}>Log Note</Text>
               <Text style={styles.noteDesc}>
-                Employee punched in via mobile terminal. All services completed on schedule.
+                Employee punched in via mobile terminal. All shifts and logged hours recorded for December 2024.
               </Text>
             </View>
           </ScrollView>
@@ -120,8 +137,8 @@ export default function ViewWorkedShiftModal({
               </TouchableOpacity>
             )}
           </View>
-        </TouchableOpacity>
-      </TouchableOpacity>
+        </View>
+      </View>
     </Modal>
   );
 }
@@ -136,7 +153,7 @@ const styles = StyleSheet.create({
   },
   container: {
     width: "100%",
-    maxWidth: 400,
+    maxWidth: 480,
     maxHeight: "85%",
     backgroundColor: "#FFFFFF",
     borderRadius: 16,
@@ -146,6 +163,8 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.15,
     shadowRadius: 20,
     elevation: 10,
+    display: "flex",
+    flexDirection: "column",
   },
   header: {
     flexDirection: "row",
@@ -165,7 +184,8 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   body: {
-    maxHeight: 450,
+    flexGrow: 1,
+    flexShrink: 1,
   },
   bodyContent: {
     padding: 20,
@@ -229,53 +249,53 @@ const styles = StyleSheet.create({
     color: "#1E293B",
   },
   noteBox: {
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#F8FAFC",
     padding: 14,
     borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    gap: 6,
   },
   noteTitle: {
     fontSize: 12,
     fontFamily: "Manrope_700Bold",
-    color: "#334155",
-    marginBottom: 4,
+    color: "#475569",
   },
   noteDesc: {
-    fontSize: 12,
-    fontFamily: "Manrope_500Medium",
+    fontSize: 13,
+    fontFamily: "Manrope_400Regular",
     color: "#64748B",
     lineHeight: 18,
   },
   footer: {
     flexDirection: "row",
-    gap: 12,
+    alignItems: "center",
+    justifyContent: "flex-end",
+    gap: 10,
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderTopWidth: 1,
     borderTopColor: "#E2E8F0",
-    backgroundColor: "#FFFFFF",
   },
   closeActionBtn: {
-    flex: 1,
-    height: 44,
+    paddingHorizontal: 16,
+    paddingVertical: 9,
     borderRadius: 8,
     backgroundColor: "#F1F5F9",
-    alignItems: "center",
-    justifyContent: "center",
   },
   closeActionBtnText: {
     fontSize: 13,
-    fontFamily: "Manrope_700Bold",
-    color: "#475569",
+    fontFamily: "Manrope_600SemiBold",
+    color: "#64748B",
   },
   editActionBtn: {
-    flex: 1,
-    height: 44,
-    borderRadius: 8,
-    backgroundColor: "#635BFF",
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
     gap: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 9,
+    borderRadius: 8,
+    backgroundColor: "#635BFF",
   },
   editActionBtnText: {
     fontSize: 13,

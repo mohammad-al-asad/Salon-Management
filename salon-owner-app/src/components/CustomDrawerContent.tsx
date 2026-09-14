@@ -14,7 +14,7 @@ import { usePathname, useRouter } from "expo-router";
 
 interface DrawerItem {
   label: string;
-  icon: keyof typeof Ionicons.prototype.props.name;
+  icon: keyof typeof Ionicons.glyphMap;
   route: string;
   isPlaceholder?: boolean;
 }
@@ -22,7 +22,6 @@ interface DrawerItem {
 const mainItems: DrawerItem[] = [
   { label: "Home", icon: "home-outline", route: "/" },
   { label: "Appointments", icon: "calendar-outline", route: "/calendar" },
-  { label: "Team", icon: "people-outline", route: "/team" },
   { label: "Salaries", icon: "card-outline", route: "/team/salaries" },
   { label: "Services", icon: "cut-outline", route: "/services" },
 ];
@@ -55,8 +54,6 @@ export default function CustomDrawerContent({ navigation }: any) {
       router.replace("/(drawer)/(tabs)/(home)" as any);
     } else if (item.route === "/calendar") {
       router.replace("/(drawer)/(tabs)/calendar" as any);
-    } else if (item.route === "/team") {
-      router.replace("/(drawer)/(tabs)/team" as any);
     } else if (item.route === "/team/salaries") {
       router.push("/(drawer)/(tabs)/team/salaries" as any);
     } else if (item.route === "/services") {
@@ -82,8 +79,6 @@ export default function CustomDrawerContent({ navigation }: any) {
     if (item.route === "/" && (pathname === "/" || pathname.includes("(home)"))) {
       isActive = true;
     } else if (item.route === "/calendar" && pathname.includes("calendar")) {
-      isActive = true;
-    } else if (item.route === "/team" && pathname.includes("team")) {
       isActive = true;
     } else if (item.route === "/services" && pathname.includes("services")) {
       isActive = true;
@@ -138,23 +133,51 @@ export default function CustomDrawerContent({ navigation }: any) {
           onPress={() => navigation.closeDrawer()}
           activeOpacity={0.7}
         >
-          <Ionicons name="close" size={20} color="#4B5563" />
+          <Ionicons name="close" size={24} color="#6B7280" />
         </TouchableOpacity>
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         {/* Main Section */}
-        <Text style={styles.sectionHeader}>Main</Text>
-        <View style={styles.sectionContainer}>
+        <View style={styles.section}>
           {mainItems.map(renderItem)}
         </View>
 
-        {/* Others Section */}
-        <Text style={styles.sectionHeader}>Others</Text>
-        <View style={styles.sectionContainer}>
+        <View style={styles.divider} />
+
+        {/* Other Section */}
+        <View style={styles.section}>
           {otherItems.map(renderItem)}
         </View>
       </ScrollView>
+
+      {/* Footer / User Profile */}
+      <View style={styles.footer}>
+        <View style={styles.userAvatarContainer}>
+          <Image
+            source={{ uri: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80" }}
+            style={styles.userAvatar}
+          />
+          <View style={styles.onlineBadge} />
+        </View>
+        <View style={styles.userInfo}>
+          <Text style={styles.userName} numberOfLines={1}>Elena Gilbert</Text>
+          <Text style={styles.userRole} numberOfLines={1}>Salon Manager</Text>
+        </View>
+        <TouchableOpacity
+          style={styles.logoutButton}
+          onPress={() => {
+            navigation.closeDrawer();
+            Alert.alert("Log Out", "Are you sure you want to log out?", [
+              { text: "Cancel", style: "cancel" },
+              { text: "Log Out", style: "destructive", onPress: () => router.replace("/(drawer)/(tabs)/(home)" as any) },
+            ]);
+          }}
+          activeOpacity={0.7}
+        >
+          <Ionicons name="log-out-outline" size={20} color="#EF4444" />
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
@@ -166,76 +189,121 @@ const styles = StyleSheet.create({
   },
   headerRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: 20,
-    paddingBottom: 15,
+    paddingBottom: 20,
     borderBottomWidth: 1,
     borderBottomColor: "#F3F4F6",
   },
   brandContainer: {
     flexDirection: "row",
     alignItems: "center",
+    gap: 10,
   },
   brandIcon: {
-    width: 28,
-    height: 28,
-    marginRight: 8,
+    width: 32,
+    height: 32,
   },
   brandText: {
-    fontFamily: "Manrope_700Bold",
     fontSize: 20,
-    color: "#5C55FF",
+    fontFamily: "Manrope_700Bold",
+    color: "#111827",
+    letterSpacing: -0.5,
   },
   closeButton: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "#F3F4F6",
+    backgroundColor: "#F9FAFB",
     alignItems: "center",
     justifyContent: "center",
   },
   scrollContent: {
+    paddingVertical: 16,
     paddingHorizontal: 16,
-    paddingTop: 15,
-    paddingBottom: 20,
   },
-  sectionHeader: {
-    fontFamily: "Manrope_600SemiBold",
-    fontSize: 12,
-    color: "#9CA3AF",
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
-    marginBottom: 8,
-    marginLeft: 4,
-    marginTop: 10,
+  section: {
+    gap: 4,
   },
-  sectionContainer: {
-    marginBottom: 15,
+  divider: {
+    height: 1,
+    backgroundColor: "#F3F4F6",
+    marginVertical: 12,
+    marginHorizontal: 8,
   },
   itemContainer: {
     flexDirection: "row",
     alignItems: "center",
     paddingVertical: 12,
-    paddingHorizontal: 12,
-    borderRadius: 10,
-    marginBottom: 4,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    gap: 12,
   },
   itemContainerActive: {
-    backgroundColor: "#5C55FF",
+    backgroundColor: "#635BFF",
   },
   itemIcon: {
-    marginRight: 12,
-    width: 20,
+    width: 24,
     textAlign: "center",
   },
   itemText: {
+    fontSize: 15,
     fontFamily: "Manrope_500Medium",
-    fontSize: 14,
     color: "#374151",
   },
   itemTextActive: {
     color: "#FFFFFF",
-    fontFamily: "Manrope_700Bold",
+    fontFamily: "Manrope_600SemiBold",
+  },
+  footer: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopColor: "#F3F4F6",
+    gap: 12,
+  },
+  userAvatarContainer: {
+    position: "relative",
+  },
+  userAvatar: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+  },
+  onlineBadge: {
+    position: "absolute",
+    bottom: 0,
+    right: 0,
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: "#10B981",
+    borderWidth: 2,
+    borderColor: "#FFFFFF",
+  },
+  userInfo: {
+    flex: 1,
+  },
+  userName: {
+    fontSize: 14,
+    fontFamily: "Manrope_600SemiBold",
+    color: "#111827",
+  },
+  userRole: {
+    fontSize: 12,
+    fontFamily: "Manrope_400Regular",
+    color: "#6B7280",
+    marginTop: 1,
+  },
+  logoutButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "#FEF2F2",
+    alignItems: "center",
+    justifyContent: "center",
   },
 });

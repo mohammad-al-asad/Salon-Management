@@ -50,7 +50,9 @@ export default function AddShiftScreen() {
   const [endTime, setEndTime] = useState<string>("19:00");
   const [isRecurring, setIsRecurring] = useState<boolean>(true); // default as Left image (Recurring)
   const [repeatWeeks, setRepeatWeeks] = useState<string>("2"); // default "2" for Recurring
-  const [selectedDays, setSelectedDays] = useState<string[]>(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]); // default for Recurring
+  const [selectedDays, setSelectedDays] = useState<string[]>([
+    "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"
+  ]); // default for Recurring
 
   // Picker modals
   const [showMemberPicker, setShowMemberPicker] = useState<boolean>(false);
@@ -153,7 +155,7 @@ export default function AddShiftScreen() {
         shiftsStore.addShift({
           memberName: selectedMember.name,
           memberRole: selectedMember.role,
-          avatar: selectedMember.avatar,
+          avatar: selectedMember.avatarUrl || (selectedMember as any).avatar,
           dateStr: dateStr,
           startTime: startTime,
           endTime: endTime,
@@ -180,7 +182,7 @@ export default function AddShiftScreen() {
         <Text style={styles.headerTitle}>Add Shift</Text>
         <View style={styles.headerRight}>
           {selectedMember && (
-            <Avatar name={selectedMember.name} uri={selectedMember.avatar} size={28} />
+            <Avatar name={selectedMember.name} uri={selectedMember.avatarUrl || (selectedMember as any).avatar} size={28} />
           )}
         </View>
       </View>
@@ -193,202 +195,232 @@ export default function AddShiftScreen() {
         {/* Staff Selector */}
         <View style={styles.formField}>
           <TouchableOpacity
-            style={styles.pickerSelector}
+            style={styles.selectStaffButton}
             onPress={() => setShowMemberPicker(true)}
-            activeOpacity={0.8}
+            activeOpacity={0.7}
           >
-            <View style={styles.pickerLeft}>
-              <Ionicons name="people-outline" size={16} color="#6B7280" style={styles.pickerIcon} />
-              <Text style={styles.pickerText}>
-                {selectedMember ? selectedMember.name : "Select Staff Member"}
-              </Text>
+            <View style={styles.staffInfo}>
+              {selectedMember ? (
+                <>
+                  <Avatar name={selectedMember.name} uri={selectedMember.avatarUrl || (selectedMember as any).avatar} size={36} />
+                  <View style={styles.staffTextGroup}>
+                    <Text style={styles.staffName}>{selectedMember.name}</Text>
+                    <Text style={styles.staffRole}>{selectedMember.role}</Text>
+                  </View>
+                </>
+              ) : (
+                <Text style={styles.placeholderText}>Select team member...</Text>
+              )}
             </View>
-            <Ionicons name="chevron-down" size={16} color="#6B7280" />
+            <Ionicons name="chevron-down" size={18} color="#9CA3AF" />
           </TouchableOpacity>
         </View>
 
-        {/* Date Selector Navigation */}
-        <View style={styles.dateNavWrapper}>
-          <View style={styles.dateNavLeft}>
-            <Ionicons name="calendar-outline" size={16} color="#6B7280" style={styles.dateNavIcon} />
+        {/* Date Selector Row */}
+        <View style={styles.dateSelectorContainer}>
+          <TouchableOpacity style={styles.arrowButton} onPress={handlePrevWeek} activeOpacity={0.7}>
+            <Ionicons name="chevron-back" size={18} color="#6B7280" />
+          </TouchableOpacity>
+          <View style={styles.dateDisplay}>
+            <Ionicons name="calendar-outline" size={16} color="#635BFF" style={{ marginRight: 6 }} />
             <Text style={styles.dateRangeText}>{getWeekRangeString()}</Text>
           </View>
-          <View style={styles.dateNavButtons}>
-            <TouchableOpacity style={styles.navArrow} onPress={handlePrevWeek}>
-              <Ionicons name="chevron-back" size={18} color="#4B5563" />
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.navArrow} onPress={handleNextWeek}>
-              <Ionicons name="chevron-forward" size={18} color="#4B5563" />
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Start Time */}
-        <View style={styles.timeField}>
-          <Text style={styles.fieldLabel}>Start Time *</Text>
-          <TouchableOpacity
-            style={styles.timePickerButton}
-            onPress={() => {
-              setTimePickerTarget("start");
-              setShowTimePicker(true);
-            }}
-          >
-            <Text style={styles.timePickerText}>{startTime}</Text>
-            <Ionicons name="chevron-down" size={16} color="#6B7280" />
+          <TouchableOpacity style={styles.arrowButton} onPress={handleNextWeek} activeOpacity={0.7}>
+            <Ionicons name="chevron-forward" size={18} color="#6B7280" />
           </TouchableOpacity>
         </View>
 
-        {/* End Time */}
-        <View style={styles.timeField}>
-          <Text style={styles.fieldLabel}>End Time *</Text>
+        {/* Repetition Toggle */}
+        <View style={styles.segmentContainer}>
           <TouchableOpacity
-            style={styles.timePickerButton}
-            onPress={() => {
-              setTimePickerTarget("end");
-              setShowTimePicker(true);
-            }}
-          >
-            <Text style={styles.timePickerText}>{endTime}</Text>
-            <Ionicons name="chevron-down" size={16} color="#6B7280" />
-          </TouchableOpacity>
-        </View>
-
-        {/* Repetition details */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Repetition details</Text>
-        </View>
-
-        {/* Once / Recurring Row */}
-        <View style={styles.checkboxRow}>
-          {/* Once Checkbox */}
-          <TouchableOpacity
-            style={styles.checkboxItem}
+            style={[styles.segmentBtn, !isRecurring && styles.segmentBtnActive]}
             onPress={() => handleRepetitionChange(false)}
             activeOpacity={0.8}
           >
-            <View style={[styles.checkboxBox, !isRecurring && styles.checkboxBoxSelected]}>
-              {!isRecurring && <Ionicons name="checkmark" size={12} color="#FFFFFF" />}
-            </View>
-            <Text style={styles.checkboxLabel}>Once</Text>
+            <Text style={[styles.segmentBtnText, !isRecurring && styles.segmentBtnTextActive]}>
+              Once
+            </Text>
           </TouchableOpacity>
 
-          {/* Recurring Checkbox */}
           <TouchableOpacity
-            style={styles.checkboxItem}
+            style={[styles.segmentBtn, isRecurring && styles.segmentBtnActive]}
             onPress={() => handleRepetitionChange(true)}
             activeOpacity={0.8}
           >
-            <View style={[styles.checkboxBox, isRecurring && styles.checkboxBoxSelected]}>
-              {isRecurring && <Ionicons name="checkmark" size={12} color="#FFFFFF" />}
-            </View>
-            <Text style={styles.checkboxLabel}>Recurring</Text>
+            <Text style={[styles.segmentBtnText, isRecurring && styles.segmentBtnTextActive]}>
+              Recurring
+            </Text>
           </TouchableOpacity>
         </View>
 
-        {/* Repeat for X Weeks */}
-        <View style={[styles.repeatWeeksRow, !isRecurring && styles.disabledContainer]}>
-          <Text style={[styles.repeatWeeksText, !isRecurring && styles.disabledText]}>Repeat for</Text>
-          <View style={styles.weeksInputWrapper}>
-            <TextInput
-              style={[styles.weeksInput, !isRecurring && styles.disabledInput]}
-              keyboardType="numeric"
-              value={repeatWeeks}
-              onChangeText={setRepeatWeeks}
-              editable={isRecurring}
-              maxLength={2}
-            />
+        {/* Repeat Every Section (shown if Recurring) */}
+        {isRecurring && (
+          <View style={styles.recurringOptions}>
+            <Text style={styles.fieldLabel}>Repeat every</Text>
+            <View style={styles.repeatInputRow}>
+              <TextInput
+                style={styles.repeatInput}
+                keyboardType="numeric"
+                value={repeatWeeks}
+                onChangeText={setRepeatWeeks}
+                placeholder="1"
+              />
+              <Text style={styles.repeatUnitText}>weeks</Text>
+            </View>
           </View>
-          <Text style={[styles.repeatWeeksText, !isRecurring && styles.disabledText]}>week/s</Text>
+        )}
+
+        {/* Days of Week Selector */}
+        <View style={styles.daysSelectorContainer}>
+          <Text style={styles.fieldLabel}>Select days</Text>
+          <View style={styles.daysRow}>
+            {DAYS_OF_WEEK.map((day) => {
+              const isSelected = selectedDays.includes(day.label);
+              return (
+                <TouchableOpacity
+                  key={day.label}
+                  style={[styles.dayChip, isSelected && styles.dayChipSelected]}
+                  onPress={() => toggleDaySelection(day.label)}
+                  activeOpacity={0.7}
+                >
+                  <Text style={[styles.dayChipText, isSelected && styles.dayChipTextSelected]}>
+                    {day.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
         </View>
 
-        {/* Days of the week */}
-        <View style={styles.daysHeaderRow}>
-          <Text style={styles.daysTitle}>Days of the week</Text>
+        {/* Time Selector Row */}
+        <View style={styles.timeSection}>
+          <View style={styles.timeField}>
+            <Text style={styles.fieldLabel}>Start Time</Text>
+            <TouchableOpacity
+              style={styles.timePickerButton}
+              onPress={() => {
+                setTimePickerTarget("start");
+                setShowTimePicker(true);
+              }}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.timePickerText}>{startTime}</Text>
+              <Ionicons name="time-outline" size={16} color="#6B7280" />
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.timeField}>
+            <Text style={styles.fieldLabel}>End Time</Text>
+            <TouchableOpacity
+              style={styles.timePickerButton}
+              onPress={() => {
+                setTimePickerTarget("end");
+                setShowTimePicker(true);
+              }}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.timePickerText}>{endTime}</Text>
+              <Ionicons name="time-outline" size={16} color="#6B7280" />
+            </TouchableOpacity>
+          </View>
         </View>
 
-        <View style={styles.daysRow}>
-          {DAYS_OF_WEEK.map((day) => {
-            const isSelected = selectedDays.includes(day.label);
-            return (
-              <TouchableOpacity
-                key={day.label}
-                style={[styles.dayButton, isSelected && styles.dayButtonSelected]}
-                onPress={() => toggleDaySelection(day.label)}
-                activeOpacity={0.8}
-              >
-                <Text style={[styles.dayButtonText, isSelected && styles.dayButtonTextSelected]}>
-                  {day.label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
+        {/* Confirm / Action Button */}
+        <TouchableOpacity style={styles.confirmButton} onPress={handleConfirm} activeOpacity={0.85}>
+          <Text style={styles.confirmButtonText}>Schedule Shift</Text>
+        </TouchableOpacity>
       </ScrollView>
 
-      {/* Confirm Button */}
-      <View style={styles.bottomContainer}>
-        <TouchableOpacity style={styles.confirmButton} onPress={handleConfirm} activeOpacity={0.85}>
-          <Text style={styles.confirmButtonText}>Confirm</Text>
-        </TouchableOpacity>
-      </View>
+      {/* Team Member Picker Modal */}
+      <Modal visible={showMemberPicker} transparent animationType="fade">
+        <TouchableOpacity
+          style={styles.modalOverlay}
+          activeOpacity={1}
+          onPress={() => setShowMemberPicker(false)}
+        >
+          <View style={styles.pickerModalContent}>
+            <View style={styles.pickerModalHeader}>
+              <Text style={styles.pickerModalTitle}>Select Team Member</Text>
+              <TouchableOpacity onPress={() => setShowMemberPicker(false)}>
+                <Ionicons name="close" size={20} color="#6B7280" />
+              </TouchableOpacity>
+            </View>
 
-      {/* Picker: Members */}
-      <BottomSheet
-        visible={showMemberPicker}
-        onClose={() => setShowMemberPicker(false)}
-        title="Select Staff Member"
-      >
-        <FlatList
-          data={members}
-          keyExtractor={(item) => item.id}
-          style={{ maxHeight: 250 }}
-          renderItem={({ item }) => (
-            <TouchableOpacity
-              style={styles.pickerItem}
-              onPress={() => {
-                setSelectedMember(item);
-                setShowMemberPicker(false);
-              }}
-            >
-              <Text style={styles.pickerItemText}>{item.name}</Text>
-            </TouchableOpacity>
-          )}
-        />
-        <TouchableOpacity style={styles.pickerCloseBtn} onPress={() => setShowMemberPicker(false)}>
-          <Text style={styles.pickerCloseText}>Close</Text>
+            <FlatList
+              data={members}
+              keyExtractor={(item) => item.id}
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  style={styles.memberPickerItem}
+                  onPress={() => {
+                    setSelectedMember(item);
+                    setShowMemberPicker(false);
+                  }}
+                  activeOpacity={0.7}
+                >
+                  <Avatar name={item.name} uri={item.avatarUrl || (item as any).avatar} size={36} />
+                  <View style={{ flex: 1, marginLeft: 12 }}>
+                    <Text style={styles.memberPickerName}>{item.name}</Text>
+                    <Text style={styles.memberPickerRole}>{item.role}</Text>
+                  </View>
+                  {selectedMember?.id === item.id && (
+                    <Ionicons name="checkmark-circle" size={20} color="#635BFF" />
+                  )}
+                </TouchableOpacity>
+              )}
+            />
+          </View>
         </TouchableOpacity>
-      </BottomSheet>
+      </Modal>
 
-      {/* Picker: Time Selection */}
-      <BottomSheet
-        visible={showTimePicker}
-        onClose={() => setShowTimePicker(false)}
-        title={`Select ${timePickerTarget === "start" ? "Start" : "End"} Time`}
-      >
-        <FlatList
-          data={TIME_OPTIONS}
-          keyExtractor={(item) => item}
-          style={{ maxHeight: 250 }}
-          renderItem={({ item }) => (
-            <TouchableOpacity
-              style={styles.pickerItem}
-              onPress={() => {
-                if (timePickerTarget === "start") {
-                  setStartTime(item);
-                } else {
-                  setEndTime(item);
-                }
-                setShowTimePicker(false);
-              }}
-            >
-              <Text style={styles.pickerItemText}>{item}</Text>
-            </TouchableOpacity>
-          )}
-        />
-        <TouchableOpacity style={styles.pickerCloseBtn} onPress={() => setShowTimePicker(false)}>
-          <Text style={styles.pickerCloseText}>Close</Text>
+      {/* Time Picker Modal */}
+      <Modal visible={showTimePicker} transparent animationType="fade">
+        <TouchableOpacity
+          style={styles.modalOverlay}
+          activeOpacity={1}
+          onPress={() => setShowTimePicker(false)}
+        >
+          <View style={styles.pickerModalContent}>
+            <View style={styles.pickerModalHeader}>
+              <Text style={styles.pickerModalTitle}>
+                Select {timePickerTarget === "start" ? "Start" : "End"} Time
+              </Text>
+              <TouchableOpacity onPress={() => setShowTimePicker(false)}>
+                <Ionicons name="close" size={20} color="#6B7280" />
+              </TouchableOpacity>
+            </View>
+
+            <FlatList
+              data={TIME_OPTIONS}
+              keyExtractor={(item) => item}
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  style={styles.timeOptionItem}
+                  onPress={() => {
+                    if (timePickerTarget === "start") setStartTime(item);
+                    if (timePickerTarget === "end") setEndTime(item);
+                    setShowTimePicker(false);
+                  }}
+                  activeOpacity={0.7}
+                >
+                  <Text
+                    style={[
+                      styles.timeOptionText,
+                      (timePickerTarget === "start" ? startTime : endTime) === item &&
+                        styles.timeOptionTextActive,
+                    ]}
+                  >
+                    {item}
+                  </Text>
+                  {(timePickerTarget === "start" ? startTime : endTime) === item && (
+                    <Ionicons name="checkmark" size={18} color="#635BFF" />
+                  )}
+                </TouchableOpacity>
+              )}
+            />
+          </View>
         </TouchableOpacity>
-      </BottomSheet>
+      </Modal>
     </View>
   );
 }
@@ -396,29 +428,28 @@ export default function AddShiftScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#F9FAFB",
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 16,
-    height: 54,
+    paddingBottom: 12,
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
     borderBottomColor: "#F3F4F6",
   },
   backButton: {
-    padding: 8,
-    marginLeft: -8,
+    padding: 4,
   },
   headerTitle: {
-    fontSize: 16,
+    fontSize: 18,
     fontFamily: "Manrope_700Bold",
     color: "#111827",
   },
   headerRight: {
-    width: 40,
+    width: 32,
     alignItems: "flex-end",
   },
   scrollContainer: {
@@ -427,264 +458,262 @@ const styles = StyleSheet.create({
   scrollContent: {
     padding: 16,
     paddingBottom: 40,
+    gap: 16,
   },
   formField: {
-    marginBottom: 12,
+    marginBottom: 4,
   },
-  pickerSelector: {
+  selectStaffButton: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     backgroundColor: "#FFFFFF",
+    borderRadius: 12,
+    padding: 12,
     borderWidth: 1,
     borderColor: "#E5E7EB",
-    borderRadius: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
   },
-  pickerLeft: {
+  staffInfo: {
     flexDirection: "row",
     alignItems: "center",
+    gap: 12,
   },
-  pickerIcon: {
-    marginRight: 8,
-  },
-  pickerText: {
-    fontSize: 13,
+  staffTextGroup: {},
+  staffName: {
+    fontSize: 14,
     fontFamily: "Manrope_600SemiBold",
     color: "#1F2937",
   },
-  dateNavWrapper: {
+  staffRole: {
+    fontSize: 12,
+    fontFamily: "Manrope_500Medium",
+    color: "#6B7280",
+  },
+  placeholderText: {
+    fontSize: 14,
+    fontFamily: "Manrope_500Medium",
+    color: "#9CA3AF",
+  },
+  dateSelectorContainer: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     backgroundColor: "#FFFFFF",
+    borderRadius: 12,
+    padding: 12,
     borderWidth: 1,
     borderColor: "#E5E7EB",
-    borderRadius: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    marginBottom: 20,
   },
-  dateNavLeft: {
+  arrowButton: {
+    padding: 4,
+  },
+  dateDisplay: {
     flexDirection: "row",
     alignItems: "center",
-  },
-  dateNavIcon: {
-    marginRight: 8,
   },
   dateRangeText: {
-    fontSize: 13,
+    fontSize: 14,
     fontFamily: "Manrope_600SemiBold",
     color: "#1F2937",
   },
-  dateNavButtons: {
+  segmentContainer: {
     flexDirection: "row",
-    alignItems: "center",
+    backgroundColor: "#F3F4F6",
+    borderRadius: 10,
+    padding: 3,
   },
-  navArrow: {
-    padding: 6,
+  segmentBtn: {
+    flex: 1,
+    paddingVertical: 8,
+    alignItems: "center",
+    borderRadius: 8,
+  },
+  segmentBtnActive: {
+    backgroundColor: "#FFFFFF",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  segmentBtnText: {
+    fontSize: 13,
+    fontFamily: "Manrope_600SemiBold",
+    color: "#6B7280",
+  },
+  segmentBtnTextActive: {
+    color: "#635BFF",
+  },
+  recurringOptions: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 12,
+    padding: 14,
     borderWidth: 1,
     borderColor: "#E5E7EB",
-    borderRadius: 6,
-    marginLeft: 8,
-  },
-  timeField: {
-    marginBottom: 16,
   },
   fieldLabel: {
-    fontSize: 11,
-    fontFamily: "Manrope_700Bold",
+    fontSize: 13,
+    fontFamily: "Manrope_600SemiBold",
+    color: "#374151",
+    marginBottom: 8,
+  },
+  repeatInputRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  repeatInput: {
+    width: 60,
+    height: 38,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    borderRadius: 8,
+    textAlign: "center",
+    fontSize: 14,
+    fontFamily: "Manrope_600SemiBold",
     color: "#1F2937",
-    marginBottom: 6,
+    backgroundColor: "#F9FAFB",
+  },
+  repeatUnitText: {
+    fontSize: 14,
+    fontFamily: "Manrope_500Medium",
+    color: "#4B5563",
+  },
+  daysSelectorContainer: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 12,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  daysRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+  dayChip: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: "#F3F4F6",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  dayChipSelected: {
+    backgroundColor: "#635BFF",
+  },
+  dayChipText: {
+    fontSize: 12,
+    fontFamily: "Manrope_600SemiBold",
+    color: "#6B7280",
+  },
+  dayChipTextSelected: {
+    color: "#FFFFFF",
+  },
+  timeSection: {
+    flexDirection: "row",
+    gap: 12,
+  },
+  timeField: {
+    flex: 1,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 12,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
   },
   timePickerButton: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#FFFFFF",
     borderWidth: 1,
     borderColor: "#E5E7EB",
     borderRadius: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    backgroundColor: "#F9FAFB",
   },
   timePickerText: {
-    fontSize: 13,
-    fontFamily: "Manrope_500Medium",
-    color: "#1F2937",
-  },
-  sectionHeader: {
-    marginTop: 8,
-    marginBottom: 12,
-    borderTopWidth: 1,
-    borderTopColor: "#F3F4F6",
-    paddingTop: 16,
-  },
-  sectionTitle: {
-    fontSize: 12,
-    fontFamily: "Manrope_700Bold",
-    color: "#1F2937",
-  },
-  checkboxRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 16,
-    gap: 24,
-  },
-  checkboxItem: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  checkboxBox: {
-    width: 18,
-    height: 18,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: "#D1D5DB",
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: 8,
-    backgroundColor: "#FFFFFF",
-  },
-  checkboxBoxSelected: {
-    backgroundColor: "#5C55FF",
-    borderColor: "#5C55FF",
-  },
-  checkboxLabel: {
-    fontSize: 12,
-    fontFamily: "Manrope_600SemiBold",
-    color: "#4B5563",
-  },
-  repeatWeeksRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 20,
-    gap: 8,
-  },
-  repeatWeeksText: {
-    fontSize: 12,
-    fontFamily: "Manrope_600SemiBold",
-    color: "#9CA3AF",
-  },
-  weeksInputWrapper: {
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-    borderRadius: 6,
-    width: 44,
-    height: 32,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#FFFFFF",
-  },
-  weeksInput: {
-    width: "100%",
-    height: "100%",
-    textAlign: "center",
-    fontSize: 12,
-    fontFamily: "Manrope_700Bold",
-    color: "#1F2937",
-  },
-  disabledContainer: {
-    opacity: 0.5,
-  },
-  disabledText: {
-    color: "#D1D5DB",
-  },
-  disabledInput: {
-    color: "#D1D5DB",
-  },
-  daysHeaderRow: {
-    marginBottom: 12,
-  },
-  daysTitle: {
-    fontSize: 11,
-    fontFamily: "Manrope_700Bold",
-    color: "#1F2937",
-  },
-  daysRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 24,
-  },
-  dayButton: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#FFFFFF",
-  },
-  dayButtonSelected: {
-    backgroundColor: "#5C55FF",
-    borderColor: "#5C55FF",
-  },
-  dayButtonText: {
-    fontSize: 12,
+    fontSize: 14,
     fontFamily: "Manrope_600SemiBold",
     color: "#1F2937",
-  },
-  dayButtonTextSelected: {
-    color: "#FFFFFF",
-  },
-  bottomContainer: {
-    padding: 16,
-    borderTopWidth: 1,
-    borderTopColor: "#F3F4F6",
-    backgroundColor: "#FFFFFF",
   },
   confirmButton: {
-    backgroundColor: "#5C55FF",
-    height: 48,
-    borderRadius: 8,
+    backgroundColor: "#635BFF",
+    borderRadius: 12,
+    paddingVertical: 14,
     alignItems: "center",
-    justifyContent: "center",
+    marginTop: 8,
+    shadowColor: "#635BFF",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+    elevation: 4,
   },
   confirmButtonText: {
-    fontSize: 14,
+    fontSize: 15,
     fontFamily: "Manrope_700Bold",
     color: "#FFFFFF",
   },
-  pickerOverlay: {
+  modalOverlay: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.5)",
-    justifyContent: "flex-end",
-  },
-  pickerCard: {
-    backgroundColor: "#FFFFFF",
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
+    backgroundColor: "rgba(0,0,0,0.4)",
+    justifyContent: "center",
+    alignItems: "center",
     padding: 20,
-    maxHeight: "60%",
   },
-  pickerTitle: {
-    fontSize: 14,
-    fontFamily: "Manrope_700Bold",
-    color: "#111827",
-    marginBottom: 16,
+  pickerModalContent: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    width: "100%",
+    maxHeight: 400,
+    padding: 16,
   },
-  pickerItem: {
-    paddingVertical: 14,
+  pickerModalHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
+    paddingBottom: 8,
     borderBottomWidth: 1,
     borderBottomColor: "#F3F4F6",
   },
-  pickerItemText: {
-    fontSize: 13,
-    fontFamily: "Manrope_500Medium",
+  pickerModalTitle: {
+    fontSize: 16,
+    fontFamily: "Manrope_700Bold",
+    color: "#111827",
+  },
+  memberPickerItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: "#F3F4F6",
+  },
+  memberPickerName: {
+    fontSize: 14,
+    fontFamily: "Manrope_600SemiBold",
     color: "#1F2937",
   },
-  pickerCloseBtn: {
-    backgroundColor: "#F3F4F6",
-    paddingVertical: 12,
-    borderRadius: 8,
-    alignItems: "center",
-    marginTop: 12,
-  },
-  pickerCloseText: {
+  memberPickerRole: {
     fontSize: 12,
+    fontFamily: "Manrope_500Medium",
+    color: "#6B7280",
+  },
+  timeOptionItem: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: "#F3F4F6",
+  },
+  timeOptionText: {
+    fontSize: 14,
     fontFamily: "Manrope_600SemiBold",
-    color: "#4B5563",
+    color: "#374151",
+  },
+  timeOptionTextActive: {
+    color: "#635BFF",
+    fontFamily: "Manrope_700Bold",
   },
 });

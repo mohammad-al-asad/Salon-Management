@@ -8,6 +8,7 @@ export interface TeamMember {
   contractType?: "Full Time" | "Part Time" | "Stage" | "Vat collaboration";
   avatarUrl: string;
   isSuspended?: boolean;
+  employmentStatus?: string;
 }
 
 export let mockTeamMembers: TeamMember[] = [

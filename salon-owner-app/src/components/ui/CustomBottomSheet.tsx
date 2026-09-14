@@ -6,6 +6,7 @@ interface CustomBottomSheetProps {
   visible: boolean;
   onClose: () => void;
   title?: string;
+  headerRight?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -13,6 +14,7 @@ export default function CustomBottomSheet({
   visible,
   onClose,
   title,
+  headerRight,
   children,
 }: CustomBottomSheetProps) {
   return (
@@ -24,7 +26,12 @@ export default function CustomBottomSheet({
       backgroundStyle={styles.sheetBackground}
     >
       <BottomSheetView style={styles.sheetContainer}>
-        {title && <Text style={styles.sheetTitle}>{title}</Text>}
+        {(title || headerRight) && (
+          <View style={styles.sheetHeader}>
+            {title ? <Text style={styles.sheetTitle}>{title}</Text> : <View />}
+            {headerRight}
+          </View>
+        )}
         {children}
       </BottomSheetView>
     </ExpoBottomSheet>
@@ -39,14 +46,18 @@ const styles = StyleSheet.create({
     width: "100%",
     backgroundColor: "#FFFFFF",
     paddingHorizontal: 16,
-    paddingTop: 12,
+    paddingTop: 10,
     paddingBottom: 24,
   },
+  sheetHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 14,
+  },
   sheetTitle: {
-    fontFamily: "System",
-    fontWeight: "700",
-    fontSize: 15,
-    color: "#111827",
-    marginBottom: 16,
+    fontFamily: "Manrope_700Bold",
+    fontSize: 16,
+    color: "#1E293B",
   },
 });

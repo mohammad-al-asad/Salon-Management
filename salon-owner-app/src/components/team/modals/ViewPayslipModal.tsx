@@ -1,33 +1,39 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
   StyleSheet,
   Modal,
   TouchableOpacity,
+  Pressable,
   ScrollView,
   Alert,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Avatar from "@/components/Avatar";
 
+export interface SalaryRecord {
+  id: string;
+  name: string;
+  uploader?: string;
+  avatarBg?: string;
+  avatarUrl?: string;
+  role: string;
+  netAmount: string;
+  month?: string;
+  date: string;
+  status: "pending" | "paid" | "Approved" | "Under Review" | "Paid";
+  grossSalary?: string;
+  netSalary?: string;
+  trfMonthly?: string;
+  cumulativeTrf?: string;
+  iban?: string;
+}
+
 interface ViewPayslipModalProps {
   visible: boolean;
   onClose: () => void;
-  record: {
-    name: string;
-    uploader?: string;
-    role: string;
-    avatarUrl: string;
-    month?: string;
-    date: string;
-    grossSalary?: string;
-    netSalary?: string;
-    trfMonthly?: string;
-    cumulativeTrf?: string;
-    iban?: string;
-    netAmount?: string;
-  } | null;
+  record: SalaryRecord | any | null;
 }
 
 export default function ViewPayslipModal({
@@ -35,99 +41,237 @@ export default function ViewPayslipModal({
   onClose,
   record,
 }: ViewPayslipModalProps) {
+  const [downloadSuccess, setDownloadSuccess] = useState(false);
+
   if (!record) return null;
 
   const handleDownload = () => {
-    Alert.alert("Payslip Download", `Payslip PDF for ${record.name} (${record.month || "December 2024"}) downloaded successfully.`);
+    setDownloadSuccess(true);
+    setTimeout(() => setDownloadSuccess(false), 2500);
+    Alert.alert(
+      "Payslip Downloaded",
+      `Payslip PDF for ${record.name} (${record.month || "December 2024"}) has been saved.`
+    );
   };
+
+  const handlePrint = () => {
+    Alert.alert("Print Document", `Sending payslip for ${record.name} to connected printer...`);
+  };
+
+  const isApproved = record.status === "Approved";
+  const isPaid = record.status === "paid" || record.status === "Paid";
+  const statusLabel = isApproved ? "Approved" : isPaid ? "Paid" : "Under Review";
+
+  const docNumber = `PS-${(record.id || "1").replace(/[^0-9]/g, "").padStart(4, "0") || "0001"}`;
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <TouchableOpacity style={styles.overlay} activeOpacity={1} onPress={onClose}>
-        <TouchableOpacity style={styles.container} activeOpacity={1} onPress={(e) => e.stopPropagation()}>
+      <View style={styles.overlay}>
+        {/* Backdrop Tap to Close */}
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
+
+        {/* Modal Container */}
+        <View style={styles.container}>
           {/* Header */}
           <View style={styles.header}>
-            <View>
-              <Text style={styles.headerTitle}>Payslip Breakdown</Text>
-              <Text style={styles.headerSub}>{record.month || "December 2024"}</Text>
-            </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Ionicons name="close" size={20} color="#64748B" />
+            <Text style={styles.headerTitle}>Payslip Details</Text>
+            <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
+              <Ionicons name="close" size={22} color="#64748B" />
             </TouchableOpacity>
           </View>
 
-          <ScrollView style={styles.body} contentContainerStyle={styles.bodyContent} showsVerticalScrollIndicator={false}>
-            {/* Employee Banner */}
-            <View style={styles.employeeCard}>
-              <Avatar name={record.name} uri={record.avatarUrl} size={46} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.empName}>{record.name}</Text>
-                <Text style={styles.empRole}>{record.role} • Uploaded by {record.uploader || "Mario Rossi"}</Text>
+          {/* Scrollable Content */}
+          <ScrollView
+            style={styles.body}
+            contentContainerStyle={styles.bodyContent}
+            showsVerticalScrollIndicator={true}
+            bounces={true}
+            keyboardShouldPersistTaps="handled"
+            nestedScrollEnabled={true}
+          >
+            {/* Salon / Employer Header Card */}
+            <View style={styles.salonCard}>
+              <View style={styles.salonInfoRow}>
+                <View style={styles.salonIconBox}>
+                  <Ionicons name="business" size={22} color="#635BFF" />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.salonName}>Harem Salon Milano</Text>
+                  <Text style={styles.salonAddress}>
+                    Via Roma, 123 · 20121 Milan (MI) · P.IVA IT12345678901
+                  </Text>
+                </View>
               </View>
-              <View style={styles.periodBadge}>
-                <Text style={styles.periodText}>{record.date}</Text>
+
+              <View style={styles.salonMetaRight}>
+                <View
+                  style={[
+                    styles.statusBadge,
+                    isApproved
+                      ? styles.statusBadgeApproved
+                      : isPaid
+                      ? styles.statusBadgePaid
+                      : styles.statusBadgeReview,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.statusBadgeText,
+                      isApproved
+                        ? styles.statusTextApproved
+                        : isPaid
+                        ? styles.statusTextPaid
+                        : styles.statusTextReview,
+                    ]}
+                  >
+                    {statusLabel}
+                  </Text>
+                </View>
+                <Text style={styles.docNumberText}>Doc No: {docNumber}</Text>
               </View>
             </View>
 
-            {/* Earnings Breakdown */}
-            <View style={styles.sectionCard}>
-              <Text style={styles.sectionHeader}>EARNINGS & REMUNERATION</Text>
-              <View style={styles.lineItem}>
-                <Text style={styles.itemLabel}>Base Monthly Salary</Text>
-                <Text style={styles.itemValue}>{record.grossSalary || "€ 3,200.00"}</Text>
+            {/* Employee Info Card */}
+            <View style={styles.infoCard}>
+              <View style={styles.cardHeaderRow}>
+                <Ionicons name="person-outline" size={15} color="#635BFF" />
+                <Text style={styles.cardHeaderTitle}>EMPLOYEE INFO</Text>
               </View>
-              <View style={styles.lineItem}>
-                <Text style={styles.itemLabel}>Performance Commissions</Text>
-                <Text style={styles.itemValue}>€ 0.00</Text>
+
+              <View style={styles.employeeDetailsRow}>
+                <Avatar
+                  name={record.name}
+                  uri={record.avatarUrl || record.avatar}
+                  size={42}
+                />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.employeeName}>{record.name}</Text>
+                  <View style={styles.roleAndUploaderRow}>
+                    <View style={styles.roleTag}>
+                      <Text style={styles.roleTagText}>{record.role || "Staff"}</Text>
+                    </View>
+                    <Text style={styles.uploaderText}>
+                      Uploaded by: {record.uploader || record.uploadedBy || "Mario Rossi"}
+                    </Text>
+                  </View>
+                </View>
               </View>
-              <View style={[styles.lineItem, styles.lineItemTotal]}>
-                <Text style={styles.itemTotalLabel}>Gross Salary</Text>
-                <Text style={styles.itemTotalValue}>{record.grossSalary || "€ 3,200.00"}</Text>
+
+              <View style={styles.cardDivider} />
+
+              <View style={styles.ibanRow}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                  <Ionicons name="card-outline" size={15} color="#94A3B8" />
+                  <Text style={styles.ibanLabel}>IBAN:</Text>
+                </View>
+                <Text style={styles.ibanValue}>{record.iban || "IT60 X054 ******** 123"}</Text>
               </View>
             </View>
 
-            {/* Severance & TFR */}
-            <View style={styles.sectionCard}>
-              <Text style={styles.sectionHeader}>TFR & SEVERANCE ACCRUAL</Text>
-              <View style={styles.lineItem}>
-                <Text style={styles.itemLabel}>TFR Accrual (Monthly)</Text>
-                <Text style={styles.itemValue}>{record.trfMonthly || "€ 600.00"}</Text>
+            {/* Reference Period Card */}
+            <View style={styles.infoCard}>
+              <View style={styles.cardHeaderRow}>
+                <Ionicons name="calendar-outline" size={15} color="#635BFF" />
+                <Text style={styles.cardHeaderTitle}>REFERENCE PERIOD</Text>
               </View>
-              <View style={styles.lineItem}>
-                <Text style={styles.itemLabel}>Cumulative TFR Balance</Text>
-                <Text style={styles.itemValue}>{record.cumulativeTrf || "€ 3,800.00"}</Text>
+
+              <View>
+                <Text style={styles.periodMonth}>{record.month || "December 2024"}</Text>
+                <Text style={styles.periodDate}>Payment Date: {record.date || "Dec 01, 2024"}</Text>
+              </View>
+
+              <View style={styles.cardDivider} />
+
+              <View style={styles.payableRow}>
+                <Text style={styles.payableLabel}>Net Payable Amount:</Text>
+                <Text style={styles.payableAmount}>{record.netAmount || "€ 3,200.00"}</Text>
               </View>
             </View>
 
-            {/* Payment Details */}
-            <View style={styles.sectionCard}>
-              <Text style={styles.sectionHeader}>PAYMENT METHOD & IBAN</Text>
-              <View style={styles.lineItem}>
-                <Text style={styles.itemLabel}>Bank IBAN</Text>
-                <Text style={styles.itemValueMono}>{record.iban || "IT60 X054 ******** 123"}</Text>
+            {/* Remuneration Breakdown Card */}
+            <View style={styles.breakdownCard}>
+              <View style={styles.breakdownHeader}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                  <Ionicons name="document-text-outline" size={16} color="#635BFF" />
+                  <Text style={styles.breakdownTitle}>Remuneration Breakdown</Text>
+                </View>
+                <Text style={styles.currencyText}>Currency: EUR (€)</Text>
               </View>
-            </View>
 
-            {/* Net Payout Summary Card */}
-            <View style={styles.netCard}>
-              <Text style={styles.netLabel}>Net Take-Home Pay</Text>
-              <Text style={styles.netValue}>{record.netSalary || record.netAmount || "€ 2,600.00"}</Text>
+              <View style={styles.breakdownTable}>
+                {/* Gross Salary */}
+                <View style={styles.tableRow}>
+                  <Text style={styles.tableRowLabelBold}>Gross Salary (Retribuzione Lorda)</Text>
+                  <Text style={styles.tableRowValueBold}>{record.grossSalary || "€ 3,200.00"}</Text>
+                </View>
+
+                {/* Social Security */}
+                <View style={[styles.tableRow, styles.tableRowSub]}>
+                  <Text style={styles.tableRowLabelSub}>Social Security Withholdings (INPS 9.19%)</Text>
+                  <Text style={styles.tableRowValueRed}>- € 294.00</Text>
+                </View>
+
+                {/* Tax Withholdings */}
+                <View style={[styles.tableRow, styles.tableRowSub]}>
+                  <Text style={styles.tableRowLabelSub}>Tax Withholdings (IRPEF)</Text>
+                  <Text style={styles.tableRowValueRed}>- € 306.00</Text>
+                </View>
+
+                {/* Net Monthly Salary */}
+                <View style={[styles.tableRow, styles.tableRowNet]}>
+                  <Text style={styles.tableRowLabelNet}>Net Monthly Salary (Netto del Mese)</Text>
+                  <Text style={styles.tableRowValueNet}>
+                    {record.netAmount || record.netSalary || "€ 3,200.00"}
+                  </Text>
+                </View>
+
+                {/* TFR Accrued */}
+                <View style={styles.tableRow}>
+                  <Text style={styles.tableRowLabel}>TFR Accrued This Month (TRF Mensile)</Text>
+                  <Text style={styles.tableRowValue}>{record.trfMonthly || "€ 600.00"}</Text>
+                </View>
+
+                {/* Cumulative TFR */}
+                <View style={[styles.tableRow, { borderBottomWidth: 0 }]}>
+                  <Text style={styles.tableRowLabel}>Cumulative TFR to Date (TFR Accantonato)</Text>
+                  <Text style={styles.tableRowValuePurple}>
+                    {record.cumulativeTrf || "€ 3,800.00"}
+                  </Text>
+                </View>
+              </View>
             </View>
           </ScrollView>
 
           {/* Footer Actions */}
           <View style={styles.footer}>
-            <TouchableOpacity style={styles.downloadBtn} onPress={handleDownload} activeOpacity={0.85}>
-              <Ionicons name="download-outline" size={16} color="#635BFF" />
-              <Text style={styles.downloadBtnText}>Download PDF</Text>
-            </TouchableOpacity>
+            <View style={styles.footerLeftBtns}>
+              <TouchableOpacity
+                style={styles.downloadBtn}
+                onPress={handleDownload}
+                activeOpacity={0.85}
+              >
+                <Ionicons
+                  name={downloadSuccess ? "checkmark-circle" : "download-outline"}
+                  size={16}
+                  color={downloadSuccess ? "#16A34A" : "#635BFF"}
+                />
+                <Text style={[styles.downloadBtnText, downloadSuccess && { color: "#16A34A" }]}>
+                  {downloadSuccess ? "Downloaded" : "Download PDF"}
+                </Text>
+              </TouchableOpacity>
 
-            <TouchableOpacity style={styles.closeActionBtn} onPress={onClose} activeOpacity={0.85}>
-              <Text style={styles.closeActionBtnText}>Close</Text>
+              <TouchableOpacity style={styles.printBtn} onPress={handlePrint} activeOpacity={0.8}>
+                <Ionicons name="print-outline" size={16} color="#475569" />
+                <Text style={styles.printBtnText}>Print</Text>
+              </TouchableOpacity>
+            </View>
+
+            <TouchableOpacity style={styles.closeBtnFooter} onPress={onClose} activeOpacity={0.8}>
+              <Text style={styles.closeBtnFooterText}>Close</Text>
             </TouchableOpacity>
           </View>
-        </TouchableOpacity>
-      </TouchableOpacity>
+        </View>
+      </View>
     </Modal>
   );
 }
@@ -142,7 +286,7 @@ const styles = StyleSheet.create({
   },
   container: {
     width: "100%",
-    maxWidth: 420,
+    maxWidth: 480,
     maxHeight: "88%",
     backgroundColor: "#FFFFFF",
     borderRadius: 16,
@@ -152,6 +296,8 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.15,
     shadowRadius: 20,
     elevation: 10,
+    display: "flex",
+    flexDirection: "column",
   },
   header: {
     flexDirection: "row",
@@ -161,163 +307,361 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     borderBottomWidth: 1,
     borderBottomColor: "#E2E8F0",
+    backgroundColor: "#FFFFFF",
   },
   headerTitle: {
-    fontSize: 16,
+    fontSize: 17,
     fontFamily: "Manrope_700Bold",
     color: "#1E293B",
-  },
-  headerSub: {
-    fontSize: 12,
-    fontFamily: "Manrope_500Medium",
-    color: "#64748B",
-    marginTop: 2,
   },
   closeBtn: {
     padding: 4,
   },
   body: {
-    maxHeight: 480,
+    flexGrow: 1,
+    flexShrink: 1,
   },
   bodyContent: {
-    padding: 20,
+    padding: 18,
+    paddingBottom: 24,
     gap: 14,
   },
-  employeeCard: {
+
+  // Salon Card
+  salonCard: {
+    backgroundColor: "#F8FAFC",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    borderRadius: 12,
+    padding: 14,
+    gap: 10,
+  },
+  salonInfoRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    backgroundColor: "#F8FAFC",
-    padding: 14,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
   },
-  empName: {
+  salonIconBox: {
+    width: 42,
+    height: 42,
+    borderRadius: 10,
+    backgroundColor: "#EEF2FF",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  salonName: {
     fontSize: 15,
     fontFamily: "Manrope_700Bold",
     color: "#1E293B",
   },
-  empRole: {
+  salonAddress: {
+    fontSize: 11,
+    fontFamily: "Manrope_500Medium",
+    color: "#64748B",
+    marginTop: 2,
+    lineHeight: 16,
+  },
+  salonMetaRight: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: "#E2E8F0",
+  },
+  docNumberText: {
+    fontSize: 11,
+    fontFamily: "Manrope_600SemiBold",
+    color: "#94A3B8",
+  },
+
+  // Status Badges
+  statusBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  statusBadgeApproved: {
+    backgroundColor: "#DCFCE7",
+    borderColor: "rgba(22, 163, 74, 0.2)",
+  },
+  statusTextApproved: {
+    color: "#16A34A",
+  },
+  statusBadgePaid: {
+    backgroundColor: "#DCFCE7",
+    borderColor: "rgba(22, 163, 74, 0.2)",
+  },
+  statusTextPaid: {
+    color: "#16A34A",
+  },
+  statusBadgeReview: {
+    backgroundColor: "#FEF9C3",
+    borderColor: "rgba(202, 138, 4, 0.2)",
+  },
+  statusTextReview: {
+    color: "#CA8A04",
+  },
+  statusBadgeText: {
+    fontSize: 10,
+    fontFamily: "Manrope_700Bold",
+  },
+
+  // Info Cards (Employee & Period)
+  infoCard: {
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    borderRadius: 12,
+    padding: 14,
+    gap: 10,
+  },
+  cardHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  cardHeaderTitle: {
+    fontSize: 11,
+    fontFamily: "Manrope_700Bold",
+    color: "#635BFF",
+    letterSpacing: 0.5,
+  },
+  employeeDetailsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  employeeName: {
+    fontSize: 15,
+    fontFamily: "Manrope_700Bold",
+    color: "#1E293B",
+  },
+  roleAndUploaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginTop: 3,
+    flexWrap: "wrap",
+  },
+  roleTag: {
+    backgroundColor: "#FEF9C3",
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 8,
+  },
+  roleTagText: {
+    fontSize: 10,
+    fontFamily: "Manrope_700Bold",
+    color: "#CA8A04",
+  },
+  uploaderText: {
+    fontSize: 11,
+    fontFamily: "Manrope_500Medium",
+    color: "#94A3B8",
+  },
+  cardDivider: {
+    height: 1,
+    backgroundColor: "#F1F5F9",
+  },
+  ibanRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  ibanLabel: {
+    fontSize: 12,
+    fontFamily: "Manrope_600SemiBold",
+    color: "#64748B",
+  },
+  ibanValue: {
+    fontSize: 12,
+    fontFamily: "Manrope_600SemiBold",
+    color: "#1E293B",
+  },
+
+  // Period
+  periodMonth: {
+    fontSize: 14,
+    fontFamily: "Manrope_700Bold",
+    color: "#1E293B",
+  },
+  periodDate: {
     fontSize: 11,
     fontFamily: "Manrope_500Medium",
     color: "#64748B",
     marginTop: 2,
   },
-  periodBadge: {
-    backgroundColor: "#EEF2FF",
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 8,
-  },
-  periodText: {
-    fontSize: 11,
-    fontFamily: "Manrope_700Bold",
-    color: "#635BFF",
-  },
-  sectionCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    padding: 14,
-    gap: 10,
-  },
-  sectionHeader: {
-    fontSize: 11,
-    fontFamily: "Manrope_700Bold",
-    color: "#94A3B8",
-    letterSpacing: 0.5,
-  },
-  lineItem: {
+  payableRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
+    justifyContent: "space-between",
   },
-  itemLabel: {
-    fontSize: 13,
-    fontFamily: "Manrope_500Medium",
-    color: "#475569",
-  },
-  itemValue: {
+  payableLabel: {
     fontSize: 13,
     fontFamily: "Manrope_600SemiBold",
     color: "#1E293B",
   },
-  itemValueMono: {
+  payableAmount: {
+    fontSize: 17,
+    fontFamily: "Manrope_700Bold",
+    color: "#10B981",
+  },
+
+  // Breakdown Card
+  breakdownCard: {
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    borderRadius: 12,
+    overflow: "hidden",
+  },
+  breakdownHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: "#F8FAFC",
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: "#E2E8F0",
+  },
+  breakdownTitle: {
+    fontSize: 12,
+    fontFamily: "Manrope_700Bold",
+    color: "#1E293B",
+  },
+  currencyText: {
+    fontSize: 10,
+    fontFamily: "Manrope_600SemiBold",
+    color: "#94A3B8",
+  },
+  breakdownTable: {
+    paddingHorizontal: 14,
+  },
+  tableRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: "#F1F5F9",
+  },
+  tableRowSub: {
+    paddingLeft: 12,
+  },
+  tableRowNet: {
+    backgroundColor: "#F0FDF4",
+    marginHorizontal: -14,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: "#DCFCE7",
+  },
+  tableRowLabel: {
+    fontSize: 12,
+    fontFamily: "Manrope_500Medium",
+    color: "#64748B",
+  },
+  tableRowLabelBold: {
+    fontSize: 12,
+    fontFamily: "Manrope_700Bold",
+    color: "#1E293B",
+  },
+  tableRowLabelSub: {
+    fontSize: 11,
+    fontFamily: "Manrope_500Medium",
+    color: "#64748B",
+  },
+  tableRowLabelNet: {
+    fontSize: 12,
+    fontFamily: "Manrope_700Bold",
+    color: "#16A34A",
+  },
+  tableRowValue: {
     fontSize: 12,
     fontFamily: "Manrope_600SemiBold",
     color: "#1E293B",
   },
-  lineItemTotal: {
-    borderTopWidth: 1,
-    borderTopColor: "#F1F5F9",
-    paddingTop: 8,
-    marginTop: 2,
+  tableRowValueBold: {
+    fontSize: 12,
+    fontFamily: "Manrope_700Bold",
+    color: "#1E293B",
   },
-  itemTotalLabel: {
+  tableRowValueRed: {
+    fontSize: 12,
+    fontFamily: "Manrope_700Bold",
+    color: "#EF4444",
+  },
+  tableRowValueNet: {
     fontSize: 13,
     fontFamily: "Manrope_700Bold",
-    color: "#1E293B",
+    color: "#16A34A",
   },
-  itemTotalValue: {
-    fontSize: 14,
+  tableRowValuePurple: {
+    fontSize: 12,
     fontFamily: "Manrope_700Bold",
-    color: "#1E293B",
+    color: "#635BFF",
   },
-  netCard: {
-    backgroundColor: "#635BFF",
-    borderRadius: 12,
-    padding: 16,
+
+  // Footer Actions
+  footer: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-  },
-  netLabel: {
-    fontSize: 14,
-    fontFamily: "Manrope_700Bold",
-    color: "#FFFFFF",
-  },
-  netValue: {
-    fontSize: 18,
-    fontFamily: "Manrope_700Bold",
-    color: "#FFFFFF",
-  },
-  footer: {
-    flexDirection: "row",
-    gap: 12,
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     paddingVertical: 14,
     borderTopWidth: 1,
     borderTopColor: "#E2E8F0",
     backgroundColor: "#FFFFFF",
   },
-  downloadBtn: {
-    flex: 1,
-    height: 44,
-    borderRadius: 8,
-    backgroundColor: "#EEF2FF",
+  footerLeftBtns: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
+    gap: 8,
+  },
+  downloadBtn: {
+    flexDirection: "row",
+    alignItems: "center",
     gap: 6,
+    backgroundColor: "#EEF2FF",
+    borderWidth: 1,
+    borderColor: "#E0E7FF",
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
   },
   downloadBtnText: {
-    fontSize: 13,
+    fontSize: 12,
     fontFamily: "Manrope_700Bold",
     color: "#635BFF",
   },
-  closeActionBtn: {
-    flex: 1,
-    height: 44,
-    borderRadius: 8,
-    backgroundColor: "#1E293B",
+  printBtn: {
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
+    gap: 6,
+    backgroundColor: "#F8FAFC",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
   },
-  closeActionBtnText: {
-    fontSize: 13,
+  printBtnText: {
+    fontSize: 12,
     fontFamily: "Manrope_700Bold",
-    color: "#FFFFFF",
+    color: "#475569",
+  },
+  closeBtnFooter: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 8,
+    backgroundColor: "#F1F5F9",
+  },
+  closeBtnFooterText: {
+    fontSize: 12,
+    fontFamily: "Manrope_700Bold",
+    color: "#475569",
   },
 });
