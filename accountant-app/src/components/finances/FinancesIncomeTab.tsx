@@ -17,97 +17,235 @@ import {
 import CustomModal from "@/components/ui/CustomModal";
 import CustomButton from "@/components/ui/CustomButton";
 
+const DATE_OPTIONS = ["All", "Today", "This Week", "This Month", "This Year"];
+const EMPLOYEE_OPTIONS = ["All", "Maria Rodriguez", "Marco Rossi", "Sofia Bianchi", "Luca Conti"];
+const SERVICE_OPTIONS = ["All", "Haircut", "Balayage", "Keratin", "Manicure", "Pedicure"];
+const METHOD_OPTIONS = ["All", "Cash", "Card Terminal", "Gift Card", "Online Payment"];
+
 export default function FinancesIncomeTab() {
+  const [selectedDate, setSelectedDate] = useState("All");
+  const [selectedEmployee, setSelectedEmployee] = useState("All");
+  const [selectedService, setSelectedService] = useState("All");
+  const [selectedMethod, setSelectedMethod] = useState("All");
+
   const [selectedClosure, setSelectedClosure] = useState<CashierClosureItem | null>(null);
   const [showRevenueDetailModal, setShowRevenueDetailModal] = useState(false);
   const [showAverageReceiptModal, setShowAverageReceiptModal] = useState(false);
 
   return (
     <View style={styles.container}>
-      {/* 4 Income KPIs with interactive tap for detail modals */}
-      <View style={styles.metricsGrid}>
-        <TouchableOpacity
-          style={[styles.metricCard, { backgroundColor: "#EEECFF" }]}
-          onPress={() => setShowRevenueDetailModal(true)}
-          activeOpacity={0.8}
-        >
-          <View style={styles.cardHeader}>
-            <View style={[styles.iconWrap, { backgroundColor: "#635BFF" }]}>
-              <Ionicons name="wallet-outline" size={16} color="#FFFFFF" />
-            </View>
-            <Ionicons name="information-circle-outline" size={14} color="#635BFF" />
-          </View>
-          <Text style={styles.metricVal}>€{INCOME_KPIS.totalRevenue.toLocaleString()}</Text>
-          <Text style={styles.metricTitle}>Total Gross Revenue</Text>
-          <Text style={styles.metricSub}>Tap for fiscal & VAT audit</Text>
-        </TouchableOpacity>
+      {/* 1. Header Card with Title & 4 Mobile-Friendly Filters in 2x2 Grid */}
+      <View style={styles.headerCard}>
+        <Text style={styles.headerTitle}>Income & Revenue</Text>
 
-        <TouchableOpacity
-          style={[styles.metricCard, { backgroundColor: "#F0FDFA" }]}
-          onPress={() => setShowAverageReceiptModal(true)}
-          activeOpacity={0.8}
-        >
-          <View style={styles.cardHeader}>
-            <View style={[styles.iconWrap, { backgroundColor: "#14B8A6" }]}>
-              <Ionicons name="receipt-outline" size={16} color="#FFFFFF" />
-            </View>
-            <Ionicons name="information-circle-outline" size={14} color="#14B8A6" />
+        <View style={styles.filtersGrid}>
+          {/* Date Filter */}
+          <View style={styles.filterGroup}>
+            <Text style={styles.filterLabel}>Date</Text>
+            <TouchableOpacity
+              style={styles.filterPill}
+              onPress={() => Alert.alert("Date Filter", "Select Date Period")}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.filterPillText} numberOfLines={1}>{selectedDate}</Text>
+              <Ionicons name="chevron-down" size={12} color="#9CA3AF" />
+            </TouchableOpacity>
           </View>
-          <Text style={styles.metricVal}>€{INCOME_KPIS.averageReceipt.toFixed(2)}</Text>
-          <Text style={styles.metricTitle}>Average Receipt</Text>
-          <Text style={styles.metricSub}>Tap for ticket tiers</Text>
-        </TouchableOpacity>
 
-        <View style={[styles.metricCard, { backgroundColor: "#FFFBEB" }]}>
-          <View style={styles.cardHeader}>
-            <View style={[styles.iconWrap, { backgroundColor: "#F59E0B" }]}>
-              <Ionicons name="people-outline" size={16} color="#FFFFFF" />
-            </View>
-            <Text style={styles.metricVal}>{INCOME_KPIS.uniqueCustomers}</Text>
+          {/* Employee Filter */}
+          <View style={styles.filterGroup}>
+            <Text style={styles.filterLabel}>Employee</Text>
+            <TouchableOpacity
+              style={styles.filterPill}
+              onPress={() => Alert.alert("Employee Filter", "Select Employee")}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.filterPillText} numberOfLines={1}>{selectedEmployee}</Text>
+              <Ionicons name="chevron-down" size={12} color="#9CA3AF" />
+            </TouchableOpacity>
           </View>
-          <Text style={styles.metricTitle}>Unique Clients</Text>
-          <Text style={styles.metricSub}>Served this month</Text>
-        </View>
 
-        <View style={[styles.metricCard, { backgroundColor: "#FDF2F8" }]}>
-          <View style={styles.cardHeader}>
-            <View style={[styles.iconWrap, { backgroundColor: "#EC4899" }]}>
-              <Ionicons name="cut-outline" size={16} color="#FFFFFF" />
-            </View>
-            <Text style={styles.metricVal}>€{INCOME_KPIS.servicesRevenue.toLocaleString()}</Text>
+          {/* Services Filter */}
+          <View style={styles.filterGroup}>
+            <Text style={styles.filterLabel}>Services</Text>
+            <TouchableOpacity
+              style={styles.filterPill}
+              onPress={() => Alert.alert("Services Filter", "Select Service")}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.filterPillText} numberOfLines={1}>{selectedService}</Text>
+              <Ionicons name="chevron-down" size={12} color="#9CA3AF" />
+            </TouchableOpacity>
           </View>
-          <Text style={styles.metricTitle}>Services Revenue</Text>
-          <Text style={styles.metricSub}>vs €{INCOME_KPIS.productsRevenue.toLocaleString()} retail</Text>
+
+          {/* Payment Method Filter */}
+          <View style={styles.filterGroup}>
+            <Text style={styles.filterLabel}>Payment Method</Text>
+            <TouchableOpacity
+              style={styles.filterPill}
+              onPress={() => Alert.alert("Payment Method Filter", "Select Payment Method")}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.filterPillText} numberOfLines={1}>{selectedMethod}</Text>
+              <Ionicons name="chevron-down" size={12} color="#9CA3AF" />
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
 
-      {/* Revenue Split Visual Chart Card */}
+      {/* 2. 4 Top KPI Cards Matching Web Image */}
+      <View style={styles.kpiGrid}>
+        {/* Card 1: Total Accounted Revenue */}
+        <TouchableOpacity
+          style={[styles.kpiCard, { backgroundColor: "#F0FDF4", borderColor: "#DCFCE7" }]}
+          onPress={() => setShowRevenueDetailModal(true)}
+          activeOpacity={0.85}
+        >
+          <View style={styles.kpiTopRow}>
+            <View style={[styles.kpiIconWrap, { backgroundColor: "#DCFCE7" }]}>
+              <Text style={{ fontSize: 13, fontWeight: "800", color: "#16A34A" }}>€</Text>
+            </View>
+            <Text style={styles.kpiTitle}>Total Accounted Revenue</Text>
+          </View>
+          <Text style={styles.kpiValue}>€ 2,502.00</Text>
+          <Text style={styles.kpiSub}>Entries recorded with printed receipt</Text>
+        </TouchableOpacity>
+
+        {/* Card 2: Average Receipt */}
+        <TouchableOpacity
+          style={[styles.kpiCard, { backgroundColor: "#FAF5FF", borderColor: "#F3E8FF" }]}
+          onPress={() => setShowAverageReceiptModal(true)}
+          activeOpacity={0.85}
+        >
+          <View style={styles.kpiTopRow}>
+            <View style={[styles.kpiIconWrap, { backgroundColor: "#EDE9FE" }]}>
+              <Ionicons name="trending-up" size={14} color="#7C3AED" />
+            </View>
+            <Text style={styles.kpiTitle}>Average Receipt</Text>
+          </View>
+          <Text style={styles.kpiValue}>€ 278.00</Text>
+          <Text style={styles.kpiSub}>Click for detailed analysis</Text>
+        </TouchableOpacity>
+
+        {/* Card 3: Unique Customers */}
+        <View style={[styles.kpiCard, { backgroundColor: "#FEFCE8", borderColor: "#FEF08A" }]}>
+          <View style={styles.kpiTopRow}>
+            <View style={[styles.kpiIconWrap, { backgroundColor: "#FEF08A" }]}>
+              <Ionicons name="people" size={14} color="#D97706" />
+            </View>
+            <Text style={styles.kpiTitle}>Unique Customers</Text>
+          </View>
+          <Text style={styles.kpiValue}>3</Text>
+          <Text style={styles.kpiSub}>In the selected period</Text>
+        </View>
+
+        {/* Card 4: Services & Products */}
+        <View style={[styles.kpiCard, { backgroundColor: "#FFF1F2", borderColor: "#FFE4E6" }]}>
+          <View style={styles.kpiTopRow}>
+            <View style={[styles.kpiIconWrap, { backgroundColor: "#FFE4E6" }]}>
+              <Ionicons name="receipt-outline" size={14} color="#E11D48" />
+            </View>
+            <Text style={styles.kpiTitle}>Services & Products</Text>
+          </View>
+
+          <View style={styles.servicesProductsWrap}>
+            <View style={styles.spRow}>
+              <Text style={styles.spLabel}>Services</Text>
+              <Text style={styles.spValue}>9 - € 2502.00</Text>
+            </View>
+            <View style={styles.spProgressBarWrap}>
+              <View style={[styles.spProgressBarFill, { width: "95%", backgroundColor: "#10B981" }]} />
+            </View>
+
+            <View style={[styles.spRow, { marginTop: 6 }]}>
+              <Text style={styles.spLabel}>Products</Text>
+              <Text style={styles.spValue}>3 - € 37.50</Text>
+            </View>
+            <View style={styles.spProgressBarWrap}>
+              <View style={[styles.spProgressBarFill, { width: "30%", backgroundColor: "#94A3B8" }]} />
+            </View>
+          </View>
+        </View>
+      </View>
+
+      {/* 3. Last 7 Days Trends Chart Card */}
       <View style={styles.cardContainer}>
         <View style={styles.cardHeaderRow}>
           <View>
-            <Text style={styles.cardTitle}>Services vs. Retail Breakdown</Text>
-            <Text style={styles.cardSubtitle}>Share of operational salon turnover</Text>
+            <Text style={styles.cardTitle}>Last 7 Days Trends</Text>
+            <Text style={styles.cardSubtitle}>Last 12 Months</Text>
           </View>
         </View>
 
-        <View style={styles.splitBarWrap}>
-          <View style={[styles.splitBarSegment, { flex: 78, backgroundColor: "#635BFF" }]} />
-          <View style={[styles.splitBarSegment, { flex: 22, backgroundColor: "#EC4899" }]} />
-        </View>
-
-        <View style={styles.splitLegendRow}>
-          <View style={styles.splitLegendItem}>
-            <View style={[styles.legendDot, { backgroundColor: "#635BFF" }]} />
-            <Text style={styles.legendText}>Services (€34,800 • 78%)</Text>
+        {/* Visual Trend Chart */}
+        <View style={styles.chartBox}>
+          <View style={styles.chartAxisY}>
+            <Text style={styles.axisLabel}>€ 3.5k</Text>
+            <Text style={styles.axisLabel}>€ 3k</Text>
+            <Text style={styles.axisLabel}>€ 2.5k</Text>
+            <Text style={styles.axisLabel}>€ 0</Text>
           </View>
-          <View style={styles.splitLegendItem}>
-            <View style={[styles.legendDot, { backgroundColor: "#EC4899" }]} />
-            <Text style={styles.legendText}>Retail Products (€9,520 • 22%)</Text>
+
+          <View style={styles.chartGraphArea}>
+            <View style={[styles.gridLine, { top: "15%" }]} />
+            <View style={[styles.gridLine, { top: "45%" }]} />
+            <View style={[styles.gridLine, { top: "75%" }]} />
+
+            {/* Stylized Trend Curve */}
+            <View style={styles.trendCurveMock}>
+              <View style={styles.trendPeakDot} />
+              <View style={styles.trendFillArea} />
+            </View>
+
+            <View style={styles.chartAxisX}>
+              <Text style={styles.axisLabel}>Mon</Text>
+              <Text style={styles.axisLabel}>Tue</Text>
+              <Text style={styles.axisLabel}>Wed</Text>
+              <Text style={styles.axisLabel}>Thu</Text>
+              <Text style={styles.axisLabel}>Fri</Text>
+              <Text style={styles.axisLabel}>Sat</Text>
+              <Text style={styles.axisLabel}>Sun</Text>
+            </View>
           </View>
         </View>
       </View>
 
-      {/* Cashier Closures Card matching web */}
+      {/* 4. Employee Performance Breakdown Card */}
+      <View style={styles.cardContainer}>
+        <View style={styles.cardHeaderRow}>
+          <View>
+            <Text style={styles.cardTitle}>Employee Performance</Text>
+            <Text style={styles.cardSubtitle}>Total accounted orders</Text>
+          </View>
+        </View>
+
+        <View style={styles.staffList}>
+          {STAFF_PERFORMANCE.map((staff) => (
+            <View key={staff.id} style={styles.staffItem}>
+              <View style={styles.staffAvatar}>
+                <Text style={{ fontSize: 18 }}>{staff.avatarEmoji}</Text>
+              </View>
+              <View style={{ flex: 1, marginHorizontal: 10 }}>
+                <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                  <Text style={styles.staffName}>{staff.name}</Text>
+                  <Text style={styles.staffRevenue}>€{staff.revenue.toLocaleString()}</Text>
+                </View>
+                <Text style={styles.staffServices}>{staff.servicesCount} services performed</Text>
+                <View style={styles.progressBarWrap}>
+                  <View
+                    style={[
+                      styles.progressBarFill,
+                      { width: `${Math.min(100, (staff.revenue / 12000) * 100)}%` },
+                    ]}
+                  />
+                </View>
+              </View>
+            </View>
+          ))}
+        </View>
+      </View>
+
+      {/* 5. Daily Cashier Closures (Chiusure Fiscali) Audit Table */}
       <View style={styles.cardContainer}>
         <View style={styles.cardHeaderRow}>
           <View style={{ flex: 1, marginRight: 10 }}>
@@ -168,42 +306,7 @@ export default function FinancesIncomeTab() {
         </View>
       </View>
 
-      {/* Staff Performance Revenue Breakdown */}
-      <View style={styles.cardContainer}>
-        <View style={styles.cardHeaderRow}>
-          <View style={{ flex: 1, marginRight: 10 }}>
-            <Text style={styles.cardTitle}>Staff Revenue Production</Text>
-            <Text style={styles.cardSubtitle}>Gross client billing by team stylist</Text>
-          </View>
-        </View>
-
-        <View style={styles.staffList}>
-          {STAFF_PERFORMANCE.map((staff) => (
-            <View key={staff.id} style={styles.staffItem}>
-              <View style={styles.staffAvatar}>
-                <Text style={{ fontSize: 18 }}>{staff.avatarEmoji}</Text>
-              </View>
-              <View style={{ flex: 1, marginHorizontal: 10 }}>
-                <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                  <Text style={styles.staffName}>{staff.name}</Text>
-                  <Text style={styles.staffRevenue}>€{staff.revenue.toLocaleString()}</Text>
-                </View>
-                <Text style={styles.staffServices}>{staff.servicesCount} services performed</Text>
-                <View style={styles.progressBarWrap}>
-                  <View
-                    style={[
-                      styles.progressBarFill,
-                      { width: `${Math.min(100, (staff.revenue / 12000) * 100)}%` },
-                    ]}
-                  />
-                </View>
-              </View>
-            </View>
-          ))}
-        </View>
-      </View>
-
-      {/* Revenue Detail Modal matching web RevenueDetailModal.tsx */}
+      {/* Revenue Detail Modal */}
       <CustomModal
         visible={showRevenueDetailModal}
         onClose={() => setShowRevenueDetailModal(false)}
@@ -213,7 +316,7 @@ export default function FinancesIncomeTab() {
           <View style={styles.modalBannerPurple}>
             <Ionicons name="bar-chart" size={24} color="#635BFF" style={{ marginRight: 8 }} />
             <View>
-              <Text style={styles.modalBannerTitle}>€44,320.00 Total Gross</Text>
+              <Text style={styles.modalBannerTitle}>€ 2,502.00 Total Gross</Text>
               <Text style={styles.modalBannerSub}>+12.4% vs previous month</Text>
             </View>
           </View>
@@ -221,37 +324,19 @@ export default function FinancesIncomeTab() {
           <View style={styles.detailBox}>
             <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Net Taxable Revenue (Imponibile)</Text>
-              <Text style={styles.detailVal}>€36,327.87</Text>
+              <Text style={styles.detailVal}>€ 2,050.82</Text>
             </View>
             <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>VAT Collected (IVA 22%)</Text>
-              <Text style={styles.detailVal}>€7,992.13</Text>
+              <Text style={styles.detailVal}>€ 451.18</Text>
             </View>
             <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Client Gratuity / Tips</Text>
-              <Text style={styles.detailVal}>€420.00</Text>
+              <Text style={styles.detailVal}>€ 45.00</Text>
             </View>
             <View style={[styles.detailRow, { borderTopWidth: 1, borderTopColor: "#E5E7EB", paddingTop: 6 }]}>
               <Text style={[styles.detailLabel, { fontWeight: "700", color: "#111827" }]}>Total Invoiced Receipts</Text>
-              <Text style={[styles.detailVal, { fontWeight: "800", color: "#635BFF" }]}>€44,320.00</Text>
-            </View>
-          </View>
-
-          <View style={styles.channelGrid}>
-            <View style={styles.channelCard}>
-              <Text style={styles.channelLabel}>POS Terminal</Text>
-              <Text style={styles.channelVal}>€31,200</Text>
-              <Text style={styles.channelPct}>70.4%</Text>
-            </View>
-            <View style={styles.channelCard}>
-              <Text style={styles.channelLabel}>Cash (Contanti)</Text>
-              <Text style={styles.channelVal}>€9,800</Text>
-              <Text style={styles.channelPct}>22.1%</Text>
-            </View>
-            <View style={styles.channelCard}>
-              <Text style={styles.channelLabel}>Online / App</Text>
-              <Text style={styles.channelVal}>€3,320</Text>
-              <Text style={styles.channelPct}>7.5%</Text>
+              <Text style={[styles.detailVal, { fontWeight: "800", color: "#635BFF" }]}>€ 2,502.00</Text>
             </View>
           </View>
 
@@ -263,7 +348,7 @@ export default function FinancesIncomeTab() {
         </View>
       </CustomModal>
 
-      {/* Average Receipt Modal matching web AverageReceiptAnalysisModal.tsx */}
+      {/* Average Receipt Modal */}
       <CustomModal
         visible={showAverageReceiptModal}
         onClose={() => setShowAverageReceiptModal(false)}
@@ -271,33 +356,22 @@ export default function FinancesIncomeTab() {
       >
         <View style={{ gap: 12 }}>
           <Text style={{ fontSize: 12, color: "#6B7280" }}>
-            Analysis of 520 client transactions recorded across all salon workstations:
+            Analysis of 9 client transactions recorded across all salon workstations:
           </Text>
 
           <View style={styles.tierBox}>
             <View style={styles.tierRow}>
-              <Text style={styles.tierName}>Under €30 (Express Styling / Wash)</Text>
-              <Text style={styles.tierVal}>110 clients (21%)</Text>
+              <Text style={styles.tierName}>Standard Styling & Wash</Text>
+              <Text style={styles.tierVal}>€ 45.00</Text>
             </View>
             <View style={styles.tierRow}>
-              <Text style={styles.tierName}>€30 – €75 (Standard Cut & Treatment)</Text>
-              <Text style={styles.tierVal}>265 clients (51%)</Text>
+              <Text style={styles.tierName}>Coloring & Highlights</Text>
+              <Text style={styles.tierVal}>€ 180.00</Text>
             </View>
             <View style={styles.tierRow}>
-              <Text style={styles.tierName}>€75 – €150 (Coloring & Highlights)</Text>
-              <Text style={styles.tierVal}>115 clients (22%)</Text>
+              <Text style={styles.tierName}>Deluxe Balayage & Treatment</Text>
+              <Text style={styles.tierVal}>€ 450.00</Text>
             </View>
-            <View style={styles.tierRow}>
-              <Text style={styles.tierName}>€150+ (Deluxe Hair Transformation)</Text>
-              <Text style={styles.tierVal}>30 clients (6%)</Text>
-            </View>
-          </View>
-
-          <View style={styles.basketInfo}>
-            <Ionicons name="bulb-outline" size={18} color="#D97706" />
-            <Text style={styles.basketText}>
-              Baskets containing both services and retail items average <Text style={{ fontWeight: "700" }}>€112.40</Text>, lifting overall profitability.
-            </Text>
           </View>
 
           <CustomButton
@@ -353,23 +427,11 @@ export default function FinancesIncomeTab() {
               </View>
             </View>
 
-            <View style={{ flexDirection: "row", gap: 10, marginTop: 4 }}>
-              <CustomButton
-                title="Close"
-                onPress={() => setSelectedClosure(null)}
-                variant="outline"
-                style={{ flex: 1 }}
-              />
-              <CustomButton
-                title="Download Z-Rep XML"
-                onPress={() => {
-                  Alert.alert("Z-Report", `Exporting closure log for ${selectedClosure.date}.`);
-                  setSelectedClosure(null);
-                }}
-                variant="primary"
-                style={{ flex: 1 }}
-              />
-            </View>
+            <CustomButton
+              title="Acknowledge Audit Log"
+              onPress={() => setSelectedClosure(null)}
+              variant="primary"
+            />
           </View>
         </CustomModal>
       )}
@@ -379,162 +441,228 @@ export default function FinancesIncomeTab() {
 
 const styles = StyleSheet.create({
   container: {
-    gap: 16,
+    gap: 12,
     paddingBottom: 28,
   },
-  metricsGrid: {
+  headerCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 14,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.03,
+    shadowRadius: 4,
+    elevation: 1,
+  },
+  headerTitle: {
+    fontSize: 18,
+    fontWeight: "800",
+    color: "#111827",
+    marginBottom: 10,
+  },
+  filtersGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 8,
+    justifyContent: "space-between",
+    rowGap: 8,
   },
-  metricCard: {
+  filterGroup: {
+    width: "48%",
+    gap: 3,
+  },
+  filterLabel: {
+    fontSize: 10,
+    fontWeight: "600",
+    color: "#374151",
+  },
+  filterPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: "#FAFAFA",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 8,
+  },
+  filterPillText: {
+    fontSize: 11,
+    color: "#374151",
+    fontWeight: "500",
+    flex: 1,
+    marginRight: 4,
+  },
+  kpiGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    rowGap: 10,
+  },
+  kpiCard: {
     width: "48.5%",
     borderRadius: 14,
     padding: 12,
     borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.04)",
-  },
-  cardHeader: {
-    flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 6,
   },
-  iconWrap: {
-    width: 28,
-    height: 28,
-    borderRadius: 7,
+  kpiTopRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginBottom: 8,
+  },
+  kpiIconWrap: {
+    width: 24,
+    height: 24,
+    borderRadius: 6,
     alignItems: "center",
     justifyContent: "center",
   },
-  metricVal: {
-    fontSize: 16,
-    fontWeight: "800",
-    color: "#111827",
-  },
-  metricTitle: {
+  kpiTitle: {
     fontSize: 11,
     fontWeight: "700",
     color: "#374151",
-    marginTop: 2,
+    flex: 1,
   },
-  metricSub: {
+  kpiValue: {
+    fontSize: 18,
+    fontWeight: "900",
+    color: "#111827",
+    marginBottom: 2,
+  },
+  kpiSub: {
     fontSize: 9,
     color: "#6B7280",
-    marginTop: 1,
+    lineHeight: 12,
+  },
+  servicesProductsWrap: {
+    marginTop: 2,
+  },
+  spRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 3,
+  },
+  spLabel: {
+    fontSize: 10,
+    color: "#4B5563",
+    fontWeight: "500",
+  },
+  spValue: {
+    fontSize: 10,
+    fontWeight: "700",
+    color: "#111827",
+  },
+  spProgressBarWrap: {
+    height: 4,
+    backgroundColor: "#E2E8F0",
+    borderRadius: 2,
+    overflow: "hidden",
+  },
+  spProgressBarFill: {
+    height: "100%",
+    borderRadius: 2,
   },
   cardContainer: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    padding: 16,
+    borderRadius: 14,
+    padding: 14,
     borderWidth: 1,
     borderColor: "#E5E7EB",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.03,
+    shadowRadius: 4,
+    elevation: 1,
   },
   cardHeaderRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     marginBottom: 12,
   },
   cardTitle: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#111827",
   },
   cardSubtitle: {
     fontSize: 11,
     color: "#6B7280",
-    marginTop: 2,
+    marginTop: 1,
   },
-  splitBarWrap: {
-    height: 10,
-    borderRadius: 5,
+  chartBox: {
     flexDirection: "row",
-    overflow: "hidden",
-    marginBottom: 10,
+    height: 140,
+    paddingTop: 8,
   },
-  splitBarSegment: {
-    height: "100%",
-  },
-  splitLegendRow: {
-    flexDirection: "row",
+  chartAxisY: {
     justifyContent: "space-between",
-  },
-  splitLegendItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  legendDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-  legendText: {
-    fontSize: 11,
-    color: "#4B5563",
-    fontWeight: "600",
-  },
-  closureList: {
-    gap: 8,
-  },
-  closureItem: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    backgroundColor: "#F9FAFB",
-    borderRadius: 12,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: "#F3F4F6",
-  },
-  closureLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    flex: 1,
-  },
-  statusDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    marginRight: 10,
-  },
-  closureDate: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: "#111827",
-  },
-  closureDetails: {
-    fontSize: 10,
-    color: "#6B7280",
-    marginTop: 2,
-  },
-  closureRight: {
+    paddingRight: 8,
+    paddingBottom: 20,
     alignItems: "flex-end",
   },
-  closureBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 6,
+  axisLabel: {
+    fontSize: 9,
+    color: "#9CA3AF",
+    fontWeight: "500",
   },
-  badgeRegular: {
-    backgroundColor: "#DCFCE7",
+  chartGraphArea: {
+    flex: 1,
+    position: "relative",
+    justifyContent: "space-between",
   },
-  badgeIrregular: {
-    backgroundColor: "#FEE2E2",
+  gridLine: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    height: 1,
+    backgroundColor: "#F3F4F6",
   },
-  closureBadgeText: {
-    fontSize: 10,
-    fontWeight: "700",
+  trendCurveMock: {
+    flex: 1,
+    position: "relative",
+    justifyContent: "center",
+    alignItems: "center",
   },
-  textRegular: {
-    color: "#16A34A",
+  trendPeakDot: {
+    position: "absolute",
+    top: 20,
+    left: "48%",
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: "#10B981",
+    borderWidth: 2,
+    borderColor: "#FFFFFF",
+    shadowColor: "#10B981",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.5,
+    shadowRadius: 4,
+    elevation: 3,
   },
-  textIrregular: {
-    color: "#DC2626",
+  trendFillArea: {
+    position: "absolute",
+    left: 10,
+    right: 10,
+    top: 25,
+    bottom: 0,
+    borderTopWidth: 2,
+    borderColor: "#10B981",
+    backgroundColor: "rgba(16, 185, 129, 0.08)",
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
   },
-  diffText: {
-    fontSize: 10,
-    fontWeight: "700",
-    color: "#EF4444",
-    marginTop: 2,
+  chartAxisX: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingTop: 6,
+    borderTopWidth: 1,
+    borderTopColor: "#E5E7EB",
   },
   staffList: {
     gap: 10,
@@ -583,6 +711,71 @@ const styles = StyleSheet.create({
     backgroundColor: "#635BFF",
     borderRadius: 2,
   },
+  closureList: {
+    gap: 8,
+  },
+  closureItem: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    backgroundColor: "#F9FAFB",
+    borderRadius: 12,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  closureLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    flex: 1,
+    marginRight: 8,
+  },
+  statusDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    marginRight: 8,
+  },
+  closureDate: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#111827",
+  },
+  closureDetails: {
+    fontSize: 10,
+    color: "#6B7280",
+    marginTop: 2,
+  },
+  closureRight: {
+    alignItems: "flex-end",
+  },
+  closureBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
+  badgeRegular: {
+    backgroundColor: "#DCFCE7",
+  },
+  badgeIrregular: {
+    backgroundColor: "#FEE2E2",
+  },
+  closureBadgeText: {
+    fontSize: 10,
+    fontWeight: "700",
+  },
+  textRegular: {
+    color: "#16A34A",
+  },
+  textIrregular: {
+    color: "#DC2626",
+  },
+  diffText: {
+    fontSize: 10,
+    fontWeight: "700",
+    color: "#EF4444",
+    marginTop: 2,
+  },
   modalBannerPurple: {
     flexDirection: "row",
     alignItems: "center",
@@ -620,33 +813,6 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: "#111827",
   },
-  channelGrid: {
-    flexDirection: "row",
-    gap: 8,
-  },
-  channelCard: {
-    flex: 1,
-    backgroundColor: "#F9FAFB",
-    borderRadius: 10,
-    padding: 8,
-    alignItems: "center",
-  },
-  channelLabel: {
-    fontSize: 10,
-    color: "#6B7280",
-  },
-  channelVal: {
-    fontSize: 12,
-    fontWeight: "800",
-    color: "#111827",
-    marginTop: 2,
-  },
-  channelPct: {
-    fontSize: 9,
-    fontWeight: "700",
-    color: "#635BFF",
-    marginTop: 1,
-  },
   tierBox: {
     backgroundColor: "#F9FAFB",
     borderRadius: 12,
@@ -667,20 +833,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "700",
     color: "#635BFF",
-  },
-  basketInfo: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    backgroundColor: "#FEF3C7",
-    padding: 10,
-    borderRadius: 10,
-  },
-  basketText: {
-    fontSize: 11,
-    color: "#92400E",
-    flex: 1,
-    lineHeight: 16,
   },
   closureModalHeader: {
     flexDirection: "row",

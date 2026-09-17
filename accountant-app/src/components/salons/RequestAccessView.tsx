@@ -138,15 +138,17 @@ export default function RequestAccessView({ onSubmitSuccess }: RequestAccessView
             title="Clear"
             onPress={handleClear}
             variant="outline"
+            size="small"
             style={styles.cancelBtn}
           />
           <CustomButton
             title="Send Request"
             onPress={handleSubmit}
             variant="primary"
+            size="small"
             isLoading={isSubmitting}
             style={styles.submitBtn}
-            icon={<Ionicons name="paper-plane" size={16} color="#FFFFFF" />}
+            icon={<Ionicons name="paper-plane" size={14} color="#FFFFFF" />}
             iconPosition="right"
           />
         </View>

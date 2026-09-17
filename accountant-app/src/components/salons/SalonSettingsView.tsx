@@ -127,9 +127,9 @@ export default function SalonSettingsView({
         title="Save Changes"
         onPress={handleSave}
         variant="primary"
-        size="large"
+        size="small"
         style={styles.saveBtn}
-        icon={<Ionicons name="save-outline" size={18} color="#FFFFFF" />}
+        icon={<Ionicons name="save-outline" size={16} color="#FFFFFF" />}
       />
     </View>
   );

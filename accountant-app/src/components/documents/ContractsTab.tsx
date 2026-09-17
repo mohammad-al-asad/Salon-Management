@@ -23,9 +23,6 @@ export default function ContractsTab() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTypeFilter, setSelectedTypeFilter] = useState<string>("All");
 
-  // Active Context Menu
-  const [activeMenuContract, setActiveMenuContract] = useState<ContractItem | null>(null);
-
   // New Contract Modal State
   const [isNewContractOpen, setIsNewContractOpen] = useState(false);
   const [newEmployeeName, setNewEmployeeName] = useState("");
@@ -72,15 +69,17 @@ export default function ContractsTab() {
     );
   };
 
-  const handleShare = async (contract: ContractItem) => {
-    try {
-      await Share.share({
-        message: `Contract: ${contract.employee.name} - ${contract.type} (${contract.status})\nSalon: ${contract.salon.name}\nDates: ${contract.startDate} - ${contract.endDate}`,
-        title: `Contract - ${contract.employee.name}`,
-      });
-    } catch (e: any) {
-      Alert.alert("Share", e.message);
-    }
+  const handleOpenModify = (contract: ContractItem) => {
+    setModifyingContract(contract);
+    setModifyType(contract.type);
+    setModifyEndDate(contract.endDate);
+    setModifySalary(contract.salary || "");
+    setIsModifyOpen(true);
+  };
+
+  const handleOpenTerminate = (contract: ContractItem) => {
+    setTerminatingContract(contract);
+    setIsTerminateOpen(true);
   };
 
   const handleCreateContract = () => {
@@ -159,9 +158,9 @@ export default function ContractsTab() {
       case "Part Time":
         return { border: "#8B5CF6", text: "#7C3AED", bg: "#F5F3FF" };
       case "Vat collaboration":
-        return { border: "#F59E0B", text: "#D97706", bg: "#FFFBEB" };
+        return { border: "#3B82F6", text: "#2563EB", bg: "#EFF6FF" };
       case "Stage":
-        return { border: "#F43F5E", text: "#E11D48", bg: "#FFF1F2" };
+        return { border: "#F59E0B", text: "#D97706", bg: "#FFFBEB" };
       default:
         return { border: "#9CA3AF", text: "#4B5563", bg: "#F3F4F6" };
     }
@@ -170,60 +169,65 @@ export default function ContractsTab() {
   const getStatusStyle = (status: ContractItem["status"]) => {
     switch (status) {
       case "Active":
-        return { bg: "#22C55E", text: "#FFFFFF" };
-      case "Inactive":
-        return { bg: "#F43F5E", text: "#FFFFFF" };
+        return { text: "#16A34A", bg: "#DCFCE7" };
       case "Pending":
-        return { bg: "#F59E0B", text: "#FFFFFF" };
+        return { text: "#D97706", bg: "#FEF3C7" };
+      case "Inactive":
+        return { text: "#6B7280", bg: "#F3F4F6" };
     }
   };
 
   return (
     <View style={styles.container}>
-      {/* 3 Metric Cards */}
+      {/* Metrics Row */}
       <View style={styles.metricsRow}>
         <View style={[styles.metricCard, { backgroundColor: "#F0FDF4" }]}>
           <View style={styles.metricIconRow}>
             <View style={[styles.metricIconWrap, { backgroundColor: "#22C55E" }]}>
-              <Ionicons name="document-text" size={16} color="#FFFFFF" />
+              <Ionicons name="people" size={14} color="#FFFFFF" />
             </View>
             <Text style={styles.metricVal}>{activeCount}</Text>
           </View>
-          <Text style={styles.metricTitle}>Active Contracts</Text>
+          <Text style={styles.metricTitle}>Active Staff</Text>
         </View>
 
         <View style={[styles.metricCard, { backgroundColor: "#FFFBEB" }]}>
           <View style={styles.metricIconRow}>
             <View style={[styles.metricIconWrap, { backgroundColor: "#F59E0B" }]}>
-              <Ionicons name="calendar" size={16} color="#FFFFFF" />
+              <Ionicons name="time" size={14} color="#FFFFFF" />
             </View>
             <Text style={styles.metricVal}>{expiringCount}</Text>
           </View>
           <Text style={styles.metricTitle}>Expiring Soon</Text>
         </View>
 
-        <View style={[styles.metricCard, { backgroundColor: "#FEF2F2" }]}>
+        <View style={[styles.metricCard, { backgroundColor: "#F8FAFC" }]}>
           <View style={styles.metricIconRow}>
-            <View style={[styles.metricIconWrap, { backgroundColor: "#EF4444" }]}>
-              <Ionicons name="alert-circle" size={16} color="#FFFFFF" />
+            <View style={[styles.metricIconWrap, { backgroundColor: "#64748B" }]}>
+              <Ionicons name="archive" size={14} color="#FFFFFF" />
             </View>
             <Text style={styles.metricVal}>{expiredCount}</Text>
           </View>
-          <Text style={styles.metricTitle}>Expired</Text>
+          <Text style={styles.metricTitle}>Inactive / Ended</Text>
         </View>
       </View>
 
-      {/* Top Action Bar: Search + New Contract */}
+      {/* Action Bar: Search & New Contract */}
       <View style={styles.actionBar}>
         <View style={styles.searchWrap}>
-          <Ionicons name="search-outline" size={18} color="#9CA3AF" style={{ marginRight: 6 }} />
+          <Ionicons name="search-outline" size={18} color="#9CA3AF" style={{ marginRight: 8 }} />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search employee, salon..."
+            placeholder="Search employee, role, or salon..."
             placeholderTextColor="#9CA3AF"
             value={searchQuery}
             onChangeText={setSearchQuery}
           />
+          {searchQuery ? (
+            <TouchableOpacity onPress={() => setSearchQuery("")}>
+              <Ionicons name="close-circle" size={16} color="#9CA3AF" />
+            </TouchableOpacity>
+          ) : null}
         </View>
 
         <TouchableOpacity
@@ -232,11 +236,11 @@ export default function ContractsTab() {
           activeOpacity={0.8}
         >
           <Ionicons name="add" size={18} color="#FFFFFF" />
-          <Text style={styles.newContractBtnText}>New Contract</Text>
+          <Text style={styles.newContractBtnText}>New</Text>
         </TouchableOpacity>
       </View>
 
-      {/* Filter Chips */}
+      {/* Contract Type Filter Pills */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -355,32 +359,33 @@ export default function ContractsTab() {
                   )}
                 </View>
 
-                {/* Card Actions Footer */}
+                {/* Card Actions Footer: Modify & Terminate buttons */}
                 <View style={styles.contractCardFooter}>
                   <TouchableOpacity
-                    style={styles.footerActionBtn}
-                    onPress={() => handleShare(contract)}
+                    style={styles.modifyBtn}
+                    onPress={() => handleOpenModify(contract)}
                     activeOpacity={0.7}
                   >
-                    <Ionicons name="share-social-outline" size={15} color="#635BFF" style={{ marginRight: 4 }} />
-                    <Text style={styles.footerActionText}>Share</Text>
+                    <Ionicons name="create-outline" size={14} color="#635BFF" style={{ marginRight: 4 }} />
+                    <Text style={styles.modifyBtnText}>Modify</Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity
-                    style={styles.footerActionBtn}
+                    style={styles.terminateBtn}
+                    onPress={() => handleOpenTerminate(contract)}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons name="close-circle-outline" size={14} color="#EF4444" style={{ marginRight: 4 }} />
+                    <Text style={styles.terminateBtnText}>Terminate</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={styles.downloadBtn}
                     onPress={() => handleDownload(contract)}
                     activeOpacity={0.7}
                   >
-                    <Ionicons name="download-outline" size={15} color="#10B981" style={{ marginRight: 4 }} />
-                    <Text style={[styles.footerActionText, { color: "#10B981" }]}>Download</Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    style={styles.footerMoreBtn}
-                    onPress={() => setActiveMenuContract(contract)}
-                    activeOpacity={0.7}
-                  >
-                    <Ionicons name="ellipsis-vertical" size={18} color="#6B7280" />
+                    <Ionicons name="download-outline" size={14} color="#10B981" style={{ marginRight: 4 }} />
+                    <Text style={styles.downloadBtnText}>Download</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -390,54 +395,6 @@ export default function ContractsTab() {
       </View>
 
       {/* ================= MODALS ================= */}
-
-      {/* 1. Context Action Modal */}
-      {activeMenuContract && (
-        <CustomModal
-          visible={!!activeMenuContract}
-          onClose={() => setActiveMenuContract(null)}
-          title={`Contract - ${activeMenuContract.employee.name}`}
-        >
-          <View style={styles.menuModalContent}>
-            <TouchableOpacity
-              style={styles.menuModalItem}
-              onPress={() => {
-                const target = activeMenuContract;
-                setActiveMenuContract(null);
-                setModifyingContract(target);
-                setModifyType(target.type);
-                setModifyEndDate(target.endDate);
-                setModifySalary(target.salary || "");
-                setIsModifyOpen(true);
-              }}
-              activeOpacity={0.7}
-            >
-              <Ionicons name="create-outline" size={20} color="#635BFF" style={{ marginRight: 12 }} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.menuModalItemTitle}>Modify Terms</Text>
-                <Text style={styles.menuModalItemSub}>Update salary, end date, or contract type</Text>
-              </View>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.menuModalItem}
-              onPress={() => {
-                const target = activeMenuContract;
-                setActiveMenuContract(null);
-                setTerminatingContract(target);
-                setIsTerminateOpen(true);
-              }}
-              activeOpacity={0.7}
-            >
-              <Ionicons name="trash-outline" size={20} color="#EF4444" style={{ marginRight: 12 }} />
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.menuModalItemTitle, { color: "#EF4444" }]}>Terminate Contract</Text>
-                <Text style={styles.menuModalItemSub}>End active employment & set to Inactive</Text>
-              </View>
-            </TouchableOpacity>
-          </View>
-        </CustomModal>
-      )}
 
       {/* 2. New Contract Modal */}
       <CustomModal
@@ -877,24 +834,51 @@ const styles = StyleSheet.create({
   contractCardFooter: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
+    justifyContent: "flex-end",
+    gap: 8,
     marginTop: 10,
     paddingTop: 10,
     borderTopWidth: 1,
     borderTopColor: "#F3F4F6",
   },
-  footerActionBtn: {
+  modifyBtn: {
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical: 4,
+    backgroundColor: "#EEECFF",
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
   },
-  footerActionText: {
+  modifyBtnText: {
     fontSize: 11,
     fontWeight: "700",
     color: "#635BFF",
   },
-  footerMoreBtn: {
-    padding: 4,
+  terminateBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#FEF2F2",
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  terminateBtnText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#EF4444",
+  },
+  downloadBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#ECFDF5",
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  downloadBtnText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#10B981",
   },
   emptyCard: {
     backgroundColor: "#FFFFFF",
@@ -914,27 +898,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: "#6B7280",
     marginTop: 4,
-  },
-  menuModalContent: {
-    paddingTop: 4,
-    gap: 8,
-  },
-  menuModalItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: 12,
-    borderRadius: 10,
-    backgroundColor: "#F9FAFB",
-  },
-  menuModalItemTitle: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: "#111827",
-  },
-  menuModalItemSub: {
-    fontSize: 11,
-    color: "#6B7280",
-    marginTop: 1,
   },
   inputLabel: {
     fontSize: 11,

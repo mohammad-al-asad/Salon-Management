@@ -234,6 +234,7 @@ export const INITIAL_PENDING_SALARIES: PendingSalaryItem[] = [
     net: 2700,
     status: "Declined",
     uploadedDate: "Dec 01, 2026",
+    reason: "Incorrect gross amount calculation. Please verify the overtime hours.",
   },
   {
     id: "ps4",

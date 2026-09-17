@@ -1,9 +1,11 @@
 import { Drawer } from "expo-router/drawer";
 import { Ionicons } from "@expo/vector-icons";
+import CustomDrawerContent from "@/components/CustomDrawerContent";
 
 export default function DrawerLayout() {
   return (
     <Drawer
+      drawerContent={(props) => <CustomDrawerContent {...props} />}
       screenOptions={{
         headerShown: false,
         drawerActiveBackgroundColor: "#EEECFF",
@@ -37,14 +39,14 @@ export default function DrawerLayout() {
           drawerIcon: ({ color }) => <Ionicons name="business-outline" size={22} color={color} />,
         }}
       />
-        <Drawer.Screen
-          name="notifications"
-          options={{
-            drawerLabel: "Notifications",
-            title: "Alerts & Notifications",
-            drawerIcon: ({ color }) => <Ionicons name="notifications-outline" size={22} color={color} />,
-          }}
-        />
+      <Drawer.Screen
+        name="notifications"
+        options={{
+          drawerLabel: "Notifications",
+          title: "Alerts & Notifications",
+          drawerIcon: ({ color }) => <Ionicons name="notifications-outline" size={22} color={color} />,
+        }}
+      />
       <Drawer.Screen
         name="profile"
         options={{
@@ -56,3 +58,4 @@ export default function DrawerLayout() {
     </Drawer>
   );
 }
+

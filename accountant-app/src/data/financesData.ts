@@ -182,7 +182,7 @@ export interface ExpenseItem {
   category: string;
   cost: number;
   supplier: string;
-  paymentMethod: "Cash" | "Credit Card" | "Online Payment" | "Terminal";
+  paymentMethod: "Cash" | "Credit Card" | "Online Payment" | "Card Terminal";
   note?: string;
   hasAttachment: boolean;
   attachmentName?: string;
@@ -192,72 +192,72 @@ export interface ExpenseItem {
 export const INITIAL_EXPENSES: ExpenseItem[] = [
   {
     id: "exp-1",
-    date: "14 Aug 2026",
-    salon: "Glamour Beauty Roma",
-    macroCategory: "Products",
-    category: "Hair Cosmetics",
+    date: "02/01/2025 17:00",
+    salon: "Glamour Beauty",
+    macroCategory: "Internet",
+    category: "Category 1",
     cost: 5535.52,
-    supplier: "L'Oréal Professionnel",
-    paymentMethod: "Credit Card",
-    note: "Restock for Autumn Color Balayage Campaign",
+    supplier: "Supplier Name",
+    paymentMethod: "Cash",
+    note: "High-speed optical fiber and POS failover sim",
     hasAttachment: true,
-    attachmentName: "invoice_products_aug2026.pdf",
-    avatarEmoji: "💄",
+    attachmentName: "internet_invoice.pdf",
+    avatarEmoji: "👩",
   },
   {
     id: "exp-2",
-    date: "12 Aug 2026",
-    salon: "Style Studio Milano",
-    macroCategory: "HR",
-    category: "Consulting",
-    cost: 2100.0,
-    supplier: "Studio Commercialista & HR",
-    paymentMethod: "Online Payment",
-    note: "Employment contract revisions & payroll filing",
+    date: "02/01/2025 17:00",
+    salon: "Style Studio",
+    macroCategory: "Products",
+    category: "Category 1",
+    cost: 5535.52,
+    supplier: "Supplier Name",
+    paymentMethod: "Credit Card",
+    note: "Professional salon cosmetics and shampoos batch",
     hasAttachment: true,
-    attachmentName: "consulting_receipt.pdf",
-    avatarEmoji: "👔",
+    attachmentName: "cosmetics_invoice.pdf",
+    avatarEmoji: "👩‍🦰",
   },
   {
     id: "exp-3",
-    date: "10 Aug 2026",
-    salon: "Chic Hair & Beauty",
-    macroCategory: "Consumables",
-    category: "Disposables & Towels",
-    cost: 840.0,
-    supplier: "Sanitary Beauty Supply",
-    paymentMethod: "Cash",
-    note: "Eco-friendly towels and styling foils",
+    date: "02/01/2025 17:00",
+    salon: "Style Studio",
+    macroCategory: "Taxes",
+    category: "Category 1",
+    cost: 5535.52,
+    supplier: "Supplier Name",
+    paymentMethod: "Credit Card",
+    note: "Municipal waste tax (TARI) quarterly payment",
     hasAttachment: false,
-    avatarEmoji: "✂️",
+    avatarEmoji: "👱‍♀️",
   },
   {
     id: "exp-4",
-    date: "08 Aug 2026",
-    salon: "Glamour Beauty Roma",
-    macroCategory: "Utilities",
-    category: "Electricity",
-    cost: 920.0,
-    supplier: "Enel Energia Commerciale",
+    date: "02/01/2025 17:00",
+    salon: "Style Studio",
+    macroCategory: "Services",
+    category: "Category 1",
+    cost: 5535.52,
+    supplier: "Supplier Name",
     paymentMethod: "Online Payment",
-    note: "Monthly salon electricity bill",
+    note: "HVAC and styling station monthly maintenance",
     hasAttachment: true,
-    attachmentName: "enel_bill_july.pdf",
-    avatarEmoji: "⚡",
+    attachmentName: "maintenance_service.pdf",
+    avatarEmoji: "👩‍💼",
   },
   {
     id: "exp-5",
-    date: "05 Aug 2026",
-    salon: "Style Studio Milano",
-    macroCategory: "Internet",
-    category: "Fiber & POS Line",
-    cost: 110.0,
-    supplier: "TIM Business Fibra",
-    paymentMethod: "Credit Card",
-    note: "Dedicated gigabit line for POS terminals",
+    date: "02/01/2025 17:00",
+    salon: "Glamour Beauty",
+    macroCategory: "Utilities",
+    category: "Category 1",
+    cost: 5535.52,
+    supplier: "Supplier Name",
+    paymentMethod: "Online Payment",
+    note: "Commercial energy supply and water utility",
     hasAttachment: true,
-    attachmentName: "tim_invoice.pdf",
-    avatarEmoji: "📻",
+    attachmentName: "energy_bill.pdf",
+    avatarEmoji: "👧",
   },
 ];
 
@@ -336,7 +336,7 @@ export const INITIAL_PAYMENTS_DATA: PaymentSaleItem[] = [
 
 export interface ElectronicReceiptItem {
   id: string;
-  receiptNumber: string;
+  code: string;
   date: string;
   clientName: string;
   clientEmail: string;
@@ -344,61 +344,249 @@ export interface ElectronicReceiptItem {
   amount: number;
   vatAmount: number;
   netAmount: number;
-  method: string;
+  method: "Cash" | "Card Terminal" | "Gif Card" | "Online Payment";
   status: "Issued" | "Draft" | "Canceled";
 }
 
+export interface ReceiptsSummaryKPIData {
+  total: string;
+  media: string;
+  receiptsCount: string;
+  uniqueCustomers: string;
+}
+
+export const RECEIPTS_SUMMARY_KPIS: ReceiptsSummaryKPIData = {
+  total: "€ 947",
+  media: "€ 118.38",
+  receiptsCount: "9",
+  uniqueCustomers: "1",
+};
+
 export const INITIAL_RECEIPTS_DATA: ElectronicReceiptItem[] = [
   {
-    id: "REC-901",
-    receiptNumber: "FATT-EL-2026-00491",
-    date: "16 Aug 2026, 14:30",
-    clientName: "Giulia Marchetti",
-    clientEmail: "giulia.m@gmail.com",
-    salon: "Glamour Beauty Roma",
-    amount: 145.0,
-    vatAmount: 26.15,
-    netAmount: 118.85,
-    method: "Card Terminal",
-    status: "Issued",
-  },
-  {
-    id: "REC-902",
-    receiptNumber: "FATT-EL-2026-00490",
-    date: "16 Aug 2026, 12:15",
-    clientName: "Marco Bellini",
-    clientEmail: "bellini.m@studio.it",
-    salon: "Style Studio Milano",
-    amount: 45.0,
-    vatAmount: 8.11,
-    netAmount: 36.89,
+    id: "rec-1",
+    code: "#000",
+    date: "5 Aug 2025, 12:30",
+    clientName: "Maria Rodriguez",
+    clientEmail: "maria@beautywellness.com",
+    salon: "Glamour Beauty",
+    amount: 2300.0,
+    vatAmount: 414.75,
+    netAmount: 1885.25,
     method: "Cash",
     status: "Issued",
   },
   {
-    id: "REC-903",
-    receiptNumber: "DRAFT-2026-00122",
-    date: "15 Aug 2026, 18:00",
-    clientName: "Francesca Neri",
-    clientEmail: "francesca.neri@live.com",
-    salon: "Chic Hair & Beauty",
-    amount: 80.0,
-    vatAmount: 14.43,
-    netAmount: 65.57,
-    method: "Gift Card",
+    id: "rec-2",
+    code: "#000",
+    date: "5 Aug 2025, 12:30",
+    clientName: "Maria Rodriguez",
+    clientEmail: "maria@beautywellness.com",
+    salon: "Style Studio",
+    amount: 2300.0,
+    vatAmount: 414.75,
+    netAmount: 1885.25,
+    method: "Card Terminal",
+    status: "Issued",
+  },
+  {
+    id: "rec-3",
+    code: "#000",
+    date: "5 Aug 2025, 12:30",
+    clientName: "Maria Rodriguez",
+    clientEmail: "maria@beautywellness.com",
+    salon: "Style Studio",
+    amount: 2300.0,
+    vatAmount: 414.75,
+    netAmount: 1885.25,
+    method: "Gif Card",
     status: "Draft",
   },
   {
-    id: "REC-904",
-    receiptNumber: "CANC-2026-00041",
-    date: "14 Aug 2026, 11:20",
-    clientName: "Simone Verdi",
-    clientEmail: "simone.v@gmail.com",
-    salon: "Glamour Beauty Roma",
-    amount: 190.0,
-    vatAmount: 34.26,
-    netAmount: 155.74,
-    method: "Card Terminal",
+    id: "rec-4",
+    code: "#000",
+    date: "5 Aug 2025, 12:30",
+    clientName: "Maria Rodriguez",
+    clientEmail: "maria@beautywellness.com",
+    salon: "Style Studio",
+    amount: 2300.0,
+    vatAmount: 414.75,
+    netAmount: 1885.25,
+    method: "Online Payment",
+    status: "Canceled",
+  },
+  {
+    id: "rec-5",
+    code: "#000",
+    date: "5 Aug 2025, 12:30",
+    clientName: "Maria Rodriguez",
+    clientEmail: "maria@beautywellness.com",
+    salon: "Glamour Beauty",
+    amount: 2300.0,
+    vatAmount: 414.75,
+    netAmount: 1885.25,
+    method: "Online Payment",
     status: "Canceled",
   },
 ];
+
+// ─── 5. NEW OVERVIEW DASHBOARD DATA (MATCHING WEB DASHBOARD) ────────
+
+export interface DailySpendingTrendPoint {
+  day: string;
+  amount: number;
+  label: string;
+}
+
+export const DAILY_SPENDING_TRENDS: DailySpendingTrendPoint[] = [
+  { day: "Sun", amount: 1350, label: "€1.35k" },
+  { day: "Mon", amount: 1600, label: "€1.60k" },
+  { day: "Tue", amount: 1450, label: "€1.45k" },
+  { day: "Wed", amount: 6850, label: "€6.85k" },
+  { day: "Thu", amount: 1200, label: "€1.20k" },
+  { day: "Fri", amount: 1750, label: "€1.75k" },
+  { day: "Sat", amount: 1400, label: "€1.40k" },
+];
+
+export interface SalonExpensePoint {
+  salonName: string;
+  amount: number;
+}
+
+export const SALON_EXPENSES_BREAKDOWN: SalonExpensePoint[] = [
+  { salonName: "Salon 1", amount: 2450 },
+  { salonName: "Salon 2", amount: 1750 },
+  { salonName: "Salon 3", amount: 4900 },
+  { salonName: "Salon 4", amount: 4150 },
+  { salonName: "Salon 5", amount: 1500 },
+  { salonName: "Salon 6", amount: 4300 },
+];
+
+export interface PaymentMethodShare {
+  method: string;
+  percentage: number;
+  color: string;
+}
+
+export const PAYMENT_METHODS_DISTRIBUTION: PaymentMethodShare[] = [
+  { method: "Gift Card", percentage: 15, color: "#8B5CF6" },
+  { method: "Cash", percentage: 35, color: "#22C55E" },
+  { method: "Online Payment", percentage: 25, color: "#3B82F6" },
+  { method: "Card Terminal", percentage: 25, color: "#F59E0B" },
+];
+
+export interface MacroCategoryExpense {
+  category: string;
+  percentage: number;
+  color: string;
+}
+
+export const MACRO_CATEGORIES_EXPENSES: MacroCategoryExpense[] = [
+  { category: "Products", percentage: 30, color: "#635BFF" },
+  { category: "Consumables", percentage: 20, color: "#10B981" },
+  { category: "Services", percentage: 15, color: "#F59E0B" },
+  { category: "HR", percentage: 15, color: "#EC4899" },
+  { category: "Fixed", percentage: 10, color: "#8B5CF6" },
+  { category: "Internet", percentage: 5, color: "#06B6D4" },
+  { category: "Utilities", percentage: 5, color: "#64748B" },
+];
+
+export interface CategoryBarPoint {
+  category: string;
+  amount: number;
+}
+
+export const CATEGORIES_EXPENSES_BAR: CategoryBarPoint[] = [
+  { category: "Category 1", amount: 1100 },
+  { category: "Category 2", amount: 820 },
+  { category: "Category 3", amount: 1380 },
+  { category: "Category 4", amount: 960 },
+  { category: "Category 5", amount: 240 },
+  { category: "Category 6", amount: 210 },
+];
+
+export interface SupplierExpensePoint {
+  supplier: string;
+  amount: number;
+}
+
+export const SUPPLIER_EXPENSES_DATA: SupplierExpensePoint[] = [
+  { supplier: "Supplier 1", amount: 1100 },
+  { supplier: "Supplier 2", amount: 1200 },
+  { supplier: "Supplier 3", amount: 1250 },
+  { supplier: "Supplier 4", amount: 850 },
+  { supplier: "Supplier 5", amount: 1150 },
+  { supplier: "Supplier 6", amount: 1200 },
+  { supplier: "Supplier 7", amount: 1950 },
+];
+
+export interface LatestFinanceTransaction {
+  id: string;
+  date: string;
+  salon: string;
+  avatarEmoji: string;
+  macroCategory: "Internet" | "HR" | "Consumables" | "Products" | "Services" | "Utilities";
+  category: string;
+  cost: string;
+  supplier: string;
+  paymentMethod: "Cash" | "Credit Card" | "Online Payment" | "Card Terminal";
+}
+
+export const LATEST_FINANCE_TRANSACTIONS: LatestFinanceTransaction[] = [
+  {
+    id: "tx-1",
+    date: "02/01/2026 17:00",
+    salon: "Glamour Beauty",
+    avatarEmoji: "👩",
+    macroCategory: "Internet",
+    category: "Category 1",
+    cost: "€ 5,839.52",
+    supplier: "Supplier Name",
+    paymentMethod: "Cash",
+  },
+  {
+    id: "tx-2",
+    date: "02/01/2026 17:00",
+    salon: "Style Studio",
+    avatarEmoji: "👩‍🦰",
+    macroCategory: "HR",
+    category: "Category 1",
+    cost: "€ 5,839.52",
+    supplier: "Supplier Name",
+    paymentMethod: "Cash",
+  },
+  {
+    id: "tx-3",
+    date: "02/01/2026 17:00",
+    salon: "Glamour Beauty",
+    avatarEmoji: "👱‍♀️",
+    macroCategory: "Consumables",
+    category: "Category 1",
+    cost: "€ 5,839.52",
+    supplier: "Supplier Name",
+    paymentMethod: "Cash",
+  },
+  {
+    id: "tx-4",
+    date: "02/01/2026 17:00",
+    salon: "Style Studio",
+    avatarEmoji: "👩‍💼",
+    macroCategory: "Products",
+    category: "Category 1",
+    cost: "€ 5,839.52",
+    supplier: "Supplier Name",
+    paymentMethod: "Credit Card",
+  },
+  {
+    id: "tx-5",
+    date: "02/01/2026 17:00",
+    salon: "Glamour Beauty",
+    avatarEmoji: "👧",
+    macroCategory: "Internet",
+    category: "Category 1",
+    cost: "€ 5,839.52",
+    supplier: "Supplier Name",
+    paymentMethod: "Credit Card",
+  },
+];
+

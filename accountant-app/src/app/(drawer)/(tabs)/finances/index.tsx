@@ -17,7 +17,15 @@ import FinancesPaymentsTab from "@/components/finances/FinancesPaymentsTab";
 import FinancesReceiptsTab from "@/components/finances/FinancesReceiptsTab";
 import SalonGlobalHeader from "@/components/ui/SalonGlobalHeader";
 
-type FinanceTabType = "Overview" | "Income" | "Expenses" | "Payments" | "Receipts";
+type FinanceTabType = "Overview" | "Expenses" | "Income" | "Payments" | "Receipts";
+
+const FINANCE_TABS: { key: FinanceTabType; label: string }[] = [
+  { key: "Overview", label: "Overview" },
+  { key: "Expenses", label: "Expense Management" },
+  { key: "Income", label: "Income & Revenue" },
+  { key: "Payments", label: "Payments" },
+  { key: "Receipts", label: "Receipts" },
+];
 
 export default function FinancesScreen() {
   const [activeTab, setActiveTab] = useState<FinanceTabType>("Overview");
@@ -36,26 +44,24 @@ export default function FinancesScreen() {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.subtabsScroll}
         >
-          {(["Overview", "Income", "Expenses", "Payments", "Receipts"] as FinanceTabType[]).map(
-            (tab) => {
-              const isActive = activeTab === tab;
+          {FINANCE_TABS.map((tab) => {
+            const isActive = activeTab === tab.key;
 
-              return (
-                <TouchableOpacity
-                  key={tab}
-                  style={[styles.subtabBtn, isActive && styles.subtabBtnActive]}
-                  onPress={() => setActiveTab(tab)}
-                  activeOpacity={0.8}
+            return (
+              <TouchableOpacity
+                key={tab.key}
+                style={[styles.subtabBtn, isActive && styles.subtabBtnActive]}
+                onPress={() => setActiveTab(tab.key)}
+                activeOpacity={0.8}
+              >
+                <Text
+                  style={[styles.subtabText, isActive && styles.subtabTextActive]}
                 >
-                  <Text
-                    style={[styles.subtabText, isActive && styles.subtabTextActive]}
-                  >
-                    {tab}
-                  </Text>
-                </TouchableOpacity>
-              );
-            }
-          )}
+                  {tab.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
         </ScrollView>
       </View>
 

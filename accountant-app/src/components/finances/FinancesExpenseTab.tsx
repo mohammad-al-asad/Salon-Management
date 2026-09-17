@@ -17,35 +17,41 @@ import CustomModal from "@/components/ui/CustomModal";
 import CustomButton from "@/components/ui/CustomButton";
 import CustomInput from "@/components/ui/CustomInput";
 
-const MACRO_CATEGORIES = [
-  "All",
-  "Products",
-  "HR",
-  "Taxes",
-  "Services",
-  "Consumables",
-  "Utilities",
-  "Internet",
-];
+const SALONS = ["All Salons", "Glamour Beauty", "Style Studio", "Chic Hair & Beauty"];
+const MACRO_CATEGORIES = ["All Categories", "Products", "HR", "Taxes", "Services", "Consumables", "Utilities", "Internet"];
+const SUBCATEGORIES = ["All Subcategories", "Category 1", "Category 2", "Category 3"];
+const SUPPLIERS = ["All Suppliers", "Supplier Name", "L'Oréal Professionnel", "Enel Energia", "Studio Commercialista"];
+const PAYMENT_METHODS = ["All Methods", "Cash", "Credit Card", "Online Payment", "Card Terminal"];
 
 export default function FinancesExpenseTab() {
   const [expenses, setExpenses] = useState<ExpenseItem[]>(INITIAL_EXPENSES);
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedMacro, setSelectedMacro] = useState("All");
-  const [viewMode, setViewMode] = useState<"list" | "grid">("list");
+  const [currentPage, setCurrentPage] = useState(1);
 
+  // Filters state
+  const [selectedDate, setSelectedDate] = useState("Select Date");
+  const [selectedSalon, setSelectedSalon] = useState("All Salons");
+  const [selectedMacro, setSelectedMacro] = useState("All Categories");
+  const [selectedCategory, setSelectedCategory] = useState("All Subcategories");
+  const [selectedSupplier, setSelectedSupplier] = useState("All Suppliers");
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("All Methods");
+
+  // Export dropdown
+  const [isExportOpen, setIsExportOpen] = useState(false);
+
+  // Actions Popover / Modals
   const [selectedExpense, setSelectedExpense] = useState<ExpenseItem | null>(null);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [showAttachmentModal, setShowAttachmentModal] = useState<ExpenseItem | null>(null);
-  const [budgetExceededPending, setBudgetExceededPending] = useState<ExpenseItem | null>(null);
 
   // New Expense Form State
   const [newSupplier, setNewSupplier] = useState("");
   const [newCost, setNewCost] = useState("");
-  const [newCategory, setNewCategory] = useState("Products");
+  const [newSalon, setNewSalon] = useState("Glamour Beauty");
+  const [newMacroCategory, setNewMacroCategory] = useState<ExpenseItem["macroCategory"]>("Products");
+  const [newCategory, setNewCategory] = useState("Category 1");
   const [newMethod, setNewMethod] = useState<ExpenseItem["paymentMethod"]>("Credit Card");
   const [newNote, setNewNote] = useState("");
-  const [isTaxDeductible, setIsTaxDeductible] = useState(true);
   const [hasSimulatedAttachment, setHasSimulatedAttachment] = useState(false);
 
   const filteredExpenses = expenses.filter((item) => {
@@ -53,9 +59,35 @@ export default function FinancesExpenseTab() {
       item.supplier.toLowerCase().includes(searchQuery.toLowerCase()) ||
       item.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
       item.salon.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesMacro = selectedMacro === "All" || item.macroCategory === selectedMacro;
-    return matchesSearch && matchesMacro;
+    const matchesMacro = selectedMacro === "All Categories" || item.macroCategory === selectedMacro;
+    const matchesSalon = selectedSalon === "All Salons" || item.salon === selectedSalon;
+    const matchesSupplier = selectedSupplier === "All Suppliers" || item.supplier === selectedSupplier;
+    const matchesMethod = selectedPaymentMethod === "All Methods" || item.paymentMethod === selectedPaymentMethod;
+    return matchesSearch && matchesMacro && matchesSalon && matchesSupplier && matchesMethod;
   });
+
+  const handleExport = (type: "PDF" | "CSV") => {
+    setIsExportOpen(false);
+    Alert.alert("Exporting Report", `Generating ${type} expense report...`);
+  };
+
+  const handleDeleteExpense = (id: string) => {
+    Alert.alert(
+      "Delete Expense",
+      "Are you sure you want to delete this expense record?",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: () => {
+            setExpenses((prev) => prev.filter((e) => e.id !== id));
+            Alert.alert("Deleted", "Expense record was removed.");
+          },
+        },
+      ]
+    );
+  };
 
   const handleAddExpenseSubmit = () => {
     if (!newSupplier.trim() || !newCost.trim()) {
@@ -67,10 +99,10 @@ export default function FinancesExpenseTab() {
 
     const created: ExpenseItem = {
       id: `exp-${Date.now()}`,
-      date: "Today, Just now",
-      salon: "Glamour Beauty Roma",
-      macroCategory: (newCategory as any) || "Products",
-      category: isTaxDeductible ? "Tax Deductible Supply" : "Standard Operational",
+      date: "02/01/2025 17:00",
+      salon: newSalon,
+      macroCategory: newMacroCategory,
+      category: newCategory,
       cost: costNum,
       supplier: newSupplier,
       paymentMethod: newMethod,
@@ -79,40 +111,23 @@ export default function FinancesExpenseTab() {
       avatarEmoji: "🧾",
     };
 
-    // Trigger Budget Warning if cost is significant (> €400)
-    if (costNum > 400) {
-      setBudgetExceededPending(created);
-      setIsAddOpen(false);
-      return;
-    }
-
     setExpenses([created, ...expenses]);
     resetForm();
     setIsAddOpen(false);
     Alert.alert("Expense Added", "New operational expense has been logged successfully.");
   };
 
-  const confirmBudgetExceededExpense = () => {
-    if (budgetExceededPending) {
-      setExpenses([budgetExceededPending, ...expenses]);
-      setBudgetExceededPending(null);
-      resetForm();
-      Alert.alert("Expense Authorized", "Expense logged with budget override notation.");
-    }
-  };
-
   const resetForm = () => {
     setNewSupplier("");
     setNewCost("");
     setNewNote("");
-    setIsTaxDeductible(true);
     setHasSimulatedAttachment(false);
   };
 
   const getMacroBadgeStyle = (macro: ExpenseItem["macroCategory"]) => {
     switch (macro) {
       case "Products":
-        return { bg: "#EEECFF", text: "#635BFF" };
+        return { bg: "#F3E8FF", text: "#9333EA" };
       case "HR":
         return { bg: "#EDE9FE", text: "#8B5CF6" };
       case "Taxes":
@@ -124,7 +139,22 @@ export default function FinancesExpenseTab() {
       case "Utilities":
         return { bg: "#CFFAFE", text: "#0891B2" };
       case "Internet":
-        return { bg: "#F1F5F9", text: "#475569" };
+        return { bg: "#ECFDF5", text: "#059669" };
+      default:
+        return { bg: "#F3F4F6", text: "#4B5563" };
+    }
+  };
+
+  const getPaymentMethodBadgeStyle = (method: ExpenseItem["paymentMethod"]) => {
+    switch (method) {
+      case "Cash":
+        return { bg: "#DCFCE7", text: "#16A34A" };
+      case "Credit Card":
+        return { bg: "#E0F2FE", text: "#0284C7" };
+      case "Online Payment":
+        return { bg: "#FEF3C7", text: "#D97706" };
+      case "Card Terminal":
+        return { bg: "#E0F2FE", text: "#0284C7" };
       default:
         return { bg: "#F3F4F6", text: "#4B5563" };
     }
@@ -132,181 +162,310 @@ export default function FinancesExpenseTab() {
 
   return (
     <View style={styles.container}>
-      {/* Search & View Mode Switcher */}
-      <View style={styles.topControlsRow}>
-        <View style={styles.searchBar}>
-          <Ionicons name="search-outline" size={16} color="#9CA3AF" style={{ marginRight: 6 }} />
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Search expenses, supplier..."
-            placeholderTextColor="#9CA3AF"
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-          />
-          {searchQuery ? (
-            <TouchableOpacity onPress={() => setSearchQuery("")}>
-              <Ionicons name="close-circle" size={16} color="#9CA3AF" />
-            </TouchableOpacity>
-          ) : null}
+      {/* 1. Header Section */}
+      <View style={styles.headerCard}>
+        {/* Title & Subtitle */}
+        <View style={styles.headerTitleWrap}>
+          <Text style={styles.headerTitle}>Expense Management</Text>
+          <Text style={styles.headerSubtitle}>Manage and track salon expense registers</Text>
         </View>
 
-        {/* List / Grid Toggle */}
-        <View style={styles.viewModeToggle}>
-          <TouchableOpacity
-            style={[styles.viewModeBtn, viewMode === "list" && styles.viewModeBtnActive]}
-            onPress={() => setViewMode("list")}
-            activeOpacity={0.7}
-          >
-            <Ionicons name="list" size={16} color={viewMode === "list" ? "#635BFF" : "#9CA3AF"} />
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.viewModeBtn, viewMode === "grid" && styles.viewModeBtnActive]}
-            onPress={() => setViewMode("grid")}
-            activeOpacity={0.7}
-          >
-            <Ionicons name="grid" size={15} color={viewMode === "grid" ? "#635BFF" : "#9CA3AF"} />
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {/* Action Row with + Add Expense Button & Filters */}
-      <View style={styles.actionRow}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.macroPillsContent}
-        >
-          {MACRO_CATEGORIES.map((cat) => (
+        {/* Action Buttons Row */}
+        <View style={styles.headerButtonsRow}>
+          {/* Export Dropdown */}
+          <View style={{ flex: 1, position: "relative" }}>
             <TouchableOpacity
-              key={cat}
-              style={[
-                styles.macroPill,
-                selectedMacro === cat && styles.macroPillActive,
-              ]}
-              onPress={() => setSelectedMacro(cat)}
+              style={styles.exportReportBtn}
+              onPress={() => setIsExportOpen(!isExportOpen)}
               activeOpacity={0.8}
             >
-              <Text
-                style={[
-                  styles.macroPillText,
-                  selectedMacro === cat && styles.macroPillTextActive,
-                ]}
-              >
-                {cat}
-              </Text>
+              <Ionicons name="download-outline" size={14} color="#374151" style={{ marginRight: 4 }} />
+              <Text style={styles.exportReportBtnText}>Export Report</Text>
+              <Ionicons
+                name={isExportOpen ? "chevron-up" : "chevron-down"}
+                size={14}
+                color="#374151"
+                style={{ marginLeft: 4 }}
+              />
             </TouchableOpacity>
-          ))}
-        </ScrollView>
 
-        <TouchableOpacity
-          style={styles.addBtn}
-          onPress={() => setIsAddOpen(true)}
-          activeOpacity={0.8}
-        >
-          <Ionicons name="add" size={18} color="#FFFFFF" />
-          <Text style={styles.addBtnText}>Log Expense</Text>
-        </TouchableOpacity>
+            {isExportOpen && (
+              <View style={styles.exportDropdownMenu}>
+                <TouchableOpacity
+                  style={styles.exportOptionItem}
+                  onPress={() => handleExport("PDF")}
+                >
+                  <Ionicons name="document-text-outline" size={15} color="#635BFF" style={{ marginRight: 6 }} />
+                  <Text style={styles.exportOptionText}>PDF</Text>
+                </TouchableOpacity>
+                <View style={styles.exportDivider} />
+                <TouchableOpacity
+                  style={styles.exportOptionItem}
+                  onPress={() => handleExport("CSV")}
+                >
+                  <Ionicons name="grid-outline" size={15} color="#10B981" style={{ marginRight: 6 }} />
+                  <Text style={styles.exportOptionText}>CSV</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </View>
+
+          {/* + Add Expense Button */}
+          <TouchableOpacity
+            style={styles.addExpenseBtn}
+            onPress={() => setIsAddOpen(true)}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="add" size={16} color="#FFFFFF" style={{ marginRight: 4 }} />
+            <Text style={styles.addExpenseBtnText}>Add Expense</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.headerDivider} />
+
+        {/* 2. Mobile-friendly Filter Grid (2-column wrap) */}
+        <View style={styles.filtersGrid}>
+          {/* Date Filter */}
+          <View style={styles.filterGroup}>
+            <Text style={styles.filterLabel}>Date</Text>
+            <TouchableOpacity
+              style={styles.filterPill}
+              onPress={() => Alert.alert("Date Filter", "Select Date")}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.filterPillText} numberOfLines={1}>{selectedDate}</Text>
+              <Ionicons name="calendar-outline" size={13} color="#9CA3AF" />
+            </TouchableOpacity>
+          </View>
+
+          {/* Salons Filter */}
+          <View style={styles.filterGroup}>
+            <Text style={styles.filterLabel}>Salons</Text>
+            <TouchableOpacity
+              style={styles.filterPill}
+              onPress={() => Alert.alert("Salons", "Select Salon")}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.filterPillText} numberOfLines={1}>{selectedSalon}</Text>
+              <Ionicons name="chevron-down" size={12} color="#9CA3AF" />
+            </TouchableOpacity>
+          </View>
+
+          {/* Macro-categories Filter */}
+          <View style={styles.filterGroup}>
+            <Text style={styles.filterLabel}>Macro-categories</Text>
+            <TouchableOpacity
+              style={styles.filterPill}
+              onPress={() => Alert.alert("Macro-categories", "Select Macro-category")}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.filterPillText} numberOfLines={1}>{selectedMacro}</Text>
+              <Ionicons name="chevron-down" size={12} color="#9CA3AF" />
+            </TouchableOpacity>
+          </View>
+
+          {/* Category Filter */}
+          <View style={styles.filterGroup}>
+            <Text style={styles.filterLabel}>Category</Text>
+            <TouchableOpacity
+              style={styles.filterPill}
+              onPress={() => Alert.alert("Category", "Select Category")}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.filterPillText} numberOfLines={1}>{selectedCategory}</Text>
+              <Ionicons name="chevron-down" size={12} color="#9CA3AF" />
+            </TouchableOpacity>
+          </View>
+
+          {/* Supplier Filter */}
+          <View style={styles.filterGroup}>
+            <Text style={styles.filterLabel}>Supplier</Text>
+            <TouchableOpacity
+              style={styles.filterPill}
+              onPress={() => Alert.alert("Supplier", "Select Supplier")}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.filterPillText} numberOfLines={1}>{selectedSupplier}</Text>
+              <Ionicons name="chevron-down" size={12} color="#9CA3AF" />
+            </TouchableOpacity>
+          </View>
+
+          {/* Payment Method Filter */}
+          <View style={styles.filterGroup}>
+            <Text style={styles.filterLabel}>Payment Method</Text>
+            <TouchableOpacity
+              style={styles.filterPill}
+              onPress={() => Alert.alert("Payment Method", "Select Payment Method")}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.filterPillText} numberOfLines={1}>{selectedPaymentMethod}</Text>
+              <Ionicons name="chevron-down" size={12} color="#9CA3AF" />
+            </TouchableOpacity>
+          </View>
+        </View>
       </View>
 
-      {/* Expenses Container (List or Grid) */}
-      {viewMode === "list" ? (
-        <View style={styles.expensesList}>
-          {filteredExpenses.map((item) => {
-            const badge = getMacroBadgeStyle(item.macroCategory);
+      {/* 3. Search Bar */}
+      <View style={styles.searchBar}>
+        <Ionicons name="search-outline" size={16} color="#9CA3AF" style={{ marginRight: 8 }} />
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Search"
+          placeholderTextColor="#9CA3AF"
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+        />
+        {searchQuery ? (
+          <TouchableOpacity onPress={() => setSearchQuery("")}>
+            <Ionicons name="close-circle" size={16} color="#9CA3AF" />
+          </TouchableOpacity>
+        ) : null}
+      </View>
 
-            return (
-              <TouchableOpacity
-                key={item.id}
-                style={styles.expenseCard}
-                onPress={() => setSelectedExpense(item)}
-                activeOpacity={0.8}
-              >
-                <View style={styles.cardTop}>
-                  <View style={styles.supplierAvatar}>
-                    <Text style={{ fontSize: 18 }}>{item.avatarEmoji}</Text>
-                  </View>
+      {/* 4. Expenses List / Cards */}
+      <View style={styles.expenseCardsList}>
+        {filteredExpenses.map((item) => {
+          const macroStyle = getMacroBadgeStyle(item.macroCategory);
+          const methodStyle = getPaymentMethodBadgeStyle(item.paymentMethod);
 
-                  <View style={{ flex: 1, marginHorizontal: 8 }}>
-                    <Text style={styles.supplierName} numberOfLines={1}>
-                      {item.supplier}
-                    </Text>
-                    <Text style={styles.categorySub} numberOfLines={1}>
-                      {item.category} • {item.salon}
-                    </Text>
-                    <Text style={styles.dateText}>{item.date}</Text>
-                  </View>
-
-                  <View style={styles.costCol}>
-                    <Text style={styles.costVal}>-€{item.cost.toFixed(2)}</Text>
-                    <View style={[styles.badgePill, { backgroundColor: badge.bg }]}>
-                      <Text style={[styles.badgeText, { color: badge.text }]}>
-                        {item.macroCategory}
-                      </Text>
-                    </View>
-                  </View>
-                </View>
-
-                {item.hasAttachment && (
-                  <TouchableOpacity
-                    style={styles.attachmentLink}
-                    onPress={() => setShowAttachmentModal(item)}
-                    activeOpacity={0.7}
-                  >
-                    <Ionicons name="attach" size={12} color="#635BFF" />
-                    <Text style={styles.attachmentLinkText}>View Invoiced Receipt</Text>
-                  </TouchableOpacity>
-                )}
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-      ) : (
-        <View style={styles.expensesGrid}>
-          {filteredExpenses.map((item) => {
-            const badge = getMacroBadgeStyle(item.macroCategory);
-
-            return (
-              <TouchableOpacity
-                key={item.id}
-                style={styles.gridCard}
-                onPress={() => setSelectedExpense(item)}
-                activeOpacity={0.8}
-              >
-                <View style={styles.gridTop}>
-                  <View style={styles.supplierAvatar}>
+          return (
+            <View key={item.id} style={styles.expenseCard}>
+              {/* Top Row: Date & Salon on left, Cost on right */}
+              <View style={styles.cardHeaderRow}>
+                <View style={styles.cardSalonInfo}>
+                  <View style={styles.salonAvatarBox}>
                     <Text style={{ fontSize: 16 }}>{item.avatarEmoji}</Text>
                   </View>
-                  <View style={[styles.badgePill, { backgroundColor: badge.bg }]}>
-                    <Text style={[styles.badgeText, { color: badge.text }]}>
-                      {item.macroCategory}
-                    </Text>
+                  <View>
+                    <Text style={styles.cardSalonName}>{item.salon}</Text>
+                    <Text style={styles.cardDateText}>{item.date}</Text>
                   </View>
                 </View>
 
-                <Text style={styles.supplierName} numberOfLines={1}>
-                  {item.supplier}
-                </Text>
-                <Text style={styles.dateText}>{item.date}</Text>
-                <Text style={styles.gridCost}>-€{item.cost.toFixed(2)}</Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-      )}
+                <View style={{ alignItems: "flex-end" }}>
+                  <Text style={styles.cardCostText}>€ {item.cost.toFixed(2)}</Text>
+                </View>
+              </View>
 
-      {/* Add Expense Modal with Tax Deductible & Attachment */}
+              {/* Middle Row: Supplier */}
+              <View style={styles.cardSupplierRow}>
+                <Text style={styles.cardSupplierLabel}>Supplier:</Text>
+                <Text style={styles.cardSupplierValue}>{item.supplier}</Text>
+              </View>
+
+              {/* Badges Row: Macro, Category, Payment Method */}
+              <View style={styles.cardBadgesRow}>
+                <View style={[styles.badgePill, { backgroundColor: macroStyle.bg }]}>
+                  <Text style={[styles.badgePillText, { color: macroStyle.text }]}>
+                    {item.macroCategory}
+                  </Text>
+                </View>
+
+                <View style={[styles.badgePill, { backgroundColor: "#ECFDF5" }]}>
+                  <Text style={[styles.badgePillText, { color: "#10B981" }]}>
+                    {item.category}
+                  </Text>
+                </View>
+
+                <View style={[styles.badgePill, { backgroundColor: methodStyle.bg }]}>
+                  <Text style={[styles.badgePillText, { color: methodStyle.text }]}>
+                    {item.paymentMethod}
+                  </Text>
+                </View>
+              </View>
+
+              {/* Bottom Row: 3 Action Buttons */}
+              <View style={styles.cardActionsRow}>
+                <TouchableOpacity
+                  style={[styles.cardActionBtn, styles.cardActionBtnPrimary]}
+                  onPress={() => setSelectedExpense(item)}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons name="eye-outline" size={13} color="#635BFF" style={{ marginRight: 4 }} />
+                  <Text style={[styles.cardActionBtnText, { color: "#635BFF" }]}>View Details</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.cardActionBtn}
+                  onPress={() => setShowAttachmentModal(item)}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons name="document-attach-outline" size={13} color="#10B981" style={{ marginRight: 4 }} />
+                  <Text style={styles.cardActionBtnText}>Attachment</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.cardActionBtn}
+                  onPress={() => handleDeleteExpense(item.id)}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons name="trash-outline" size={13} color="#EF4444" style={{ marginRight: 4 }} />
+                  <Text style={[styles.cardActionBtnText, { color: "#EF4444" }]}>Delete</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          );
+        })}
+      </View>
+
+      {/* 5. Pagination */}
+      <View style={styles.paginationCard}>
+        <Text style={styles.paginationCountText}>
+          Showing 1 to {filteredExpenses.length} of {expenses.length} transactions
+        </Text>
+
+        <View style={styles.paginationControls}>
+          <TouchableOpacity
+            style={styles.pageArrowBtn}
+            onPress={() => setCurrentPage(1)}
+            disabled={currentPage === 1}
+          >
+            <Ionicons name="chevron-back" size={14} color="#6B7280" style={{ marginRight: 2 }} />
+            <Text style={styles.pageArrowText}>Previous</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.pageNumberBtn, currentPage === 1 && styles.pageNumberBtnActive]}
+            onPress={() => setCurrentPage(1)}
+          >
+            <Text style={[styles.pageNumberText, currentPage === 1 && styles.pageNumberTextActive]}>
+              1
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.pageNumberBtn, currentPage === 2 && styles.pageNumberBtnActive]}
+            onPress={() => setCurrentPage(2)}
+          >
+            <Text style={[styles.pageNumberText, currentPage === 2 && styles.pageNumberTextActive]}>
+              2
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.pageArrowBtn}
+            onPress={() => setCurrentPage(2)}
+            disabled={currentPage === 2}
+          >
+            <Text style={styles.pageArrowText}>Next</Text>
+            <Ionicons name="chevron-forward" size={14} color="#6B7280" style={{ marginLeft: 2 }} />
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* 6. Add Expense Modal */}
       <CustomModal
         visible={isAddOpen}
         onClose={() => setIsAddOpen(false)}
-        title="Log Operational Expense"
+        title="Add Salon Expense"
       >
         <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: 480 }}>
           <View style={{ gap: 10, paddingTop: 4 }}>
             <CustomInput
-              label="Supplier / Vendor Name *"
+              label="Supplier / Vendor *"
               value={newSupplier}
               onChangeText={setNewSupplier}
-              placeholder="e.g. L'Oréal Paris, Enel Energia"
+              placeholder="e.g. Supplier Name, L'Oréal"
               iconName="business-outline"
             />
 
@@ -314,27 +473,27 @@ export default function FinancesExpenseTab() {
               label="Cost Amount (€) *"
               value={newCost}
               onChangeText={setNewCost}
-              placeholder="e.g. 150.00"
+              placeholder="e.g. 5535.52"
               keyboardType="decimal-pad"
               iconName="cash-outline"
             />
 
             <Text style={styles.fieldLabel}>Macro Category</Text>
             <View style={styles.categoryPicker}>
-              {MACRO_CATEGORIES.filter((c) => c !== "All").map((c) => (
+              {MACRO_CATEGORIES.filter((c) => c !== "All Categories").map((c) => (
                 <TouchableOpacity
                   key={c}
                   style={[
                     styles.catOption,
-                    newCategory === c && styles.catOptionActive,
+                    newMacroCategory === c && styles.catOptionActive,
                   ]}
-                  onPress={() => setNewCategory(c)}
+                  onPress={() => setNewMacroCategory(c as any)}
                   activeOpacity={0.7}
                 >
                   <Text
                     style={[
                       styles.catOptionText,
-                      newCategory === c && styles.catOptionTextActive,
+                      newMacroCategory === c && styles.catOptionTextActive,
                     ]}
                   >
                     {c}
@@ -343,50 +502,35 @@ export default function FinancesExpenseTab() {
               ))}
             </View>
 
-            {/* Tax Deductible Checkbox matching web */}
-            <TouchableOpacity
-              style={styles.checkboxRow}
-              onPress={() => setIsTaxDeductible(!isTaxDeductible)}
-              activeOpacity={0.8}
-            >
-              <View style={[styles.checkbox, isTaxDeductible && styles.checkboxActive]}>
-                {isTaxDeductible && <Ionicons name="checkmark" size={14} color="#FFFFFF" />}
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.checkboxTitle}>100% Tax Deductible (Deducibile / Detraibile)</Text>
-                <Text style={styles.checkboxSub}>Qualifies for Italian company income tax write-off</Text>
-              </View>
-            </TouchableOpacity>
-
-            {/* File Attachment simulation */}
-            <TouchableOpacity
-              style={[
-                styles.attachFileBtn,
-                hasSimulatedAttachment && styles.attachFileBtnActive,
-              ]}
-              onPress={() => setHasSimulatedAttachment(!hasSimulatedAttachment)}
-              activeOpacity={0.8}
-            >
-              <Ionicons
-                name={hasSimulatedAttachment ? "checkmark-circle" : "document-attach-outline"}
-                size={18}
-                color={hasSimulatedAttachment ? "#10B981" : "#635BFF"}
-              />
-              <Text
-                style={[
-                  styles.attachFileBtnText,
-                  hasSimulatedAttachment && { color: "#10B981" },
-                ]}
-              >
-                {hasSimulatedAttachment ? "Invoice File Attached (PDF)" : "+ Attach Supplier Receipt / Invoice"}
-              </Text>
-            </TouchableOpacity>
+            <Text style={styles.fieldLabel}>Payment Method</Text>
+            <View style={styles.categoryPicker}>
+              {PAYMENT_METHODS.filter((m) => m !== "All Methods").map((m) => (
+                <TouchableOpacity
+                  key={m}
+                  style={[
+                    styles.catOption,
+                    newMethod === m && styles.catOptionActive,
+                  ]}
+                  onPress={() => setNewMethod(m as any)}
+                  activeOpacity={0.7}
+                >
+                  <Text
+                    style={[
+                      styles.catOptionText,
+                      newMethod === m && styles.catOptionTextActive,
+                    ]}
+                  >
+                    {m}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
 
             <CustomInput
-              label="Internal Accountant Note"
+              label="Internal Note"
               value={newNote}
               onChangeText={setNewNote}
-              placeholder="e.g. Batch salon shampoo restock"
+              placeholder="e.g. Monthly stock replenishment"
               iconName="create-outline"
             />
 
@@ -408,98 +552,23 @@ export default function FinancesExpenseTab() {
         </ScrollView>
       </CustomModal>
 
-      {/* Budget Exceeded Warning Modal matching web BudgetExceededModal.tsx */}
-      {budgetExceededPending && (
-        <CustomModal
-          visible={!!budgetExceededPending}
-          onClose={() => setBudgetExceededPending(null)}
-          title="⚠️ Budget Limit Exceeded"
-        >
-          <View style={{ gap: 12 }}>
-            <View style={styles.warningBox}>
-              <Ionicons name="alert-circle" size={24} color="#DC2626" />
-              <View style={{ flex: 1, marginLeft: 8 }}>
-                <Text style={styles.warningTitle}>Category Threshold Reached</Text>
-                <Text style={styles.warningDesc}>
-                  Adding €{budgetExceededPending.cost.toFixed(2)} to {budgetExceededPending.macroCategory} will cause this branch&apos;s monthly allocation to exceed 100%.
-                </Text>
-              </View>
-            </View>
-
-            <View style={styles.auditRow}>
-              <Text style={styles.auditLabel}>Supplier:</Text>
-              <Text style={styles.auditVal}>{budgetExceededPending.supplier}</Text>
-            </View>
-            <View style={styles.auditRow}>
-              <Text style={styles.auditLabel}>Over-budget Amount:</Text>
-              <Text style={[styles.auditVal, { color: "#DC2626", fontWeight: "800" }]}>
-                €{budgetExceededPending.cost.toFixed(2)}
-              </Text>
-            </View>
-
-            <View style={{ flexDirection: "row", gap: 10, marginTop: 6 }}>
-              <CustomButton
-                title="Reject / Cancel"
-                onPress={() => setBudgetExceededPending(null)}
-                variant="outline"
-                style={{ flex: 1 }}
-              />
-              <CustomButton
-                title="Authorize Override"
-                onPress={confirmBudgetExceededExpense}
-                variant="primary"
-                style={{ flex: 1, backgroundColor: "#DC2626" }}
-              />
-            </View>
-          </View>
-        </CustomModal>
-      )}
-
-      {/* Attachment Preview Modal */}
-      {showAttachmentModal && (
-        <CustomModal
-          visible={!!showAttachmentModal}
-          onClose={() => setShowAttachmentModal(null)}
-          title="Invoice Receipt Attachment"
-        >
-          <View style={{ gap: 12 }}>
-            <View style={styles.attachmentCard}>
-              <Ionicons name="document-text" size={40} color="#635BFF" />
-              <Text style={styles.attachmentName}>
-                {showAttachmentModal.supplier.toLowerCase().replace(/[^a-z]/g, "")}_invoice_2025.pdf
-              </Text>
-              <Text style={styles.attachmentSub}>
-                Document Total: €{showAttachmentModal.cost.toFixed(2)} • Verified SDI Fattura
-              </Text>
-            </View>
-
-            <CustomButton
-              title="Download Receipt Copy"
-              onPress={() => {
-                Alert.alert("Downloaded", "File saved to device.");
-                setShowAttachmentModal(null);
-              }}
-              variant="primary"
-            />
-          </View>
-        </CustomModal>
-      )}
-
-      {/* Expense Detail Modal */}
+      {/* 8. Expense Detail View Modal */}
       {selectedExpense && (
         <CustomModal
           visible={!!selectedExpense}
           onClose={() => setSelectedExpense(null)}
-          title="Expense Audit Record"
+          title="Expense Details"
         >
-          <View style={{ gap: 10 }}>
-            <View style={styles.expenseDetailHeader}>
-              <Text style={{ fontSize: 24 }}>{selectedExpense.avatarEmoji}</Text>
-              <View style={{ flex: 1, marginLeft: 10 }}>
-                <Text style={styles.expenseDetailSupplier}>{selectedExpense.supplier}</Text>
-                <Text style={styles.expenseDetailDate}>{selectedExpense.date}</Text>
+          <View style={{ gap: 12 }}>
+            <View style={styles.detailHeader}>
+              <View style={styles.detailAvatarBox}>
+                <Text style={{ fontSize: 22 }}>{selectedExpense.avatarEmoji}</Text>
               </View>
-              <Text style={styles.expenseDetailCost}>-€{selectedExpense.cost.toFixed(2)}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.detailSupplierName}>{selectedExpense.supplier}</Text>
+                <Text style={styles.detailDateText}>{selectedExpense.date} • {selectedExpense.salon}</Text>
+              </View>
+              <Text style={styles.detailCostText}>€ {selectedExpense.cost.toFixed(2)}</Text>
             </View>
 
             <View style={styles.detailBox}>
@@ -508,16 +577,16 @@ export default function FinancesExpenseTab() {
                 <Text style={styles.detailVal}>{selectedExpense.macroCategory}</Text>
               </View>
               <View style={styles.detailRow}>
+                <Text style={styles.detailLabel}>Subcategory:</Text>
+                <Text style={styles.detailVal}>{selectedExpense.category}</Text>
+              </View>
+              <View style={styles.detailRow}>
                 <Text style={styles.detailLabel}>Payment Method:</Text>
                 <Text style={styles.detailVal}>{selectedExpense.paymentMethod}</Text>
               </View>
               <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>Salon Branch:</Text>
-                <Text style={styles.detailVal}>{selectedExpense.salon}</Text>
-              </View>
-              <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>Internal Note:</Text>
-                <Text style={styles.detailVal}>{selectedExpense.note}</Text>
+                <Text style={styles.detailLabel}>Note:</Text>
+                <Text style={styles.detailVal}>{selectedExpense.note || "None"}</Text>
               </View>
             </View>
 
@@ -529,96 +598,198 @@ export default function FinancesExpenseTab() {
           </View>
         </CustomModal>
       )}
+
+      {/* 9. Receipt Attachment Preview Modal */}
+      {showAttachmentModal && (
+        <CustomModal
+          visible={!!showAttachmentModal}
+          onClose={() => setShowAttachmentModal(null)}
+          title="Invoice Receipt Attachment"
+        >
+          <View style={{ gap: 12 }}>
+            <View style={styles.attachmentCard}>
+              <Ionicons name="document-text" size={40} color="#635BFF" />
+              <Text style={styles.attachmentName}>
+                {showAttachmentModal.supplier.toLowerCase().replace(/[^a-z]/g, "")}_invoice.pdf
+              </Text>
+              <Text style={styles.attachmentSub}>
+                Document Total: € {showAttachmentModal.cost.toFixed(2)} • Verified SDI Fattura
+              </Text>
+            </View>
+
+            <CustomButton
+              title="Download Receipt Copy"
+              onPress={() => {
+                Alert.alert("Downloaded", "Receipt file saved to device storage.");
+                setShowAttachmentModal(null);
+              }}
+              variant="primary"
+              icon={<Ionicons name="download-outline" size={16} color="#FFFFFF" />}
+            />
+          </View>
+        </CustomModal>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    gap: 14,
+    gap: 12,
     paddingBottom: 28,
   },
-  topControlsRow: {
+  headerCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 14,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.03,
+    shadowRadius: 4,
+    elevation: 1,
+  },
+  headerTitleWrap: {
+    marginBottom: 10,
+  },
+  headerTitle: {
+    fontSize: 18,
+    fontWeight: "800",
+    color: "#111827",
+  },
+  headerSubtitle: {
+    fontSize: 11,
+    color: "#6B7280",
+    marginTop: 2,
+  },
+  headerButtonsRow: {
     flexDirection: "row",
-    gap: 8,
     alignItems: "center",
+    gap: 8,
+    marginBottom: 12,
+  },
+  exportReportBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+  exportReportBtnText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#374151",
+  },
+  exportDropdownMenu: {
+    position: "absolute",
+    top: 38,
+    left: 0,
+    width: 120,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    elevation: 6,
+    zIndex: 99,
+  },
+  exportOptionItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+  },
+  exportOptionText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "#374151",
+  },
+  exportDivider: {
+    height: 1,
+    backgroundColor: "#F3F4F6",
+  },
+  addExpenseBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#635BFF",
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 8,
+    shadowColor: "#635BFF",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  addExpenseBtnText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#FFFFFF",
+  },
+  headerDivider: {
+    height: 1,
+    backgroundColor: "#F3F4F6",
+    marginBottom: 10,
+  },
+  filtersGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    rowGap: 8,
+  },
+  filterGroup: {
+    width: "48%",
+    gap: 3,
+  },
+  filterLabel: {
+    fontSize: 10,
+    fontWeight: "600",
+    color: "#374151",
+  },
+  filterPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: "#FAFAFA",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 8,
+  },
+  filterPillText: {
+    fontSize: 11,
+    color: "#374151",
+    fontWeight: "500",
+    flex: 1,
+    marginRight: 4,
   },
   searchBar: {
-    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#FFFFFF",
     borderRadius: 12,
     paddingHorizontal: 12,
-    height: 42,
+    height: 40,
     borderWidth: 1,
     borderColor: "#E5E7EB",
   },
   searchInput: {
     flex: 1,
-    fontSize: 13,
+    fontSize: 12,
     color: "#111827",
   },
-  viewModeToggle: {
-    flexDirection: "row",
-    backgroundColor: "#FFFFFF",
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-    padding: 3,
-  },
-  viewModeBtn: {
-    padding: 6,
-    borderRadius: 7,
-  },
-  viewModeBtnActive: {
-    backgroundColor: "#EEECFF",
-  },
-  actionRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  macroPillsContent: {
-    gap: 6,
-  },
-  macroPill: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 12,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-  },
-  macroPillActive: {
-    backgroundColor: "#635BFF",
-    borderColor: "#635BFF",
-  },
-  macroPillText: {
-    fontSize: 11,
-    fontWeight: "600",
-    color: "#4B5563",
-  },
-  macroPillTextActive: {
-    color: "#FFFFFF",
-    fontWeight: "700",
-  },
-  addBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: "#635BFF",
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 12,
-  },
-  addBtnText: {
-    fontSize: 11,
-    fontWeight: "700",
-    color: "#FFFFFF",
-  },
-  expensesList: {
-    gap: 8,
+  expenseCardsList: {
+    gap: 10,
   },
   expenseCard: {
     backgroundColor: "#FFFFFF",
@@ -626,92 +797,186 @@ const styles = StyleSheet.create({
     padding: 12,
     borderWidth: 1,
     borderColor: "#E5E7EB",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.03,
+    shadowRadius: 4,
+    elevation: 1,
   },
-  cardTop: {
+  cardHeaderRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    marginBottom: 8,
+  },
+  cardSalonInfo: {
     flexDirection: "row",
     alignItems: "center",
+    gap: 8,
   },
-  supplierAvatar: {
-    width: 38,
-    height: 38,
-    borderRadius: 10,
+  salonAvatarBox: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
     backgroundColor: "#F9FAFB",
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
     borderColor: "#E5E7EB",
   },
-  supplierName: {
+  cardSalonName: {
     fontSize: 13,
     fontWeight: "700",
     color: "#111827",
   },
-  categorySub: {
+  cardDateText: {
     fontSize: 10,
     color: "#6B7280",
     marginTop: 1,
   },
-  dateText: {
-    fontSize: 9,
-    color: "#9CA3AF",
-    marginTop: 2,
-  },
-  costCol: {
-    alignItems: "flex-end",
-  },
-  costVal: {
+  cardCostText: {
     fontSize: 14,
     fontWeight: "800",
     color: "#111827",
   },
-  badgePill: {
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
-    marginTop: 3,
+  cardMoreActionBtn: {
+    padding: 4,
+    marginTop: 2,
   },
-  badgeText: {
-    fontSize: 9,
-    fontWeight: "700",
-  },
-  attachmentLink: {
+  cardSupplierRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
-    marginTop: 8,
-    paddingTop: 6,
-    borderTopWidth: 1,
-    borderTopColor: "#F3F4F6",
+    gap: 6,
+    marginBottom: 8,
   },
-  attachmentLinkText: {
-    fontSize: 10,
+  cardSupplierLabel: {
+    fontSize: 11,
+    color: "#6B7280",
+    fontWeight: "500",
+  },
+  cardSupplierValue: {
+    fontSize: 11,
     fontWeight: "600",
-    color: "#635BFF",
+    color: "#374151",
   },
-  expensesGrid: {
+  cardBadgesRow: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 8,
+    alignItems: "center",
+    gap: 6,
   },
-  gridCard: {
-    width: "48.5%",
+  badgePill: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  badgePillText: {
+    fontSize: 10,
+    fontWeight: "700",
+  },
+  cardActionsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    borderTopWidth: 1,
+    borderTopColor: "#F3F4F6",
+    paddingTop: 10,
+    marginTop: 10,
+  },
+  cardActionBtn: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 7,
+    paddingHorizontal: 6,
+    borderRadius: 8,
+    backgroundColor: "#F9FAFB",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  cardActionBtnPrimary: {
+    backgroundColor: "#F5F3FF",
+    borderColor: "#DDD6FE",
+  },
+  cardActionBtnText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#374151",
+  },
+  paginationCard: {
     backgroundColor: "#FFFFFF",
     borderRadius: 12,
     padding: 12,
     borderWidth: 1,
     borderColor: "#E5E7EB",
-  },
-  gridTop: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 8,
+    flexWrap: "wrap",
+    gap: 8,
   },
-  gridCost: {
-    fontSize: 14,
-    fontWeight: "800",
-    color: "#111827",
-    marginTop: 4,
+  paginationCountText: {
+    fontSize: 11,
+    color: "#6B7280",
+    fontWeight: "500",
+  },
+  paginationControls: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+  },
+  pageArrowBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+    borderRadius: 6,
+    backgroundColor: "#F9FAFB",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  pageArrowText: {
+    fontSize: 11,
+    fontWeight: "600",
+    color: "#6B7280",
+  },
+  pageNumberBtn: {
+    width: 28,
+    height: 28,
+    borderRadius: 6,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#F9FAFB",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  pageNumberBtnActive: {
+    backgroundColor: "#635BFF",
+    borderColor: "#635BFF",
+  },
+  pageNumberText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#374151",
+  },
+  pageNumberTextActive: {
+    color: "#FFFFFF",
+  },
+  modalMenuContent: {
+    gap: 4,
+  },
+  modalMenuItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: "#F3F4F6",
+  },
+  modalMenuText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#1F2937",
   },
   fieldLabel: {
     fontSize: 11,
@@ -726,147 +991,58 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   catOption: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
     backgroundColor: "#F3F4F6",
   },
   catOptionActive: {
     backgroundColor: "#EEECFF",
   },
   catOptionText: {
-    fontSize: 11,
+    fontSize: 10,
     color: "#4B5563",
   },
   catOptionTextActive: {
     color: "#635BFF",
     fontWeight: "700",
   },
-  checkboxRow: {
+  detailHeader: {
     flexDirection: "row",
-    alignItems: "flex-start",
+    alignItems: "center",
     gap: 10,
-    marginVertical: 4,
+    backgroundColor: "#F9FAFB",
+    padding: 10,
+    borderRadius: 10,
   },
-  checkbox: {
-    width: 18,
-    height: 18,
-    borderRadius: 4,
-    borderWidth: 1.5,
-    borderColor: "#D1D5DB",
+  detailAvatarBox: {
+    width: 38,
+    height: 38,
+    borderRadius: 8,
+    backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
-    marginTop: 2,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
   },
-  checkboxActive: {
-    backgroundColor: "#635BFF",
-    borderColor: "#635BFF",
-  },
-  checkboxTitle: {
-    fontSize: 12,
+  detailSupplierName: {
+    fontSize: 13,
     fontWeight: "700",
     color: "#111827",
   },
-  checkboxSub: {
+  detailDateText: {
     fontSize: 10,
     color: "#6B7280",
-  },
-  attachFileBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    backgroundColor: "#F9FAFB",
-    paddingVertical: 10,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-    borderStyle: "dashed",
-    marginVertical: 4,
-  },
-  attachFileBtnActive: {
-    backgroundColor: "#ECFDF5",
-    borderColor: "#10B981",
-  },
-  attachFileBtnText: {
-    fontSize: 11,
-    fontWeight: "700",
-    color: "#635BFF",
-  },
-  warningBox: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#FEF2F2",
-    borderRadius: 10,
-    padding: 10,
-    borderWidth: 1,
-    borderColor: "#FEE2E2",
-  },
-  warningTitle: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#B91C1C",
-  },
-  warningDesc: {
-    fontSize: 11,
-    color: "#7F1D1D",
     marginTop: 1,
   },
-  auditRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  auditLabel: {
-    fontSize: 11,
-    color: "#6B7280",
-  },
-  auditVal: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#111827",
-  },
-  attachmentCard: {
-    alignItems: "center",
-    backgroundColor: "#F9FAFB",
-    borderRadius: 12,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-    gap: 6,
-  },
-  attachmentName: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#111827",
-  },
-  attachmentSub: {
-    fontSize: 10,
-    color: "#6B7280",
-  },
-  expenseDetailHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#F9FAFB",
-    padding: 12,
-    borderRadius: 12,
-  },
-  expenseDetailSupplier: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: "#111827",
-  },
-  expenseDetailDate: {
-    fontSize: 10,
-    color: "#6B7280",
-  },
-  expenseDetailCost: {
+  detailCostText: {
     fontSize: 15,
     fontWeight: "800",
     color: "#111827",
   },
   detailBox: {
     backgroundColor: "#F9FAFB",
-    borderRadius: 12,
+    borderRadius: 10,
     padding: 12,
     gap: 8,
   },
@@ -882,5 +1058,25 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "600",
     color: "#111827",
+  },
+  attachmentCard: {
+    backgroundColor: "#FAF9FF",
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#EEECFF",
+    alignItems: "center",
+    padding: 20,
+  },
+  attachmentName: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: "#111827",
+    marginTop: 8,
+  },
+  attachmentSub: {
+    fontSize: 11,
+    color: "#6B7280",
+    marginTop: 2,
+    textAlign: "center",
   },
 });

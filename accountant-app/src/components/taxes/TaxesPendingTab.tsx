@@ -6,27 +6,18 @@ import {
   TouchableOpacity,
   ScrollView,
   TextInput,
-  Alert,
-  Share,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import {
   PendingTaxItem,
   INITIAL_PENDING_TAXES,
 } from "@/data/taxesData";
-import CustomModal from "@/components/ui/CustomModal";
-import CustomButton from "@/components/ui/CustomButton";
 
 export default function TaxesPendingTab() {
-  const [taxes, setTaxes] = useState<PendingTaxItem[]>(INITIAL_PENDING_TAXES);
+  const [taxes] = useState<PendingTaxItem[]>(INITIAL_PENDING_TAXES);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"All" | "Pending" | "Declined">("All");
   const [typeFilter, setTypeFilter] = useState<string>("All");
-
-  const [selectedTax, setSelectedTax] = useState<PendingTaxItem | null>(null);
-  const [approvingTax, setApprovingTax] = useState<PendingTaxItem | null>(null);
-  const [decliningTax, setDecliningTax] = useState<PendingTaxItem | null>(null);
-  const [declineReason, setDeclineReason] = useState("");
 
   const taxTypes = ["All", "VAT", "Income Tax", "Corporate Tax", "Sales Tax"];
 
@@ -39,38 +30,6 @@ export default function TaxesPendingTab() {
     const matchesType = typeFilter === "All" || t.taxType === typeFilter;
     return matchesSearch && matchesStatus && matchesType;
   });
-
-  const handleApproveConfirm = () => {
-    if (!approvingTax) return;
-
-    setTaxes((prev) => prev.filter((t) => t.id !== approvingTax.id));
-    setApprovingTax(null);
-    Alert.alert("Approved & Filed", `Tax declaration for ${approvingTax.salon} marked as Approved.`);
-  };
-
-  const handleDeclineConfirm = () => {
-    if (!decliningTax) return;
-
-    setTaxes((prev) =>
-      prev.map((t) =>
-        t.id === decliningTax.id ? { ...t, status: "Declined" as const } : t
-      )
-    );
-    setDecliningTax(null);
-    setDeclineReason("");
-    Alert.alert("Declined", `Tax declaration for ${decliningTax.salon} flagged as Declined.`);
-  };
-
-  const handleShareTax = async (tax: PendingTaxItem) => {
-    try {
-      await Share.share({
-        message: `Tax Declaration (${tax.taxType} - ${tax.tributoCode || ""})\nSalon: ${tax.salon}\nAmount: ${tax.amount}\nDue Date: ${tax.dueDate}\nStatus: ${tax.status}`,
-        title: `${tax.taxType} - ${tax.salon}`,
-      });
-    } catch (e: any) {
-      Alert.alert("Share", e.message);
-    }
-  };
 
   const getTaxTypeStyle = (type: string) => {
     switch (type) {
@@ -217,188 +176,11 @@ export default function TaxesPendingTab() {
                     <Text style={styles.dueDateText}>{tax.dueDate}</Text>
                   </View>
                 </View>
-
-                {/* Actions Footer */}
-                <View style={styles.cardFooter}>
-                  <TouchableOpacity
-                    style={styles.detailsBtn}
-                    onPress={() => setSelectedTax(tax)}
-                    activeOpacity={0.7}
-                  >
-                    <Ionicons name="document-text-outline" size={15} color="#635BFF" style={{ marginRight: 4 }} />
-                    <Text style={styles.detailsBtnText}>F24 Details</Text>
-                  </TouchableOpacity>
-
-                  <View style={styles.actionBtnsGroup}>
-                    <TouchableOpacity
-                      style={styles.declineBtn}
-                      onPress={() => setDecliningTax(tax)}
-                      activeOpacity={0.7}
-                    >
-                      <Ionicons name="close" size={14} color="#EF4444" style={{ marginRight: 2 }} />
-                      <Text style={styles.declineBtnText}>Decline</Text>
-                    </TouchableOpacity>
-
-                    <TouchableOpacity
-                      style={styles.approveBtn}
-                      onPress={() => setApprovingTax(tax)}
-                      activeOpacity={0.7}
-                    >
-                      <Ionicons name="checkmark" size={14} color="#FFFFFF" style={{ marginRight: 2 }} />
-                      <Text style={styles.approveBtnText}>Approve</Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
               </View>
             );
           })
         )}
       </View>
-
-      {/* ================= MODALS ================= */}
-
-      {/* 1. Tax Details Modal */}
-      {selectedTax && (
-        <CustomModal
-          visible={!!selectedTax}
-          onClose={() => setSelectedTax(null)}
-          title="Modello F24 Declaration Details"
-        >
-          <View style={{ gap: 14 }}>
-            <View style={styles.modalHeaderRow}>
-              <View style={[styles.taxTypeBadge, { backgroundColor: "#EEECFF" }]}>
-                <Text style={[styles.taxTypeText, { color: "#635BFF" }]}>
-                  {selectedTax.taxType}
-                </Text>
-              </View>
-              <Text style={styles.modalHeaderSalon}>{selectedTax.salon}</Text>
-            </View>
-
-            <View style={styles.detailsBox}>
-              <View style={styles.detailsRow}>
-                <Text style={styles.detailLabel}>Fiscal Tax Code:</Text>
-                <Text style={[styles.detailVal, { color: "#635BFF" }]}>{selectedTax.tributoCode || "F24 Standard"}</Text>
-              </View>
-              <View style={styles.detailsRow}>
-                <Text style={styles.detailLabel}>Declaration Period:</Text>
-                <Text style={styles.detailVal}>{selectedTax.period}</Text>
-              </View>
-              <View style={styles.detailsRow}>
-                <Text style={styles.detailLabel}>Filing Due Date:</Text>
-                <Text style={styles.detailVal}>{selectedTax.dueDate}</Text>
-              </View>
-              <View style={styles.detailsRow}>
-                <Text style={styles.detailLabel}>Current Status:</Text>
-                <Text
-                  style={[
-                    styles.detailVal,
-                    { color: selectedTax.status === "Pending" ? "#D97706" : "#DC2626" },
-                  ]}
-                >
-                  {selectedTax.status}
-                </Text>
-              </View>
-              <View style={[styles.detailsRow, { borderTopWidth: 1, borderTopColor: "#E5E7EB", paddingTop: 8 }]}>
-                <Text style={[styles.detailLabel, { fontWeight: "700" }]}>Total Payable:</Text>
-                <Text style={[styles.detailVal, { fontSize: 16, fontWeight: "800", color: "#111827" }]}>
-                  {selectedTax.amount}
-                </Text>
-              </View>
-            </View>
-
-            <View style={{ flexDirection: "row", gap: 10 }}>
-              <CustomButton
-                title="Share Filing"
-                onPress={() => handleShareTax(selectedTax)}
-                variant="outline"
-                style={{ flex: 1 }}
-              />
-              <CustomButton
-                title="Close"
-                onPress={() => setSelectedTax(null)}
-                variant="primary"
-                style={{ flex: 1 }}
-              />
-            </View>
-          </View>
-        </CustomModal>
-      )}
-
-      {/* 2. Approve Modal */}
-      {approvingTax && (
-        <CustomModal
-          visible={!!approvingTax}
-          onClose={() => setApprovingTax(null)}
-          title="Approve & Transmit Tax"
-        >
-          <View style={{ paddingTop: 4, gap: 12 }}>
-            <Text style={{ fontSize: 13, color: "#374151" }}>
-              Are you sure you want to approve the {approvingTax.taxType} declaration of{" "}
-              <Text style={{ fontWeight: "700" }}>{approvingTax.amount}</Text> for{" "}
-              <Text style={{ fontWeight: "700" }}>{approvingTax.salon}</Text>?
-            </Text>
-            <Text style={{ fontSize: 11, color: "#6B7280" }}>
-              This will officially authorize transmission to Agenzia delle Entrate via Entratel/Fisconline channel.
-            </Text>
-
-            <View style={{ flexDirection: "row", gap: 10, marginTop: 8 }}>
-              <CustomButton
-                title="Cancel"
-                onPress={() => setApprovingTax(null)}
-                variant="outline"
-                style={{ flex: 1 }}
-              />
-              <CustomButton
-                title="Approve"
-                onPress={handleApproveConfirm}
-                variant="primary"
-                style={{ flex: 1 }}
-              />
-            </View>
-          </View>
-        </CustomModal>
-      )}
-
-      {/* 3. Decline Modal */}
-      {decliningTax && (
-        <CustomModal
-          visible={!!decliningTax}
-          onClose={() => setDecliningTax(null)}
-          title="Decline Tax Filing"
-        >
-          <View style={{ paddingTop: 4, gap: 12 }}>
-            <Text style={{ fontSize: 13, color: "#374151" }}>
-              Specify the reason for declining {decliningTax.salon}&apos;s {decliningTax.taxType} declaration:
-            </Text>
-
-            <TextInput
-              style={styles.declineInput}
-              placeholder="e.g. Discrepancy in receipts or VAT recalculation needed..."
-              placeholderTextColor="#9CA3AF"
-              multiline
-              numberOfLines={3}
-              value={declineReason}
-              onChangeText={setDeclineReason}
-              textAlignVertical="top"
-            />
-
-            <View style={{ flexDirection: "row", gap: 10, marginTop: 8 }}>
-              <CustomButton
-                title="Cancel"
-                onPress={() => setDecliningTax(null)}
-                variant="outline"
-                style={{ flex: 1 }}
-              />
-              <CustomButton
-                title="Decline"
-                onPress={handleDeclineConfirm}
-                variant="danger"
-                style={{ flex: 1 }}
-              />
-            </View>
-          </View>
-        </CustomModal>
-      )}
     </View>
   );
 }
@@ -582,52 +364,6 @@ const styles = StyleSheet.create({
     color: "#111827",
     marginTop: 4,
   },
-  cardFooter: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  detailsBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  detailsBtnText: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#635BFF",
-  },
-  actionBtnsGroup: {
-    flexDirection: "row",
-    gap: 8,
-  },
-  declineBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
-    backgroundColor: "#FEF2F2",
-    borderWidth: 1,
-    borderColor: "#FEE2E2",
-  },
-  declineBtnText: {
-    fontSize: 11,
-    fontWeight: "700",
-    color: "#EF4444",
-  },
-  approveBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-    backgroundColor: "#10B981",
-  },
-  approveBtnText: {
-    fontSize: 11,
-    fontWeight: "700",
-    color: "#FFFFFF",
-  },
   emptyCard: {
     backgroundColor: "#FFFFFF",
     borderRadius: 16,
@@ -647,44 +383,5 @@ const styles = StyleSheet.create({
     color: "#6B7280",
     marginTop: 2,
   },
-  modalHeaderRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  modalHeaderSalon: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: "#111827",
-  },
-  detailsBox: {
-    backgroundColor: "#F9FAFB",
-    borderRadius: 12,
-    padding: 12,
-    gap: 10,
-  },
-  detailsRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  detailLabel: {
-    fontSize: 12,
-    color: "#6B7280",
-  },
-  detailVal: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#111827",
-  },
-  declineInput: {
-    backgroundColor: "#F9FAFB",
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-    padding: 10,
-    fontSize: 12,
-    color: "#111827",
-    minHeight: 70,
-  },
 });
+

@@ -6,6 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
   StatusBar,
+  Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -22,11 +23,19 @@ type TaxTabType = "Overview" | "Pending" | "History" | "Upload";
 export default function TaxesScreen() {
   const [activeTab, setActiveTab] = useState<TaxTabType>("Overview");
 
-  const tabItems: { key: "Overview" | "Pending" | "History"; label: string }[] = [
+  const tabItems: { key: TaxTabType; label: string }[] = [
     { key: "Overview", label: "Overview" },
     { key: "Pending", label: "Pending" },
     { key: "History", label: "History" },
+    { key: "Upload", label: "New Upload" },
   ];
+
+  const handleExport = () => {
+    Alert.alert(
+      "Export Tax Declarations",
+      "Tax declarations and F24 filing reports have been exported successfully."
+    );
+  };
 
   return (
     <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
@@ -42,40 +51,42 @@ export default function TaxesScreen() {
           <Text style={styles.headerTitle}>Tax Declarations & F24</Text>
         </View>
 
+        {/* Export Button */}
         <TouchableOpacity
-          style={[
-            styles.uploadNavBtn,
-            activeTab === "Upload" && styles.uploadNavBtnActive,
-          ]}
-          onPress={() => setActiveTab(activeTab === "Upload" ? "Overview" : "Upload")}
+          style={styles.exportNavBtn}
+          onPress={handleExport}
           activeOpacity={0.8}
         >
           <Ionicons
-            name={activeTab === "Upload" ? "close" : "cloud-upload-outline"}
-            size={16}
-            color="#FFFFFF"
+            name="download-outline"
+            size={15}
+            color="#635BFF"
             style={{ marginRight: 4 }}
           />
-          <Text style={styles.uploadNavBtnText}>
-            {activeTab === "Upload" ? "Close Upload" : "New Upload"}
-          </Text>
+          <Text style={styles.exportNavBtnText}>Export</Text>
         </TouchableOpacity>
       </View>
 
-      {/* Sub Tabs Bar */}
+      {/* Sub Tabs Bar (Overview, Pending, History, New Upload) */}
       <View style={styles.subTabsContainer}>
-        {tabItems.map((tab) => (
-          <TouchableOpacity
-            key={tab.key}
-            style={[styles.subTabButton, activeTab === tab.key && styles.subTabButtonActive]}
-            onPress={() => setActiveTab(tab.key)}
-            activeOpacity={0.8}
-          >
-            <Text style={[styles.subTabText, activeTab === tab.key && styles.subTabTextActive]}>
-              {tab.label}
-            </Text>
-          </TouchableOpacity>
-        ))}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 8 }}
+        >
+          {tabItems.map((tab) => (
+            <TouchableOpacity
+              key={tab.key}
+              style={[styles.subTabButton, activeTab === tab.key && styles.subTabButtonActive]}
+              onPress={() => setActiveTab(tab.key)}
+              activeOpacity={0.8}
+            >
+              <Text style={[styles.subTabText, activeTab === tab.key && styles.subTabTextActive]}>
+                {tab.label}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
       </View>
 
       {/* Main Scrollable Content */}
@@ -123,27 +134,25 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     color: "#111827",
   },
-  uploadNavBtn: {
+  exportNavBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#635BFF",
+    backgroundColor: "#EEECFF",
+    borderWidth: 1,
+    borderColor: "#E0DEFF",
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 20,
   },
-  uploadNavBtnActive: {
-    backgroundColor: "#EF4444",
-  },
-  uploadNavBtnText: {
+  exportNavBtnText: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#FFFFFF",
+    color: "#635BFF",
   },
   subTabsContainer: {
     flexDirection: "row",
     paddingHorizontal: 16,
     paddingVertical: 8,
-    gap: 8,
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
     borderBottomColor: "#F3F4F6",
@@ -172,3 +181,4 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
 });
+

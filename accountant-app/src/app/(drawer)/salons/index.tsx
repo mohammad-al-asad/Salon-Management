@@ -72,8 +72,22 @@ export default function SalonsScreen() {
 
   // Handlers
   const handleSelectSalon = (salon: SalonInfo) => {
-    setSelectedSalon(salon);
-    setShowViewModal(true);
+    router.push({
+      pathname: "/(drawer)/salons/view-salon" as any,
+      params: {
+        id: salon.id,
+        name: salon.name,
+        badge: salon.badge,
+        ownerName: salon.ownerName,
+        city: salon.city,
+        email: salon.email,
+        plan: salon.plan,
+        planPrice: salon.planPrice,
+        paymentStatus: salon.paymentStatus,
+        nextRenewal: salon.nextRenewal,
+        referral: salon.referral,
+      },
+    });
   };
 
   const handleInviteSuccess = (data: {

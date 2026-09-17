@@ -7,7 +7,6 @@ import {
   ScrollView,
   TextInput,
   Alert,
-  Share,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as DocumentPicker from "expo-document-picker";
@@ -129,17 +128,6 @@ export default function EmployeeNoticesTab() {
     setUploadNoticeTitle("");
     setAttachedDoc(null);
     Alert.alert("Notice Uploaded", "Document published to staff records.");
-  };
-
-  const handleShareNotice = async (notice: EmployeeNoticeItem) => {
-    try {
-      await Share.share({
-        message: `Official Notice: ${notice.title}\nRecipient: ${notice.recipient.name}\nDate: ${notice.dateSent}\n\n${notice.message}`,
-        title: notice.title,
-      });
-    } catch (e: any) {
-      Alert.alert("Share", e.message);
-    }
   };
 
   return (
@@ -272,14 +260,6 @@ export default function EmployeeNoticesTab() {
                 >
                   <Ionicons name="eye-outline" size={16} color="#635BFF" style={{ marginRight: 4 }} />
                   <Text style={styles.viewDetailsText}>View Details</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={styles.shareBtn}
-                  onPress={() => handleShareNotice(notice)}
-                  activeOpacity={0.7}
-                >
-                  <Ionicons name="share-social-outline" size={16} color="#6B7280" />
                 </TouchableOpacity>
               </View>
             </View>
@@ -709,9 +689,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "700",
     color: "#635BFF",
-  },
-  shareBtn: {
-    padding: 6,
   },
   emptyCard: {
     backgroundColor: "#FFFFFF",
