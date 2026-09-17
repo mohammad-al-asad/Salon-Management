@@ -18,6 +18,13 @@ interface EditRoleModalProps {
   onSave: (updated: RoleUser) => void;
 }
 
+const AVATAR_OPTIONS = [
+  "/avatar/icon1.png",
+  "/avatar/icon2.png",
+  "/avatar/icon3.png",
+  "/avatar/icon4.png",
+];
+
 export default function EditRoleModal({
   visible,
   onClose,
@@ -26,14 +33,30 @@ export default function EditRoleModal({
 }: EditRoleModalProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [selectedRole, setSelectedRole] = useState("Admin");
-  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [selectedRole, setSelectedRole] = useState("Owner");
+  const [assignedDate, setAssignedDate] = useState("");
+  const [createdBy, setCreatedBy] = useState("");
+  const [creatorRole, setCreatorRole] = useState("");
+  const [avatarUrl, setAvatarUrl] = useState("/avatar/icon1.png");
+  const [avatarBg, setAvatarBg] = useState("bg-[#FCE7F3]");
+
+  const [roleDropdownOpen, setRoleDropdownOpen] = useState(false);
+  const [avatarDropdownOpen, setAvatarDropdownOpen] = useState(false);
 
   useEffect(() => {
     if (roleUser) {
-      setName(roleUser.name);
-      setEmail(roleUser.email);
-      setSelectedRole(roleUser.role);
+      setName(roleUser.name || "");
+      setEmail(roleUser.email || "");
+      setSelectedRole(roleUser.role || "Owner");
+      setAssignedDate(roleUser.date || "05/05/2026");
+      setCreatedBy(roleUser.createdBy || "Maria Rodriguez");
+      setCreatorRole(roleUser.creatorRole || "Owner");
+      setAvatarUrl(roleUser.avatarUrl || "/avatar/icon1.png");
+      setAvatarBg(
+        roleUser.avatarBg.startsWith("#")
+          ? `bg-[${roleUser.avatarBg}]`
+          : roleUser.avatarBg || "bg-[#FCE7F3]"
+      );
     }
   }, [roleUser, visible]);
 
@@ -44,6 +67,11 @@ export default function EditRoleModal({
       name: name.trim() || roleUser.name,
       email: email.trim() || roleUser.email,
       role: selectedRole,
+      date: assignedDate.trim() || roleUser.date,
+      createdBy: createdBy.trim() || roleUser.createdBy,
+      creatorRole: creatorRole.trim() || roleUser.creatorRole,
+      avatarUrl: avatarUrl.trim() || roleUser.avatarUrl,
+      avatarBg: avatarBg.trim() || roleUser.avatarBg,
       lastUpdate: "Just now",
     });
     onClose();
@@ -58,88 +86,140 @@ export default function EditRoleModal({
           {/* Header */}
           <View style={styles.headerRow}>
             <View style={styles.headerLeft}>
-              <View style={styles.iconCircle}>
-                <Ionicons name="shield-checkmark" size={18} color="#635BFF" />
-              </View>
               <Text style={styles.title}>Edit Role Assignment</Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
-              <Ionicons name="close" size={20} color="#64748B" />
+              <Ionicons name="close" size={20} color="#94A3B8" />
             </TouchableOpacity>
           </View>
 
           <ScrollView style={styles.formScroll} showsVerticalScrollIndicator={false}>
-            {/* Name Input */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Full Name</Text>
-              <TextInput
-                style={styles.input}
-                value={name}
-                onChangeText={setName}
-                placeholder="Staff member name"
-                placeholderTextColor="#94A3B8"
-              />
+            {/* Row 1: Full Name & Email Address */}
+            <View style={styles.rowTwoCols}>
+              <View style={[styles.inputGroup, { flex: 1 }]}>
+                <Text style={styles.label}>Full Name</Text>
+                <TextInput
+                  style={styles.input}
+                  value={name}
+                  onChangeText={setName}
+                  placeholder="Shah Aman"
+                  placeholderTextColor="#94A3B8"
+                />
+              </View>
+
+              <View style={[styles.inputGroup, { flex: 1 }]}>
+                <Text style={styles.label}>Email Address</Text>
+                <TextInput
+                  style={styles.input}
+                  value={email}
+                  onChangeText={setEmail}
+                  placeholder="aman@gmail.com"
+                  placeholderTextColor="#94A3B8"
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                />
+              </View>
             </View>
 
-            {/* Email Input */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Email Address</Text>
-              <TextInput
-                style={styles.input}
-                value={email}
-                onChangeText={setEmail}
-                placeholder="staff@gmail.com"
-                placeholderTextColor="#94A3B8"
-                keyboardType="email-address"
-                autoCapitalize="none"
-              />
-            </View>
-
-            {/* Role Selection */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Assigned Role</Text>
-              <TouchableOpacity
-                style={styles.dropdownTrigger}
-                onPress={() => setDropdownOpen(!dropdownOpen)}
-                activeOpacity={0.8}
-              >
-                <View style={[styles.roleBadge, { backgroundColor: currentBadge.bg }]}>
-                  <Text style={[styles.roleBadgeText, { color: currentBadge.text }]}>
+            {/* Row 2: Role & Assigned Date */}
+            <View style={styles.rowTwoCols}>
+              <View style={[styles.inputGroup, { flex: 1 }]}>
+                <Text style={styles.label}>Role</Text>
+                <TouchableOpacity
+                  style={[
+                    styles.dropdownTrigger,
+                    roleDropdownOpen && styles.dropdownTriggerActive,
+                  ]}
+                  onPress={() => {
+                    setRoleDropdownOpen(!roleDropdownOpen);
+                    setAvatarDropdownOpen(false);
+                  }}
+                  activeOpacity={0.8}
+                >
+                  <Text style={styles.dropdownTriggerText} numberOfLines={1}>
                     {selectedRole}
                   </Text>
-                </View>
-                <Ionicons
-                  name={dropdownOpen ? "chevron-up" : "chevron-down"}
-                  size={18}
-                  color="#64748B"
-                />
-              </TouchableOpacity>
+                  <Ionicons
+                    name={roleDropdownOpen ? "chevron-up" : "chevron-down"}
+                    size={16}
+                    color={roleDropdownOpen ? "#635BFF" : "#64748B"}
+                  />
+                </TouchableOpacity>
+              </View>
 
-              {dropdownOpen && (
-                <View style={styles.dropdownList}>
-                  {ROLE_OPTIONS.map((opt) => {
-                    const badge = getRoleBadgeStyle(opt);
-                    const isSelected = selectedRole === opt;
-                    return (
-                      <TouchableOpacity
-                        key={opt}
-                        style={[styles.dropdownItem, isSelected && styles.dropdownItemActive]}
-                        onPress={() => {
-                          setSelectedRole(opt);
-                          setDropdownOpen(false);
-                        }}
-                      >
-                        <View style={[styles.roleBadge, { backgroundColor: badge.bg }]}>
-                          <Text style={[styles.roleBadgeText, { color: badge.text }]}>
-                            {opt}
-                          </Text>
-                        </View>
-                        {isSelected && <Ionicons name="checkmark" size={16} color="#635BFF" />}
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              )}
+              <View style={[styles.inputGroup, { flex: 1 }]}>
+                <Text style={styles.label}>Assigned Date</Text>
+                <TextInput
+                  style={styles.input}
+                  value={assignedDate}
+                  onChangeText={setAssignedDate}
+                  placeholder="05/05/2026"
+                  placeholderTextColor="#94A3B8"
+                />
+              </View>
+            </View>
+
+            {/* Row 3: Created By & Creator Role */}
+            <View style={styles.rowTwoCols}>
+              <View style={[styles.inputGroup, { flex: 1 }]}>
+                <Text style={styles.label}>Created By</Text>
+                <TextInput
+                  style={styles.input}
+                  value={createdBy}
+                  onChangeText={setCreatedBy}
+                  placeholder="Maria Rodriguez"
+                  placeholderTextColor="#94A3B8"
+                />
+              </View>
+
+              <View style={[styles.inputGroup, { flex: 1 }]}>
+                <Text style={styles.label}>Creator Role</Text>
+                <TextInput
+                  style={styles.input}
+                  value={creatorRole}
+                  onChangeText={setCreatorRole}
+                  placeholder="Owner"
+                  placeholderTextColor="#94A3B8"
+                />
+              </View>
+            </View>
+
+            {/* Row 4: Avatar Icon URL & Avatar Background Class */}
+            <View style={styles.rowTwoCols}>
+              <View style={[styles.inputGroup, { flex: 1 }]}>
+                <Text style={styles.label}>Avatar Icon URL</Text>
+                <TouchableOpacity
+                  style={[
+                    styles.dropdownTrigger,
+                    avatarDropdownOpen && styles.dropdownTriggerActive,
+                  ]}
+                  onPress={() => {
+                    setAvatarDropdownOpen(!avatarDropdownOpen);
+                    setRoleDropdownOpen(false);
+                  }}
+                  activeOpacity={0.8}
+                >
+                  <Text style={styles.dropdownTriggerText} numberOfLines={1}>
+                    {avatarUrl}
+                  </Text>
+                  <Ionicons
+                    name={avatarDropdownOpen ? "chevron-up" : "chevron-down"}
+                    size={16}
+                    color={avatarDropdownOpen ? "#635BFF" : "#64748B"}
+                  />
+                </TouchableOpacity>
+              </View>
+
+              <View style={[styles.inputGroup, { flex: 1 }]}>
+                <Text style={styles.label}>Avatar Background Class</Text>
+                <TextInput
+                  style={styles.input}
+                  value={avatarBg}
+                  onChangeText={setAvatarBg}
+                  placeholder="bg-[#FCE7F3]"
+                  placeholderTextColor="#94A3B8"
+                />
+              </View>
             </View>
           </ScrollView>
 
@@ -152,6 +232,81 @@ export default function EditRoleModal({
               <Text style={styles.saveBtnText}>Save Changes</Text>
             </TouchableOpacity>
           </View>
+
+          {/* Backdrop to dismiss dropdown on outside tap */}
+          {(roleDropdownOpen || avatarDropdownOpen) && (
+            <TouchableOpacity
+              style={StyleSheet.absoluteFill}
+              activeOpacity={1}
+              onPress={() => {
+                setRoleDropdownOpen(false);
+                setAvatarDropdownOpen(false);
+              }}
+            />
+          )}
+
+          {/* Floating Role Dropdown - Rendered after footerRow so it floats on TOP of all buttons & fields */}
+          {roleDropdownOpen && (
+            <View style={styles.roleDropdownFloating}>
+              <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
+                {ROLE_OPTIONS.map((opt) => {
+                  const isSelected = selectedRole === opt;
+                  return (
+                    <TouchableOpacity
+                      key={opt}
+                      style={[styles.dropdownItem, isSelected && styles.dropdownItemActive]}
+                      onPress={() => {
+                        setSelectedRole(opt);
+                        setRoleDropdownOpen(false);
+                      }}
+                    >
+                      <Text
+                        style={[
+                          styles.dropdownItemText,
+                          isSelected && styles.dropdownItemTextActive,
+                        ]}
+                      >
+                        {opt}
+                      </Text>
+                      {isSelected && <Ionicons name="checkmark" size={14} color="#635BFF" />}
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+            </View>
+          )}
+
+          {/* Floating Avatar Dropdown - Rendered after footerRow */}
+          {avatarDropdownOpen && (
+            <View style={styles.avatarDropdownFloating}>
+              <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
+                {AVATAR_OPTIONS.map((opt) => {
+                  const isSelected = avatarUrl === opt;
+                  return (
+                    <TouchableOpacity
+                      key={opt}
+                      style={[styles.dropdownItem, isSelected && styles.dropdownItemActive]}
+                      onPress={() => {
+                        setAvatarUrl(opt);
+                        setAvatarDropdownOpen(false);
+                      }}
+                    >
+                      <Text
+                        style={[
+                          styles.dropdownItemText,
+                          isSelected && styles.dropdownItemTextActive,
+                        ]}
+                        numberOfLines={1}
+                      >
+                        {opt}
+                      </Text>
+                      {isSelected && <Ionicons name="checkmark" size={14} color="#635BFF" />}
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+            </View>
+          )}
         </View>
       </View>
     </Modal>
@@ -164,15 +319,16 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0, 0, 0, 0.45)",
     justifyContent: "center",
     alignItems: "center",
-    padding: 20,
+    padding: 16,
   },
   card: {
     width: "100%",
-    maxWidth: 420,
+    maxWidth: 480,
     backgroundColor: "#FFFFFF",
     borderRadius: 16,
     padding: 20,
-    maxHeight: "85%",
+    maxHeight: "90%",
+    position: "relative",
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.12,
@@ -184,27 +340,18 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     marginBottom: 16,
-    paddingBottom: 12,
+    paddingBottom: 14,
     borderBottomWidth: 1,
     borderBottomColor: "#F1F5F9",
   },
   headerLeft: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
-  },
-  iconCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
-    backgroundColor: "#EEF2FF",
-    alignItems: "center",
-    justifyContent: "center",
   },
   title: {
-    fontSize: 16,
+    fontSize: 17,
     fontFamily: "Manrope_700Bold",
-    color: "#1E293B",
+    color: "#0F172A",
   },
   closeBtn: {
     padding: 4,
@@ -212,14 +359,18 @@ const styles = StyleSheet.create({
   formScroll: {
     marginVertical: 4,
   },
+  rowTwoCols: {
+    flexDirection: "row",
+    gap: 12,
+    marginBottom: 14,
+  },
   inputGroup: {
-    marginBottom: 16,
+    gap: 6,
   },
   label: {
     fontSize: 12,
-    fontFamily: "Manrope_700Bold",
-    color: "#475569",
-    marginBottom: 6,
+    fontFamily: "Manrope_600SemiBold",
+    color: "#334155",
   },
   input: {
     height: 44,
@@ -230,7 +381,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: "Manrope_500Medium",
     color: "#1E293B",
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#FFFFFF",
   },
   dropdownTrigger: {
     height: 44,
@@ -241,41 +392,80 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#FFFFFF",
   },
-  roleBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
+  dropdownTriggerActive: {
+    borderColor: "#635BFF",
+    borderWidth: 1.5,
   },
-  roleBadgeText: {
-    fontSize: 12,
-    fontFamily: "Manrope_700Bold",
+  dropdownTriggerText: {
+    flex: 1,
+    marginRight: 8,
+    fontSize: 13,
+    fontFamily: "Manrope_500Medium",
+    color: "#1E293B",
   },
-  dropdownList: {
-    marginTop: 6,
+  roleDropdownFloating: {
+    position: "absolute",
+    top: 224,
+    left: 20,
+    right: "52%",
+    maxHeight: 220,
     backgroundColor: "#FFFFFF",
     borderRadius: 10,
     borderWidth: 1,
     borderColor: "#E2E8F0",
     padding: 4,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.18,
+    shadowRadius: 12,
+    elevation: 25,
+    zIndex: 9999,
+  },
+  avatarDropdownFloating: {
+    position: "absolute",
+    top: 366,
+    left: 20,
+    right: "52%",
+    maxHeight: 200,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    padding: 4,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.18,
+    shadowRadius: 12,
+    elevation: 25,
+    zIndex: 9999,
   },
   dropdownItem: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingVertical: 8,
+    paddingVertical: 9,
     paddingHorizontal: 10,
     borderRadius: 6,
   },
   dropdownItemActive: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#EEF2FF",
+  },
+  dropdownItemText: {
+    fontSize: 12.5,
+    fontFamily: "Manrope_500Medium",
+    color: "#334155",
+  },
+  dropdownItemTextActive: {
+    color: "#635BFF",
+    fontFamily: "Manrope_700Bold",
   },
   footerRow: {
     flexDirection: "row",
-    gap: 10,
+    gap: 12,
     marginTop: 16,
-    paddingTop: 12,
+    paddingTop: 14,
     borderTopWidth: 1,
     borderTopColor: "#F1F5F9",
   },
@@ -283,12 +473,14 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 44,
     borderRadius: 10,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#CBD5E1",
     alignItems: "center",
     justifyContent: "center",
   },
   cancelBtnText: {
-    fontSize: 13,
+    fontSize: 13.5,
     fontFamily: "Manrope_600SemiBold",
     color: "#475569",
   },
@@ -306,7 +498,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   saveBtnText: {
-    fontSize: 13,
+    fontSize: 13.5,
     fontFamily: "Manrope_700Bold",
     color: "#FFFFFF",
   },

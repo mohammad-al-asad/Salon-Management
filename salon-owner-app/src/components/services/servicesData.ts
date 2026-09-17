@@ -67,17 +67,21 @@ export const categoryColorMap: Record<string, { bg: string; text: string; border
 
 export const serviceIconList = [
   { id: "cut", name: "cut-outline", label: "Haircut" },
-  { id: "sparkles", name: "sparkles-outline", label: "Beauty" },
+  { id: "cloud", name: "cloud-outline", label: "Blowdry" },
   { id: "brush", name: "brush-outline", label: "Styling" },
-  { id: "color-wand", name: "color-wand-outline", label: "Color" },
-  { id: "water", name: "water-outline", label: "Wash" },
-  { id: "hand-left", name: "hand-left-outline", label: "Nails" },
-  { id: "rose", name: "rose-outline", label: "Spa" },
-  { id: "heart", name: "heart-outline", label: "Care" },
-  { id: "flash", name: "flash-outline", label: "Treatment" },
-  { id: "happy", name: "happy-outline", label: "Facial" },
-  { id: "fitness", name: "fitness-outline", label: "Massage" },
   { id: "eye", name: "eye-outline", label: "Brows" },
+  { id: "water", name: "water-outline", label: "Wash" },
+  { id: "sparkles", name: "sparkles-outline", label: "Beauty" },
+  { id: "happy", name: "happy-outline", label: "Facial" },
+  { id: "beaker", name: "beaker-outline", label: "Bath" },
+  { id: "color-palette", name: "color-palette-outline", label: "Color" },
+  { id: "color-wand", name: "color-wand-outline", label: "Touchup" },
+  { id: "star", name: "star-outline", label: "Premium" },
+  { id: "heart", name: "heart-outline", label: "Care" },
+  { id: "medkit", name: "medkit-outline", label: "Treatment" },
+  { id: "ribbon", name: "ribbon-outline", label: "Bridal" },
+  { id: "flame", name: "flame-outline", label: "Waxing" },
+  { id: "flash", name: "flash-outline", label: "Therapy" },
 ];
 
 export const mockMembers: MemberItem[] = [

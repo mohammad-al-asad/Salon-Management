@@ -11,13 +11,13 @@ import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Avatar from "@/components/Avatar";
+import Checkbox from "@/components/ui/Checkbox";
 import {
   initialServices,
   mockMembers,
   ServiceRecord,
   categoryColorMap,
 } from "@/components/services/servicesData";
-import EditServiceModal from "@/components/services/modals/EditServiceModal";
 import DeleteServiceModal from "@/components/services/modals/DeleteServiceModal";
 
 export default function ViewServiceScreen() {
@@ -25,47 +25,62 @@ export default function ViewServiceScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
-  const foundService = initialServices.find((s) => s.id === id) || initialServices[0];
+  const foundService =
+    initialServices.find((s) => s.id === id) || initialServices[0];
   const [service, setService] = useState<ServiceRecord>(foundService);
-
-  const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
   const assignedStaff = mockMembers.filter((m) =>
     service.assignedMembers ? service.assignedMembers.includes(m.id) : true
   );
 
-  const colorStyle = service.categoryStyle || categoryColorMap[service.category] || categoryColorMap["Category 1"];
+  const colorStyle =
+    service.categoryStyle ||
+    categoryColorMap[service.category] ||
+    categoryColorMap["Category 1"];
+
+  const toggleOnlineBooking = () => {
+    setService((prev) => ({
+      ...prev,
+      onlineBooking: prev.onlineBooking === false ? true : false,
+    }));
+  };
 
   return (
     <View style={[styles.container, { paddingTop: Math.max(insets.top, 12) }]}>
       {/* Top Header */}
       <View style={styles.topHeader}>
         <TouchableOpacity
-          style={styles.backBtn}
+          style={styles.headerIconBtn}
           onPress={() => router.back()}
           activeOpacity={0.7}
         >
           <Ionicons name="arrow-back" size={20} color="#1E293B" />
         </TouchableOpacity>
-        <View style={{ flex: 1 }}>
+
+        <View style={{ flex: 1, paddingHorizontal: 4 }}>
           <Text style={styles.headerTitle}>Service Details</Text>
-          <Text style={styles.headerSub}>Inspect pricing, duration and assignments</Text>
+          <Text style={styles.headerSub}>Overview & Configuration</Text>
         </View>
+
         <View style={styles.headerActions}>
           <TouchableOpacity
-            style={styles.headerActionBtn}
-            onPress={() => setIsEditOpen(true)}
+            style={styles.editHeaderBtn}
+            onPress={() =>
+              router.push(`/(drawer)/services/edit/${service.id}` as any)
+            }
             activeOpacity={0.7}
           >
             <Ionicons name="pencil" size={16} color="#635BFF" />
+            <Text style={styles.editHeaderBtnText}>Edit</Text>
           </TouchableOpacity>
+
           <TouchableOpacity
-            style={styles.headerDeleteBtn}
+            style={styles.deleteHeaderBtn}
             onPress={() => setIsDeleteOpen(true)}
             activeOpacity={0.7}
           >
-            <Ionicons name="trash-outline" size={16} color="#EF4444" />
+            <Ionicons name="trash-outline" size={17} color="#EF4444" />
           </TouchableOpacity>
         </View>
       </View>
@@ -75,124 +90,168 @@ export default function ViewServiceScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Main Details Card */}
-        <View style={styles.detailsCard}>
-          <View style={styles.detailsCardTop}>
+        {/* Main Service Hero Card */}
+        <View style={styles.heroCard}>
+          <View style={styles.heroCardHeader}>
+            <View style={styles.serviceIconWrap}>
+              <Ionicons
+                name={(service.iconName as any) || "cut-outline"}
+                size={28}
+                color="#635BFF"
+              />
+            </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.serviceBigName}>{service.name}</Text>
-              <View style={styles.tagRow}>
+              <Text style={styles.serviceNameText}>{service.name}</Text>
+              <View style={styles.badgesRow}>
                 <View
                   style={[
-                    styles.categoryBadge,
-                    { backgroundColor: colorStyle.bg, borderColor: colorStyle.border },
+                    styles.categoryPill,
+                    {
+                      backgroundColor: colorStyle.bg,
+                      borderColor: colorStyle.border,
+                    },
                   ]}
                 >
-                  <Text style={[styles.categoryBadgeText, { color: colorStyle.text }]}>
+                  <Text
+                    style={[styles.categoryPillText, { color: colorStyle.text }]}
+                  >
                     {service.category}
                   </Text>
                 </View>
 
                 {service.onlineBooking !== false ? (
-                  <View style={styles.onlineBadge}>
+                  <View style={styles.onlinePill}>
                     <View style={styles.onlineDot} />
-                    <Text style={styles.onlineBadgeText}>Online Booking Active</Text>
+                    <Text style={styles.onlinePillText}>Online Booking Active</Text>
                   </View>
                 ) : (
-                  <View style={styles.offlineBadge}>
-                    <Text style={styles.offlineBadgeText}>Internal Only</Text>
+                  <View style={styles.offlinePill}>
+                    <Text style={styles.offlinePillText}>Internal Only</Text>
                   </View>
                 )}
               </View>
             </View>
           </View>
 
-          {/* Key Metrics Grid */}
-          <View style={styles.metricsGrid}>
-            <View style={styles.metricBox}>
-              <Text style={styles.metricLabel}>Default Duration</Text>
-              <Text style={styles.metricValue}>{service.duration}</Text>
+          {/* Online Booking Interactive Toggle Bar */}
+          <TouchableOpacity
+            style={styles.onlineToggleBar}
+            onPress={toggleOnlineBooking}
+            activeOpacity={0.8}
+          >
+            <View style={styles.onlineToggleLeft}>
+              <View style={styles.globeIconCircle}>
+                <Ionicons name="globe-outline" size={18} color="#635BFF" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.onlineToggleTitle}>Online Bookings</Text>
+                <Text style={styles.onlineToggleSub}>
+                  {service.onlineBooking !== false
+                    ? "Available for direct online client bookings"
+                    : "Hidden from client online booking portal"}
+                </Text>
+              </View>
             </View>
-
-            <View style={styles.metricBox}>
-              <Text style={styles.metricLabel}>Post-Break</Text>
-              <Text style={styles.metricValue}>{service.postBreak}</Text>
-            </View>
-
-            <View style={styles.metricBox}>
-              <Text style={styles.metricLabel}>Service Price</Text>
-              <Text style={[styles.metricValue, { color: "#635BFF" }]}>{service.price}</Text>
-            </View>
-
-            <View style={styles.metricBox}>
-              <Text style={styles.metricLabel}>VAT Included</Text>
-              <Text style={styles.metricValue}>{service.vat}</Text>
-            </View>
-          </View>
-
-          {/* Description */}
-          {service.description ? (
-            <View style={styles.descriptionBox}>
-              <Text style={styles.descriptionLabel}>Description</Text>
-              <Text style={styles.descriptionText}>{service.description}</Text>
-            </View>
-          ) : null}
+            <Checkbox
+              checked={service.onlineBooking !== false}
+              onPress={toggleOnlineBooking}
+              color="#635BFF"
+            />
+          </TouchableOpacity>
         </View>
 
+        {/* Key Metrics Grid */}
+        <View style={styles.sectionContainer}>
+          <Text style={styles.sectionHeaderTitle}>Pricing & Timing</Text>
+          <View style={styles.metricsGrid}>
+            {/* Duration */}
+            <View style={styles.metricCard}>
+              <View style={[styles.metricIconWrap, { backgroundColor: "#EEF2FF" }]}>
+                <Ionicons name="time-outline" size={18} color="#635BFF" />
+              </View>
+              <Text style={styles.metricCardLabel}>Duration</Text>
+              <Text style={styles.metricCardValue}>{service.duration}</Text>
+            </View>
+
+            {/* Post-Break */}
+            <View style={styles.metricCard}>
+              <View style={[styles.metricIconWrap, { backgroundColor: "#FEF3C7" }]}>
+                <Ionicons name="cafe-outline" size={18} color="#D97706" />
+              </View>
+              <Text style={styles.metricCardLabel}>Post-Break</Text>
+              <Text style={styles.metricCardValue}>{service.postBreak}</Text>
+            </View>
+
+            {/* Price */}
+            <View style={styles.metricCard}>
+              <View style={[styles.metricIconWrap, { backgroundColor: "#DCFCE7" }]}>
+                <Ionicons name="pricetag-outline" size={18} color="#16A34A" />
+              </View>
+              <Text style={styles.metricCardLabel}>Price</Text>
+              <Text style={[styles.metricCardValue, { color: "#635BFF" }]}>
+                {service.price}
+              </Text>
+            </View>
+
+            {/* VAT */}
+            <View style={styles.metricCard}>
+              <View style={[styles.metricIconWrap, { backgroundColor: "#F3E8FF" }]}>
+                <Ionicons name="receipt-outline" size={18} color="#9333EA" />
+              </View>
+              <Text style={styles.metricCardLabel}>VAT Included</Text>
+              <Text style={styles.metricCardValue}>{service.vat}</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Description Card */}
+        {service.description ? (
+          <View style={styles.sectionCard}>
+            <View style={styles.sectionCardHeader}>
+              <View style={styles.sectionHeaderIconWrap}>
+                <Ionicons
+                  name="document-text-outline"
+                  size={16}
+                  color="#635BFF"
+                />
+              </View>
+              <Text style={styles.sectionCardTitle}>Description</Text>
+            </View>
+            <Text style={styles.descriptionText}>{service.description}</Text>
+          </View>
+        ) : null}
+
         {/* Assigned Staff Members */}
-        <View style={styles.detailsCard}>
-          <View style={styles.cardSectionHeader}>
-            <Text style={styles.sectionTitle}>Assigned Staff Members ({assignedStaff.length})</Text>
+        <View style={styles.sectionCard}>
+          <View style={styles.sectionCardHeader}>
+            <View style={styles.sectionHeaderIconWrap}>
+              <Ionicons name="people-outline" size={16} color="#635BFF" />
+            </View>
+            <Text style={styles.sectionCardTitle}>
+              Assigned Staff Members
+            </Text>
+            <View style={styles.countBadge}>
+              <Text style={styles.countBadgeText}>{assignedStaff.length}</Text>
+            </View>
           </View>
 
-          <View style={styles.staffList}>
+          <View style={styles.staffGrid}>
             {assignedStaff.map((staff) => (
-              <View key={staff.id} style={styles.staffItem}>
-                <Avatar name={staff.name} uri={staff.avatar} size={42} />
+              <View key={staff.id} style={styles.staffCard}>
+                <Avatar name={staff.name} uri={staff.avatar} size={44} />
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.staffName}>{staff.name}</Text>
-                  <Text style={styles.staffRole}>{staff.role}</Text>
+                  <Text style={styles.staffNameText}>{staff.name}</Text>
+                  <Text style={styles.staffRoleText}>{staff.role}</Text>
                 </View>
-                <View style={styles.activeCheckBadge}>
-                  <Ionicons name="checkmark" size={14} color="#16A34A" />
-                  <Text style={styles.activeCheckText}>Assigned</Text>
+                <View style={styles.assignedPill}>
+                  <Ionicons name="checkmark-circle" size={15} color="#16A34A" />
+                  <Text style={styles.assignedPillText}>Assigned</Text>
                 </View>
               </View>
             ))}
           </View>
         </View>
-
-        {/* Action Buttons */}
-        <View style={styles.bottomButtonsRow}>
-          <TouchableOpacity
-            style={styles.editFullBtn}
-            onPress={() => setIsEditOpen(true)}
-            activeOpacity={0.8}
-          >
-            <Ionicons name="create-outline" size={18} color="#FFFFFF" />
-            <Text style={styles.editFullBtnText}>Edit Service</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.deleteFullBtn}
-            onPress={() => setIsDeleteOpen(true)}
-            activeOpacity={0.8}
-          >
-            <Ionicons name="trash-outline" size={18} color="#EF4444" />
-            <Text style={styles.deleteFullBtnText}>Delete</Text>
-          </TouchableOpacity>
-        </View>
       </ScrollView>
-
-      {/* Edit Service Modal */}
-      <EditServiceModal
-        visible={isEditOpen}
-        onClose={() => setIsEditOpen(false)}
-        service={service}
-        onSave={(updated) => {
-          setService(updated);
-          Alert.alert("Success", "Service details updated!");
-        }}
-      />
 
       {/* Delete Service Modal */}
       <DeleteServiceModal
@@ -218,16 +277,19 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: 18,
+    paddingVertical: 14,
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
     borderBottomColor: "#E2E8F0",
   },
-  backBtn: {
-    padding: 6,
-    borderRadius: 8,
+  headerIconBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
     backgroundColor: "#F1F5F9",
+    alignItems: "center",
+    justifyContent: "center",
   },
   headerTitle: {
     fontSize: 17,
@@ -245,64 +307,92 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
   },
-  headerActionBtn: {
-    padding: 8,
+  editHeaderBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     borderRadius: 8,
     backgroundColor: "#EEF2FF",
   },
-  headerDeleteBtn: {
-    padding: 8,
+  editHeaderBtnText: {
+    fontSize: 13,
+    fontFamily: "Manrope_700Bold",
+    color: "#635BFF",
+  },
+  deleteHeaderBtn: {
+    width: 36,
+    height: 36,
     borderRadius: 8,
     backgroundColor: "#FEE2E2",
+    alignItems: "center",
+    justifyContent: "center",
   },
   contentScroll: {
     flex: 1,
   },
   scrollContent: {
     padding: 16,
-    paddingBottom: 40,
+    paddingBottom: 32,
     gap: 16,
   },
-  detailsCard: {
+  heroCard: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 14,
+    borderRadius: 16,
+    padding: 16,
     borderWidth: 1,
     borderColor: "#E2E8F0",
-    padding: 16,
+    shadowColor: "#64748B",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
     gap: 16,
   },
-  detailsCardTop: {
+  heroCardHeader: {
     flexDirection: "row",
-    alignItems: "flex-start",
-    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 14,
   },
-  serviceBigName: {
-    fontSize: 20,
+  serviceIconWrap: {
+    width: 56,
+    height: 56,
+    borderRadius: 14,
+    backgroundColor: "#EEF2FF",
+    borderWidth: 1.5,
+    borderColor: "#E0E7FF",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  serviceNameText: {
+    fontSize: 19,
     fontFamily: "Manrope_700Bold",
     color: "#1E293B",
   },
-  tagRow: {
+  badgesRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
     marginTop: 6,
+    flexWrap: "wrap",
   },
-  categoryBadge: {
+  categoryPill: {
     paddingHorizontal: 10,
     paddingVertical: 3,
     borderRadius: 6,
     borderWidth: 1,
   },
-  categoryBadgeText: {
+  categoryPillText: {
     fontSize: 11,
     fontFamily: "Manrope_700Bold",
   },
-  onlineBadge: {
+  onlinePill: {
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
     backgroundColor: "#DCFCE7",
-    paddingHorizontal: 8,
+    paddingHorizontal: 9,
     paddingVertical: 3,
     borderRadius: 12,
   },
@@ -312,55 +402,144 @@ const styles = StyleSheet.create({
     borderRadius: 3,
     backgroundColor: "#16A34A",
   },
-  onlineBadgeText: {
+  onlinePillText: {
     fontSize: 11,
     fontFamily: "Manrope_700Bold",
     color: "#16A34A",
   },
-  offlineBadge: {
+  offlinePill: {
     backgroundColor: "#F1F5F9",
-    paddingHorizontal: 8,
+    paddingHorizontal: 9,
     paddingVertical: 3,
     borderRadius: 12,
   },
-  offlineBadgeText: {
+  offlinePillText: {
     fontSize: 11,
     fontFamily: "Manrope_600SemiBold",
     color: "#64748B",
+  },
+  onlineToggleBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: "#F8FAFC",
+    padding: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+  },
+  onlineToggleLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    flex: 1,
+    paddingRight: 8,
+  },
+  globeIconCircle: {
+    width: 34,
+    height: 34,
+    borderRadius: 8,
+    backgroundColor: "#EEF2FF",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  onlineToggleTitle: {
+    fontSize: 13,
+    fontFamily: "Manrope_700Bold",
+    color: "#1E293B",
+  },
+  onlineToggleSub: {
+    fontSize: 11,
+    fontFamily: "Manrope_500Medium",
+    color: "#64748B",
+    marginTop: 1,
+  },
+  sectionContainer: {
+    gap: 10,
+  },
+  sectionHeaderTitle: {
+    fontSize: 14,
+    fontFamily: "Manrope_700Bold",
+    color: "#475569",
+    paddingHorizontal: 2,
   },
   metricsGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 10,
   },
-  metricBox: {
-    width: "48%",
-    backgroundColor: "#F8FAFC",
-    padding: 12,
-    borderRadius: 10,
+  metricCard: {
+    width: "48.5%",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 14,
+    padding: 14,
     borderWidth: 1,
-    borderColor: "#F1F5F9",
-    gap: 2,
+    borderColor: "#E2E8F0",
+    shadowColor: "#64748B",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    elevation: 1,
+    gap: 6,
   },
-  metricLabel: {
+  metricIconWrap: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 2,
+  },
+  metricCardLabel: {
     fontSize: 11,
-    fontFamily: "Manrope_500Medium",
+    fontFamily: "Manrope_600SemiBold",
     color: "#94A3B8",
   },
-  metricValue: {
-    fontSize: 15,
+  metricCardValue: {
+    fontSize: 16,
     fontFamily: "Manrope_700Bold",
     color: "#1E293B",
   },
-  descriptionBox: {
-    backgroundColor: "#F8FAFC",
-    padding: 14,
-    borderRadius: 10,
+  sectionCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    padding: 16,
     borderWidth: 1,
-    borderColor: "#F1F5F9",
-    gap: 4,
+    borderColor: "#E2E8F0",
+    shadowColor: "#64748B",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    elevation: 1,
+    gap: 12,
   },
-  descriptionLabel: {
+  sectionCardHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingBottom: 4,
+  },
+  sectionHeaderIconWrap: {
+    width: 28,
+    height: 28,
+    borderRadius: 7,
+    backgroundColor: "#EEF2FF",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  sectionCardTitle: {
+    fontSize: 14,
+    fontFamily: "Manrope_700Bold",
+    color: "#1E293B",
+    flex: 1,
+  },
+  countBadge: {
+    backgroundColor: "#F1F5F9",
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 10,
+  },
+  countBadgeText: {
     fontSize: 11,
     fontFamily: "Manrope_700Bold",
     color: "#64748B",
@@ -368,44 +547,34 @@ const styles = StyleSheet.create({
   descriptionText: {
     fontSize: 13,
     fontFamily: "Manrope_500Medium",
-    color: "#1E293B",
-    lineHeight: 20,
+    color: "#334155",
+    lineHeight: 21,
   },
-  cardSectionHeader: {
-    borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
-    paddingBottom: 10,
-  },
-  sectionTitle: {
-    fontSize: 14,
-    fontFamily: "Manrope_700Bold",
-    color: "#1E293B",
-  },
-  staffList: {
+  staffGrid: {
     gap: 10,
   },
-  staffItem: {
+  staffCard: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    padding: 10,
-    borderRadius: 10,
+    padding: 12,
+    borderRadius: 12,
     backgroundColor: "#F8FAFC",
     borderWidth: 1,
     borderColor: "#F1F5F9",
   },
-  staffName: {
+  staffNameText: {
     fontSize: 13,
     fontFamily: "Manrope_700Bold",
     color: "#1E293B",
   },
-  staffRole: {
+  staffRoleText: {
     fontSize: 11,
     fontFamily: "Manrope_500Medium",
     color: "#64748B",
-    marginTop: 1,
+    marginTop: 2,
   },
-  activeCheckBadge: {
+  assignedPill: {
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
@@ -414,43 +583,9 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 6,
   },
-  activeCheckText: {
+  assignedPillText: {
     fontSize: 11,
     fontFamily: "Manrope_700Bold",
     color: "#16A34A",
-  },
-  bottomButtonsRow: {
-    flexDirection: "row",
-    gap: 12,
-  },
-  editFullBtn: {
-    flex: 2,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    backgroundColor: "#635BFF",
-    paddingVertical: 12,
-    borderRadius: 10,
-  },
-  editFullBtnText: {
-    fontSize: 14,
-    fontFamily: "Manrope_700Bold",
-    color: "#FFFFFF",
-  },
-  deleteFullBtn: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    backgroundColor: "#FEE2E2",
-    paddingVertical: 12,
-    borderRadius: 10,
-  },
-  deleteFullBtnText: {
-    fontSize: 14,
-    fontFamily: "Manrope_700Bold",
-    color: "#EF4444",
   },
 });

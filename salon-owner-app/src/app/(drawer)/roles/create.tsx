@@ -140,26 +140,31 @@ export default function CreateRoleScreen() {
             </View>
           ))}
         </View>
-
-        {/* Action Buttons */}
-        <View style={styles.buttonRow}>
-          <TouchableOpacity
-            style={styles.cancelBtn}
-            onPress={() => router.back()}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.cancelBtnText}>Cancel</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.createBtn}
-            onPress={handleSave}
-            activeOpacity={0.85}
-          >
-            <Text style={styles.createBtnText}>Create Role</Text>
-          </TouchableOpacity>
-        </View>
       </ScrollView>
+
+      {/* Fixed Bottom Action Buttons */}
+      <View
+        style={[
+          styles.fixedFooter,
+          { paddingBottom: Math.max(insets.bottom, 14) },
+        ]}
+      >
+        <TouchableOpacity
+          style={styles.cancelBtn}
+          onPress={() => router.back()}
+          activeOpacity={0.7}
+        >
+          <Text style={styles.cancelBtnText}>Cancel</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.createBtn}
+          onPress={handleSave}
+          activeOpacity={0.85}
+        >
+          <Text style={styles.createBtnText}>Create Role</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
@@ -302,10 +307,19 @@ const styles = StyleSheet.create({
     color: "#94A3B8",
     lineHeight: 15,
   },
-  buttonRow: {
+  fixedFooter: {
     flexDirection: "row",
     gap: 12,
-    marginTop: 8,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    backgroundColor: "#FFFFFF",
+    borderTopWidth: 1,
+    borderTopColor: "#E2E8F0",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: -3 },
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+    elevation: 8,
   },
   cancelBtn: {
     flex: 1,

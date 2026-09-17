@@ -293,7 +293,7 @@ export default function ServicesScreen() {
                       <View style={styles.cardActionsRow}>
                         <TouchableOpacity
                           style={styles.actionIconBtn}
-                          onPress={() => setEditingService(service)}
+                          onPress={() => router.push(`/(drawer)/services/edit/${service.id}` as any)}
                           activeOpacity={0.7}
                         >
                           <Ionicons name="pencil-outline" size={15} color="#475569" />

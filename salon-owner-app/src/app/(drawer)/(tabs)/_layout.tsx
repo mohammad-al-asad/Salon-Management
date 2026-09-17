@@ -39,15 +39,13 @@ export default function TabLayout() {
 
       <NativeTabs.Trigger
         name="calendar"
-
       >
-        <NativeTabs.Trigger.Label>Calendar</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>Appointment</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="calendar" md="calendar_today" />
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger
         name="finance"
-
       >
         <NativeTabs.Trigger.Label>Finance</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="chart.bar" md="bar_chart" />
@@ -55,7 +53,6 @@ export default function TabLayout() {
 
       <NativeTabs.Trigger
         name="statistics"
-
       >
         <NativeTabs.Trigger.Label>Statistics</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="chart.line.uptrend.xyaxis" md="trending_up" />

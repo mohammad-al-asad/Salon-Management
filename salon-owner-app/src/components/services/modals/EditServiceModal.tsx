@@ -10,7 +10,7 @@ import {
   Alert,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { ServiceRecord, categoryColorMap } from "../servicesData";
+import { ServiceRecord, categoryColorMap, serviceIconList } from "../servicesData";
 import CustomSwitch from "@/components/ui/CustomSwitch";
 
 interface EditServiceModalProps {
@@ -34,6 +34,7 @@ export default function EditServiceModal({
   const [vat, setVat] = useState("€ 7");
   const [description, setDescription] = useState("");
   const [onlineBooking, setOnlineBooking] = useState(true);
+  const [selectedIconName, setSelectedIconName] = useState("cut-outline");
 
   useEffect(() => {
     if (service) {
@@ -45,6 +46,7 @@ export default function EditServiceModal({
       setVat(service.vat);
       setDescription(service.description || "");
       setOnlineBooking(service.onlineBooking !== false);
+      setSelectedIconName(service.iconName || "cut-outline");
     }
   }, [service, visible]);
 
@@ -65,6 +67,7 @@ export default function EditServiceModal({
       vat,
       description: description.trim(),
       onlineBooking,
+      iconName: selectedIconName,
     });
     onClose();
   };
@@ -93,6 +96,33 @@ export default function EditServiceModal({
                 <Text style={styles.switchSub}>Allow clients to book this service online</Text>
               </View>
               <CustomSwitch value={onlineBooking} onValueChange={setOnlineBooking} />
+            </View>
+
+            {/* Icon selection */}
+            <View style={styles.formGroup}>
+              <Text style={styles.label}>Icon</Text>
+              <View style={styles.iconsGrid}>
+                {serviceIconList.map((item) => {
+                  const isSelected = selectedIconName === item.name;
+                  return (
+                    <TouchableOpacity
+                      key={item.id}
+                      style={[
+                        styles.iconBox,
+                        isSelected && styles.iconBoxSelected,
+                      ]}
+                      onPress={() => setSelectedIconName(item.name)}
+                      activeOpacity={0.7}
+                    >
+                      <Ionicons
+                        name={item.name as any}
+                        size={18}
+                        color={isSelected ? "#FFFFFF" : "#635BFF"}
+                      />
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
             </View>
 
             <View style={styles.formGroup}>
@@ -304,6 +334,25 @@ const styles = StyleSheet.create({
   textArea: {
     height: 65,
     textAlignVertical: "top",
+  },
+  iconsGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  iconBox: {
+    width: 38,
+    height: 38,
+    borderRadius: 8,
+    backgroundColor: "#F8FAFC",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  iconBoxSelected: {
+    backgroundColor: "#635BFF",
+    borderColor: "#635BFF",
   },
   categoryChipsRow: {
     flexDirection: "row",
