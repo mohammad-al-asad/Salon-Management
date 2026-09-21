@@ -7,8 +7,8 @@ import {
   ScrollView,
   TextInput,
   Alert,
-  Share,
 } from "react-native";
+import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import {
   ContractItem,
@@ -19,21 +19,10 @@ import CustomInput from "@/components/ui/CustomInput";
 import CustomButton from "@/components/ui/CustomButton";
 
 export default function ContractsTab() {
+  const router = useRouter();
   const [contracts, setContracts] = useState<ContractItem[]>(MOCK_CONTRACTS);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTypeFilter, setSelectedTypeFilter] = useState<string>("All");
-
-  // New Contract Modal State
-  const [isNewContractOpen, setIsNewContractOpen] = useState(false);
-  const [newEmployeeName, setNewEmployeeName] = useState("");
-  const [newSalonName, setNewSalonName] = useState("");
-  const [newContractType, setNewContractType] = useState<ContractItem["type"]>("Full Time");
-  const [newStartDate, setNewStartDate] = useState("01 Sep 2026");
-  const [newEndDate, setNewEndDate] = useState("31 Aug 2027");
-  const [newSalary, setNewSalary] = useState("€2,200 / month");
-  const [newCcnlLevel, setNewCcnlLevel] = useState("Livello 3 - Parrucchiere");
-  const [newWeeklyHours, setNewWeeklyHours] = useState("40h / Settimana");
-  const [newTrialPeriod, setNewTrialPeriod] = useState("60 Giorni");
 
   // Modify Contract Modal State
   const [isModifyOpen, setIsModifyOpen] = useState(false);
@@ -80,40 +69,6 @@ export default function ContractsTab() {
   const handleOpenTerminate = (contract: ContractItem) => {
     setTerminatingContract(contract);
     setIsTerminateOpen(true);
-  };
-
-  const handleCreateContract = () => {
-    if (!newEmployeeName.trim() || !newSalonName.trim()) {
-      Alert.alert("Missing Fields", "Please enter Employee Name and Salon Name.");
-      return;
-    }
-
-    const newC: ContractItem = {
-      id: `c_${Date.now()}`,
-      employee: {
-        name: newEmployeeName,
-        avatarEmoji: "🧑💼",
-        role: "Stylist & Specialist",
-      },
-      salon: {
-        name: newSalonName,
-        city: "Roma",
-      },
-      type: newContractType,
-      startDate: newStartDate,
-      endDate: newEndDate,
-      status: "Active",
-      salary: newSalary,
-      ccnlLevel: newCcnlLevel,
-      trialPeriod: newTrialPeriod,
-      weeklyHours: newWeeklyHours,
-    };
-
-    setContracts([newC, ...contracts]);
-    setIsNewContractOpen(false);
-    setNewEmployeeName("");
-    setNewSalonName("");
-    Alert.alert("Contract Created", `Contract registered for ${newEmployeeName}.`);
   };
 
   const handleModifySubmit = () => {
@@ -232,7 +187,7 @@ export default function ContractsTab() {
 
         <TouchableOpacity
           style={styles.newContractBtn}
-          onPress={() => setIsNewContractOpen(true)}
+          onPress={() => router.push("/(drawer)/(tabs)/documents/new-contract")}
           activeOpacity={0.8}
         >
           <Ionicons name="add" size={18} color="#FFFFFF" />
@@ -396,116 +351,7 @@ export default function ContractsTab() {
 
       {/* ================= MODALS ================= */}
 
-      {/* 2. New Contract Modal */}
-      <CustomModal
-        visible={isNewContractOpen}
-        onClose={() => setIsNewContractOpen(false)}
-        title="Register New Employment Contract"
-      >
-        <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: 480 }}>
-          <CustomInput
-            label="Employee Full Name *"
-            value={newEmployeeName}
-            onChangeText={setNewEmployeeName}
-            placeholder="e.g. Giulia Moretti"
-            iconName="person-outline"
-          />
-
-          <CustomInput
-            label="Associated Salon *"
-            value={newSalonName}
-            onChangeText={setNewSalonName}
-            placeholder="e.g. Chic Hair & Beauty"
-            iconName="business-outline"
-          />
-
-          <Text style={styles.inputLabel}>Contract Type *</Text>
-          <View style={styles.modalPillsRow}>
-            {(["Full Time", "Part Time", "Vat collaboration", "Stage"] as const).map((t) => (
-              <TouchableOpacity
-                key={t}
-                style={[styles.modalPill, newContractType === t && styles.modalPillActive]}
-                onPress={() => setNewContractType(t)}
-                activeOpacity={0.7}
-              >
-                <Text
-                  style={[styles.modalPillText, newContractType === t && styles.modalPillTextActive]}
-                >
-                  {t}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-
-          <CustomInput
-            label="CCNL Level (Livello Inquadramento)"
-            value={newCcnlLevel}
-            onChangeText={setNewCcnlLevel}
-            placeholder="e.g. Livello 3 - Parrucchiere Qualificato"
-            iconName="briefcase-outline"
-          />
-
-          <View style={{ flexDirection: "row", gap: 10 }}>
-            <View style={{ flex: 1 }}>
-              <CustomInput
-                label="Weekly Hours"
-                value={newWeeklyHours}
-                onChangeText={setNewWeeklyHours}
-                placeholder="40h"
-              />
-            </View>
-            <View style={{ flex: 1 }}>
-              <CustomInput
-                label="Trial Period"
-                value={newTrialPeriod}
-                onChangeText={setNewTrialPeriod}
-                placeholder="60 Giorni"
-              />
-            </View>
-          </View>
-
-          <CustomInput
-            label="Start Date *"
-            value={newStartDate}
-            onChangeText={setNewStartDate}
-            placeholder="e.g. 01 Sep 2026"
-            iconName="calendar-outline"
-          />
-
-          <CustomInput
-            label="End Date (or Indefinite) *"
-            value={newEndDate}
-            onChangeText={setNewEndDate}
-            placeholder="e.g. 31 Aug 2027"
-            iconName="calendar-outline"
-          />
-
-          <CustomInput
-            label="Gross Monthly Remuneration"
-            value={newSalary}
-            onChangeText={setNewSalary}
-            placeholder="e.g. €2,400 / month"
-            iconName="cash-outline"
-          />
-
-          <View style={styles.modalBtnsRow}>
-            <CustomButton
-              title="Cancel"
-              onPress={() => setIsNewContractOpen(false)}
-              variant="outline"
-              style={{ flex: 1 }}
-            />
-            <CustomButton
-              title="Save & Register"
-              onPress={handleCreateContract}
-              variant="primary"
-              style={{ flex: 1 }}
-            />
-          </View>
-        </ScrollView>
-      </CustomModal>
-
-      {/* 3. Modify Contract Modal */}
+      {/* 1. Modify Contract Modal */}
       <CustomModal
         visible={isModifyOpen}
         onClose={() => setIsModifyOpen(false)}
@@ -559,7 +405,7 @@ export default function ContractsTab() {
         </View>
       </CustomModal>
 
-      {/* 4. Terminate Contract Modal */}
+      {/* 2. Terminate Contract Modal */}
       <CustomModal
         visible={isTerminateOpen}
         onClose={() => setIsTerminateOpen(false)}

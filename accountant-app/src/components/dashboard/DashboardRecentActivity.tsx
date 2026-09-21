@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  ScrollView,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import {
@@ -31,37 +30,40 @@ export default function DashboardRecentActivity({ selectedSalon }: DashboardRece
   const getPriorityStyle = (priority: DashboardActivity["priority"]) => {
     switch (priority) {
       case "High":
-        return { bg: "#FEE2E2", text: "#DC2626" };
+        return { bg: "#C71F4D", text: "#FFFFFF" };
       case "Medium":
-        return { bg: "#FEF3C7", text: "#D97706" };
+        return { bg: "#FCC419", text: "#1E293B" };
       case "Low":
-        return { bg: "#DCFCE7", text: "#16A34A" };
+        return { bg: "#0D6E52", text: "#FFFFFF" };
     }
+  };
+
+  const getActivityIcon = (index: number) => {
+    if (index === 0) return { icon: "person-remove-outline", bg: "#FFE8EC", color: "#FF4B72" };
+    if (index === 1) return { icon: "document-text-outline", bg: "#E2F9F0", color: "#20C997" };
+    return { icon: "alert-circle-outline", bg: "#FFF4E6", color: "#FD7E14" };
   };
 
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
-        <View>
-          <Text style={styles.title}>Recent Activity & Alerts</Text>
-          <Text style={styles.subtitle}>Critical notifications and audit events</Text>
-        </View>
-      </View>
+        <Text style={styles.title}>Recent Activity</Text>
 
-      {/* Priority Filter Chips */}
-      <View style={styles.priorityFilterRow}>
-        {(["All", "High", "Medium", "Low"] as const).map((p) => (
-          <TouchableOpacity
-            key={p}
-            style={[styles.filterChip, priorityFilter === p && styles.filterChipActive]}
-            onPress={() => setPriorityFilter(p)}
-            activeOpacity={0.8}
-          >
-            <Text style={[styles.filterChipText, priorityFilter === p && styles.filterChipTextActive]}>
-              {p}
-            </Text>
-          </TouchableOpacity>
-        ))}
+        {/* Priority Filter Chips */}
+        <View style={styles.priorityFilterRow}>
+          {(["All", "High", "Medium", "Low"] as const).map((p) => (
+            <TouchableOpacity
+              key={p}
+              style={[styles.filterChip, priorityFilter === p && styles.filterChipActive]}
+              onPress={() => setPriorityFilter(p)}
+              activeOpacity={0.8}
+            >
+              <Text style={[styles.filterChipText, priorityFilter === p && styles.filterChipTextActive]}>
+                {p}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
       </View>
 
       {/* Activity List */}
@@ -72,8 +74,9 @@ export default function DashboardRecentActivity({ selectedSalon }: DashboardRece
             <Text style={styles.emptyText}>No activities found for this filter.</Text>
           </View>
         ) : (
-          activities.map((item) => {
+          activities.map((item, index) => {
             const pStyle = getPriorityStyle(item.priority);
+            const iconConfig = getActivityIcon(index);
 
             return (
               <TouchableOpacity
@@ -82,8 +85,8 @@ export default function DashboardRecentActivity({ selectedSalon }: DashboardRece
                 onPress={() => setSelectedActivity(item)}
                 activeOpacity={0.8}
               >
-                <View style={styles.avatarWrap}>
-                  <Text style={{ fontSize: 20 }}>{item.avatarEmoji}</Text>
+                <View style={[styles.avatarWrap, { backgroundColor: iconConfig.bg }]}>
+                  <Ionicons name={iconConfig.icon as any} size={20} color={iconConfig.color} />
                 </View>
 
                 <View style={styles.activityContent}>
@@ -119,7 +122,6 @@ export default function DashboardRecentActivity({ selectedSalon }: DashboardRece
         >
           <View style={{ paddingTop: 4, gap: 12 }}>
             <View style={styles.modalBanner}>
-              <Text style={{ fontSize: 28, marginRight: 10 }}>{selectedActivity.avatarEmoji}</Text>
               <View style={{ flex: 1 }}>
                 <Text style={styles.modalTitle}>{selectedActivity.title}</Text>
                 <Text style={styles.modalSalon}>{selectedActivity.salon}</Text>
@@ -132,7 +134,7 @@ export default function DashboardRecentActivity({ selectedSalon }: DashboardRece
                 <Text
                   style={[
                     styles.modalVal,
-                    { color: getPriorityStyle(selectedActivity.priority).text, fontWeight: "700" },
+                    { color: getPriorityStyle(selectedActivity.priority).bg, fontWeight: "700" },
                   ]}
                 >
                   {selectedActivity.priority} Priority
@@ -165,76 +167,73 @@ export default function DashboardRecentActivity({ selectedSalon }: DashboardRece
 const styles = StyleSheet.create({
   container: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    padding: 16,
+    borderRadius: 18,
+    padding: 18,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: "#F1F5F9",
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
-    shadowRadius: 4,
-    elevation: 1,
+    shadowRadius: 6,
+    elevation: 2,
   },
   headerRow: {
-    marginBottom: 12,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 16,
+    flexWrap: "wrap",
+    gap: 8,
   },
   title: {
-    fontSize: 15,
-    fontWeight: "800",
-    color: "#111827",
-  },
-  subtitle: {
-    fontSize: 11,
-    color: "#6B7280",
-    marginTop: 1,
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#1E293B",
+    letterSpacing: -0.2,
   },
   priorityFilterRow: {
     flexDirection: "row",
-    gap: 8,
-    marginBottom: 12,
+    gap: 6,
   },
   filterChip: {
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 10,
-    backgroundColor: "#F9FAFB",
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+    backgroundColor: "#F8FAFC",
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: "#E2E8F0",
   },
   filterChipActive: {
-    backgroundColor: "#635BFF",
+    backgroundColor: "rgba(99, 91, 255, 0.1)",
     borderColor: "#635BFF",
   },
   filterChipText: {
     fontSize: 11,
     fontWeight: "600",
-    color: "#4B5563",
+    color: "#64748B",
   },
   filterChipTextActive: {
-    color: "#FFFFFF",
+    color: "#635BFF",
     fontWeight: "700",
   },
   activitiesList: {
-    gap: 10,
+    gap: 12,
   },
   activityCard: {
     flexDirection: "row",
-    backgroundColor: "#F9FAFB",
-    borderRadius: 12,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 14,
     padding: 12,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: "#F1F5F9",
   },
   avatarWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: "#FFFFFF",
+    width: 40,
+    height: 40,
+    borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
-    marginRight: 10,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
+    marginRight: 12,
   },
   activityContent: {
     flex: 1,
@@ -248,35 +247,35 @@ const styles = StyleSheet.create({
   activityTitle: {
     fontSize: 13,
     fontWeight: "700",
-    color: "#111827",
+    color: "#1E293B",
     flex: 1,
     marginRight: 8,
   },
   priorityBadge: {
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: 12,
   },
   priorityBadgeText: {
     fontSize: 9,
     fontWeight: "700",
-    textTransform: "uppercase",
   },
   salonName: {
     fontSize: 11,
     fontWeight: "600",
     color: "#635BFF",
-    marginBottom: 2,
+    marginBottom: 4,
   },
   reasonText: {
     fontSize: 11,
-    color: "#4B5563",
+    color: "#64748B",
     lineHeight: 16,
-    marginBottom: 4,
+    marginBottom: 6,
   },
   dateText: {
     fontSize: 10,
-    color: "#9CA3AF",
+    color: "#94A3B8",
+    fontWeight: "500",
   },
   emptyBox: {
     padding: 24,

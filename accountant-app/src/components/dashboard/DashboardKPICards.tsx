@@ -31,21 +31,28 @@ export default function DashboardKPICards({ selectedSalon }: DashboardKPICardsPr
           onPress={() => handleCardPress(card.title)}
           activeOpacity={0.8}
         >
-          <View style={styles.cardHeader}>
+          {/* Top Row: Icon + Title */}
+          <View style={styles.topRow}>
             <View style={[styles.iconWrap, { backgroundColor: card.iconBg }]}>
               <Ionicons name={card.icon as any} size={16} color={card.iconColor} />
             </View>
-            <Text style={styles.cardVal}>{card.value}</Text>
+            <Text style={styles.cardTitle} numberOfLines={2}>
+              {card.title}
+            </Text>
           </View>
 
-          <Text style={styles.cardTitle}>{card.title}</Text>
-          <Text style={styles.cardSubtext}>{card.subtext}</Text>
-
-          {card.change && (
-            <View style={styles.changeBadge}>
-              <Text style={styles.changeText}>{card.change}</Text>
-            </View>
-          )}
+          {/* Metric Value & Subtext */}
+          <View style={styles.metricValueWrap}>
+            <Text style={styles.cardVal}>{card.value}</Text>
+            <Text style={styles.cardSubtext} numberOfLines={1}>
+              {card.subtext}
+            </Text>
+            {card.change ? (
+              <Text style={styles.changeText} numberOfLines={1}>
+                {card.change}
+              </Text>
+            ) : null}
+          </View>
         </TouchableOpacity>
       ))}
     </View>
@@ -64,18 +71,19 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 14,
     borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.04)",
+    borderColor: "rgba(0, 0, 0, 0.03)",
+    justifyContent: "space-between",
+    minHeight: 125,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.03,
-    shadowRadius: 3,
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
     elevation: 1,
   },
-  cardHeader: {
+  topRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 8,
+    gap: 8,
   },
   iconWrap: {
     width: 30,
@@ -83,33 +91,34 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
-  },
-  cardVal: {
-    fontSize: 22,
-    fontWeight: "800",
-    color: "#111827",
+    flexShrink: 0,
   },
   cardTitle: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: "700",
-    color: "#374151",
-    marginBottom: 2,
+    color: "#334155",
+    flex: 1,
+    lineHeight: 14,
+  },
+  metricValueWrap: {
+    marginTop: 12,
+  },
+  cardVal: {
+    fontSize: 20,
+    fontWeight: "800",
+    color: "#1E293B",
+    letterSpacing: -0.5,
   },
   cardSubtext: {
     fontSize: 10,
-    color: "#6B7280",
-    marginBottom: 6,
-  },
-  changeBadge: {
-    alignSelf: "flex-start",
-    backgroundColor: "rgba(0,0,0,0.04)",
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
+    fontWeight: "600",
+    color: "#475569",
+    marginTop: 3,
   },
   changeText: {
-    fontSize: 9,
-    fontWeight: "700",
-    color: "#4B5563",
+    fontSize: 10,
+    fontWeight: "500",
+    color: "#64748B",
+    marginTop: 1,
   },
 });

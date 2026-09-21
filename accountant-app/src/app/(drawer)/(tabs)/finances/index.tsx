@@ -28,7 +28,7 @@ const FINANCE_TABS: { key: FinanceTabType; label: string }[] = [
 ];
 
 export default function FinancesScreen() {
-  const [activeTab, setActiveTab] = useState<FinanceTabType>("Overview");
+  const [activeTab, setActiveTab] = useState<FinanceTabType>("Payments");
 
   return (
     <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
@@ -117,8 +117,8 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   scrollContent: {
-    paddingHorizontal: 16,
-    paddingTop: 16,
+    paddingHorizontal: 12,
+    paddingTop: 12,
     paddingBottom: 40,
   },
 });

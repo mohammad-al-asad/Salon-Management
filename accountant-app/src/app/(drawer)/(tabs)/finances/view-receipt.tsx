@@ -66,7 +66,7 @@ export default function ViewReceiptScreen() {
 
           <View style={styles.twoBoxesRow}>
             <View style={styles.invoiceMetaBox}>
-              <Text style={styles.invoiceMetaVal}>2025-000123</Text>
+              <Text style={styles.invoiceMetaVal}>{params.code ? `2025-${params.code.replace("#", "").padStart(6, "0")}` : "2025-000123"}</Text>
               <Text style={styles.invoiceMetaLabel}>Receipt No</Text>
             </View>
 
@@ -81,7 +81,7 @@ export default function ViewReceiptScreen() {
         <View style={styles.card}>
           <Text style={styles.sectionHeaderTitle}>TRANSFEROR/PROVIDER</Text>
 
-          <Text style={styles.partyName}>Bella Vista Salon</Text>
+          <Text style={styles.partyName}>{params.salon || "Bella Vista Salon"}</Text>
           <Text style={styles.partyAddress}>Via Roma, 123</Text>
           <Text style={styles.partyAddress}>20121 Milan (MI) - Italy</Text>
 
@@ -139,39 +139,51 @@ export default function ViewReceiptScreen() {
         <View style={styles.card}>
           <Text style={styles.sectionHeaderTitle}>SERVICE DESCRIPTION</Text>
 
-          {/* Table Header */}
-          <View style={styles.tableHeaderRow}>
-            <Text style={[styles.thText, { flex: 2 }]}>Name</Text>
-            <Text style={[styles.thText, { flex: 1, textAlign: "center" }]}>Amount</Text>
-            <Text style={[styles.thText, { flex: 1.3, textAlign: "right" }]}>Unit Price</Text>
-            <Text style={[styles.thText, { flex: 1, textAlign: "center" }]}>VAT Rate</Text>
-            <Text style={[styles.thText, { flex: 1.3, textAlign: "right" }]}>Total Price</Text>
-          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <View style={{ minWidth: 480 }}>
+              {/* Table Header */}
+              <View style={styles.tableHeaderRow}>
+                <Text style={[styles.thText, { width: 120 }]}>Name</Text>
+                <Text style={[styles.thText, { width: 70, textAlign: "center" }]}>Amount</Text>
+                <Text style={[styles.thText, { width: 100, textAlign: "right" }]}>Unit Price</Text>
+                <Text style={[styles.thText, { width: 80, textAlign: "center" }]}>VAT Rate</Text>
+                <Text style={[styles.thText, { width: 100, textAlign: "right" }]}>Total Price</Text>
+              </View>
 
-          {/* Table Row */}
-          <View style={styles.tableBodyRow}>
-            <Text style={[styles.tbText, { flex: 2, fontWeight: "600" }]}>Haircut</Text>
-            <Text style={[styles.tbText, { flex: 1, textAlign: "center" }]}>1</Text>
-            <Text style={[styles.tbText, { flex: 1.3, textAlign: "right" }]}>€ 246.08</Text>
-            <Text style={[styles.tbText, { flex: 1, textAlign: "center" }]}>22%</Text>
-            <Text style={[styles.tbText, { flex: 1.3, textAlign: "right", fontWeight: "700" }]}>€ 246.08</Text>
-          </View>
+              {/* Table Body */}
+              <View style={styles.tableBodyRow}>
+                <Text style={[styles.tdText, { width: 120, fontWeight: "600", color: "#111827" }]}>
+                  Haircut
+                </Text>
+                <Text style={[styles.tdText, { width: 70, textAlign: "center" }]}>1</Text>
+                <Text style={[styles.tdText, { width: 100, textAlign: "right", color: "#374151" }]}>
+                  € 246.08
+                </Text>
+                <Text style={[styles.tdText, { width: 80, textAlign: "center" }]}>22%</Text>
+                <Text style={[styles.tdText, { width: 100, textAlign: "right", fontWeight: "700", color: "#111827" }]}>
+                  € 246.08
+                </Text>
+              </View>
+            </View>
+          </ScrollView>
         </View>
 
         {/* 5. VAT SUMMARY & DOCUMENT TOTALS */}
         <View style={styles.card}>
           <Text style={styles.sectionHeaderTitle}>VAT SUMMARY</Text>
 
-          <View style={styles.tableHeaderRow}>
-            <Text style={[styles.thText, { flex: 1 }]}>Rate</Text>
-            <Text style={[styles.thText, { flex: 1, textAlign: "center" }]}>Taxable</Text>
-            <Text style={[styles.thText, { flex: 1, textAlign: "right" }]}>IVA</Text>
-          </View>
+          <View style={styles.vatTable}>
+            <View style={styles.tableHeaderRow}>
+              <Text style={[styles.thText, { flex: 1 }]}>Rate</Text>
+              <Text style={[styles.thText, { flex: 1, textAlign: "center" }]}>Taxable</Text>
+              <Text style={[styles.thText, { flex: 1, textAlign: "right" }]}>IvA</Text>
+            </View>
 
-          <View style={styles.tableBodyRow}>
-            <Text style={[styles.tbText, { flex: 1 }]}>0%</Text>
-            <Text style={[styles.tbText, { flex: 1, textAlign: "center" }]}>€ 0</Text>
-            <Text style={[styles.tbText, { flex: 1, textAlign: "right" }]}>€ 0</Text>
+            <View style={styles.tableBodyRow}>
+              <Text style={[styles.tdText, { flex: 1, fontWeight: "600", color: "#111827" }]}>0%</Text>
+              <Text style={[styles.tdText, { flex: 1, textAlign: "center" }]}>€ 0</Text>
+              <Text style={[styles.tdText, { flex: 1, textAlign: "right" }]}>€ 0</Text>
+            </View>
           </View>
         </View>
 
@@ -179,21 +191,21 @@ export default function ViewReceiptScreen() {
         <View style={styles.card}>
           <Text style={styles.sectionHeaderTitle}>DOCUMENT TOTALS</Text>
 
-          <View style={styles.docTotalsRow}>
-            <Text style={styles.docTotalLabel}>Total Taxable Amount</Text>
-            <Text style={styles.docTotalVal}>€ 170</Text>
-          </View>
+          <View style={styles.totalsList}>
+            <View style={styles.totalRow}>
+              <Text style={styles.totalLabel}>Total Taxable Amount</Text>
+              <Text style={styles.totalVal}>€ {params.amount || "170"}</Text>
+            </View>
 
-          <View style={styles.docTotalsRow}>
-            <Text style={styles.docTotalLabel}>Total VAT</Text>
-            <Text style={styles.docTotalVal}>€ 0</Text>
-          </View>
+            <View style={styles.totalRow}>
+              <Text style={styles.totalLabel}>Total VAT</Text>
+              <Text style={styles.totalVal}>€ 0</Text>
+            </View>
 
-          <View style={styles.docTotalDivider} />
-
-          <View style={styles.docTotalsRow}>
-            <Text style={styles.grandTotalLabel}>Document Total</Text>
-            <Text style={styles.grandTotalVal}>€ 170</Text>
+            <View style={[styles.totalRow, styles.totalRowHighlight]}>
+              <Text style={styles.docTotalLabel}>Document Total</Text>
+              <Text style={styles.docTotalVal}>€ {params.amount || "170"}</Text>
+            </View>
           </View>
         </View>
 
@@ -202,21 +214,25 @@ export default function ViewReceiptScreen() {
           <Text style={styles.sectionHeaderTitle}>PAYMENT METHODS</Text>
 
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            <View style={{ minWidth: 500 }}>
+            <View style={{ minWidth: 480 }}>
               <View style={styles.tableHeaderRow}>
                 <Text style={[styles.thText, { width: 110 }]}>MODE</Text>
                 <Text style={[styles.thText, { width: 110 }]}>PAYMENT DATE</Text>
                 <Text style={[styles.thText, { width: 100 }]}>DEADLINE</Text>
-                <Text style={[styles.thText, { width: 100 }]}>AMOUNT PAID</Text>
-                <Text style={[styles.thText, { width: 80 }]}>STATUS</Text>
+                <Text style={[styles.thText, { width: 100, textAlign: "right" }]}>AMOUNT PAID</Text>
+                <Text style={[styles.thText, { width: 60, textAlign: "center" }]}>STATUS</Text>
               </View>
 
               <View style={styles.tableBodyRow}>
-                <Text style={[styles.tbText, { width: 110, fontWeight: "600" }]}>Credit Card</Text>
-                <Text style={[styles.tbText, { width: 110 }]}>12/02/2024</Text>
-                <Text style={[styles.tbText, { width: 100 }]}>12/14/2024</Text>
-                <Text style={[styles.tbText, { width: 100, fontWeight: "700" }]}>€ 170</Text>
-                <View style={{ width: 80 }}>
+                <Text style={[styles.tdText, { width: 110, fontWeight: "600", color: "#111827" }]}>
+                  {params.method || "Credit Card"}
+                </Text>
+                <Text style={[styles.tdText, { width: 110 }]}>12/02/2024</Text>
+                <Text style={[styles.tdText, { width: 100 }]}>12/14/2024</Text>
+                <Text style={[styles.tdText, { width: 100, textAlign: "right", fontWeight: "700" }]}>
+                  € {params.amount || "170"}
+                </Text>
+                <View style={{ width: 60, alignItems: "center" }}>
                   <View style={styles.paidBadge}>
                     <Text style={styles.paidBadgeText}>Paid</Text>
                   </View>
@@ -231,34 +247,57 @@ export default function ViewReceiptScreen() {
           <Text style={styles.sectionHeaderTitle}>LEGAL NOTES</Text>
 
           <View style={styles.legalNotesList}>
-            <Text style={styles.legalNoteBullet}>
-              • Invoice issued pursuant to art. 21 of Presidential Decree 26 October 1972, n. 633 and subsequent amendments.
-            </Text>
-            <Text style={styles.legalNoteBullet}>
-              • VAT paid by the purchaser pursuant to art. 17, paragraph 6, of Presidential Decree 26 October 1972, n. 633.
-            </Text>
-            <Text style={styles.legalNoteBullet}>
-              • Digitally signed electronic document pursuant to Legislative Decree 82/2005.
-            </Text>
-            <Text style={styles.legalNoteBullet}>
-              • Replacement storage of documents pursuant to the Ministerial Decree of 17 June 2014.
-            </Text>
-            <Text style={styles.legalNoteBullet}>
-              • Competent court: Milan. Applicable law: Italian.
-            </Text>
-            <Text style={styles.legalNoteBullet}>
-              • Company subject to the management and coordination of [Holding Company].
-            </Text>
+            <View style={styles.legalBulletRow}>
+              <Text style={styles.bulletSymbol}>•</Text>
+              <Text style={styles.legalBulletText}>
+                Invoice issued pursuant to art. 21 of Presidential Decree 26 October 1972, n. 633 and subsequent amendments.
+              </Text>
+            </View>
+
+            <View style={styles.legalBulletRow}>
+              <Text style={styles.bulletSymbol}>•</Text>
+              <Text style={styles.legalBulletText}>
+                VAT paid by the purchaser pursuant to art. 17, paragraph 6, of Presidential Decree 26 October 1972, n. 633.
+              </Text>
+            </View>
+
+            <View style={styles.legalBulletRow}>
+              <Text style={styles.bulletSymbol}>•</Text>
+              <Text style={styles.legalBulletText}>
+                Digitally signed electronic document pursuant to Legislative Decree 82/2005.
+              </Text>
+            </View>
+
+            <View style={styles.legalBulletRow}>
+              <Text style={styles.bulletSymbol}>•</Text>
+              <Text style={styles.legalBulletText}>
+                Replacement storage of documents pursuant to the Ministerial Decree of 17 June 2014.
+              </Text>
+            </View>
+
+            <View style={styles.legalBulletRow}>
+              <Text style={styles.bulletSymbol}>•</Text>
+              <Text style={styles.legalBulletText}>
+                Competent court: Milan. Applicable law: Italian.
+              </Text>
+            </View>
+
+            <View style={styles.legalBulletRow}>
+              <Text style={styles.bulletSymbol}>•</Text>
+              <Text style={styles.legalBulletText}>
+                Company subject to the management and coordination of [Holding Company].
+              </Text>
+            </View>
           </View>
         </View>
 
-        {/* 8. Bottom Company Footer */}
-        <View style={styles.footerContainer}>
+        {/* 8. Footer Disclaimer */}
+        <View style={styles.footerSection}>
           <Text style={styles.footerText}>
-            SalonFlow S.r.L. - Via Roma, 123 - 20121 Milan (MI) - VAT number: IT12345678901
+            SalonFlow S.r.l. - Via Roma, 123 - 20121 Milan (MI) - VAT number: IT12345678901
           </Text>
           <Text style={styles.footerText}>
-            Share Capital: €10,000.00 i.v. - REA MI-1234567 - SDI Code: XXXXXXX
+            Share Capital: € 10,000.00 i.v. - REA MI-1234567 - SDI Code: XXXXXXX
           </Text>
           <Text style={styles.footerText}>
             www.salonflow.it - info@salonflow.it - Tel: +39 02 1234567
@@ -276,8 +315,8 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: "row",
-    alignItems: "center",
     justifyContent: "space-between",
+    alignItems: "center",
     backgroundColor: "#FFFFFF",
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -288,7 +327,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    flex: 1,
   },
   headerTitle: {
     fontSize: 15,
@@ -298,14 +336,11 @@ const styles = StyleSheet.create({
   headerSubtitle: {
     fontSize: 10,
     color: "#6B7280",
-    fontWeight: "500",
   },
   downloadPdfBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
+    backgroundColor: "#EEECFF",
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 8,
@@ -320,26 +355,24 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: 16,
-    gap: 12,
-    paddingBottom: 40,
+    gap: 14,
   },
   card: {
     backgroundColor: "#FFFFFF",
     borderRadius: 14,
-    padding: 14,
+    padding: 16,
     borderWidth: 1,
     borderColor: "#E5E7EB",
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.03,
-    shadowRadius: 4,
+    shadowRadius: 3,
     elevation: 1,
   },
   sectionHeaderTitle: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "800",
     color: "#111827",
-    textTransform: "uppercase",
     letterSpacing: 0.5,
     marginBottom: 12,
   },
@@ -350,61 +383,61 @@ const styles = StyleSheet.create({
   invoiceMetaBox: {
     flex: 1,
     backgroundColor: "#F9FAFB",
-    borderRadius: 10,
-    padding: 14,
+    borderRadius: 8,
+    padding: 12,
     borderWidth: 1,
     borderColor: "#F3F4F6",
   },
   invoiceMetaVal: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: "800",
     color: "#111827",
-    marginBottom: 2,
   },
   invoiceMetaLabel: {
     fontSize: 10,
     color: "#6B7280",
+    marginTop: 2,
     fontWeight: "500",
   },
   partyName: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#111827",
     marginBottom: 2,
   },
   partyAddress: {
-    fontSize: 11,
-    color: "#6B7280",
+    fontSize: 11.5,
+    color: "#4B5563",
     lineHeight: 16,
   },
   gridDetails: {
     flexDirection: "row",
-    gap: 12,
-    marginTop: 8,
+    marginTop: 12,
+    gap: 16,
   },
   gridCol: {
     flex: 1,
   },
   fieldLabel: {
-    fontSize: 9,
+    fontSize: 9.5,
     fontWeight: "700",
-    color: "#9CA3AF",
-    textTransform: "uppercase",
-    marginBottom: 1,
+    color: "#6B7280",
+    letterSpacing: 0.5,
+    marginBottom: 2,
   },
   fieldVal: {
-    fontSize: 11,
+    fontSize: 11.5,
     fontWeight: "600",
     color: "#111827",
   },
   tableHeaderRow: {
     flexDirection: "row",
-    paddingVertical: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: "#E5E7EB",
+    alignItems: "center",
     backgroundColor: "#F9FAFB",
+    paddingVertical: 8,
     paddingHorizontal: 8,
     borderRadius: 6,
+    marginBottom: 4,
   },
   thText: {
     fontSize: 10,
@@ -419,65 +452,80 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#F3F4F6",
   },
-  tbText: {
+  tdText: {
     fontSize: 11,
-    color: "#111827",
+    color: "#374151",
   },
-  docTotalsRow: {
+  vatTable: {
+    gap: 2,
+  },
+  totalsList: {
+    gap: 8,
+  },
+  totalRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 6,
+    paddingVertical: 2,
   },
-  docTotalLabel: {
-    fontSize: 11,
-    color: "#6B7280",
-    fontWeight: "500",
+  totalLabel: {
+    fontSize: 11.5,
+    color: "#4B5563",
   },
-  docTotalVal: {
-    fontSize: 11,
-    fontWeight: "700",
+  totalVal: {
+    fontSize: 12,
+    fontWeight: "600",
     color: "#111827",
   },
-  docTotalDivider: {
-    height: 1,
-    backgroundColor: "#F3F4F6",
-    marginVertical: 6,
+  totalRowHighlight: {
+    borderTopWidth: 1,
+    borderTopColor: "#E5E7EB",
+    paddingTop: 8,
+    marginTop: 4,
   },
-  grandTotalLabel: {
+  docTotalLabel: {
     fontSize: 13,
     fontWeight: "800",
     color: "#111827",
   },
-  grandTotalVal: {
-    fontSize: 18,
+  docTotalVal: {
+    fontSize: 15,
     fontWeight: "800",
     color: "#111827",
   },
   paidBadge: {
-    alignSelf: "flex-start",
     backgroundColor: "#DCFCE7",
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: 10,
   },
   paidBadgeText: {
-    fontSize: 10,
+    fontSize: 9.5,
     fontWeight: "700",
     color: "#16A34A",
   },
   legalNotesList: {
+    gap: 8,
+  },
+  legalBulletRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
     gap: 6,
   },
-  legalNoteBullet: {
+  bulletSymbol: {
+    fontSize: 13,
+    color: "#6B7280",
+    lineHeight: 16,
+  },
+  legalBulletText: {
+    flex: 1,
     fontSize: 10,
     color: "#6B7280",
     lineHeight: 15,
   },
-  footerContainer: {
+  footerSection: {
     alignItems: "center",
-    marginTop: 10,
-    marginBottom: 20,
+    paddingVertical: 16,
     gap: 3,
   },
   footerText: {

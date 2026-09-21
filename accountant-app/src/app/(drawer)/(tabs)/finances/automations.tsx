@@ -5,7 +5,6 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Switch,
   Alert,
   TextInput,
 } from "react-native";
@@ -13,30 +12,33 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import CustomButton from "@/components/ui/CustomButton";
+import CustomSwitch from "@/components/ui/CustomSwitch";
 import CustomModal from "@/components/ui/CustomModal";
 
-type PaymentMethodTab = "Cash Payment" | "Card Payments" | "Online Payments";
+type PaymentMethodTab = "Cash" | "Card" | "Online";
+
+const AUTOMATION_TABS: PaymentMethodTab[] = ["Cash", "Card", "Online"];
 
 export default function AutomationsScreen() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<PaymentMethodTab>("Cash Payment");
+  const [activeTab, setActiveTab] = useState<PaymentMethodTab>("Cash");
 
   // Automation toggles per tab
   const [automationsState, setAutomationsState] = useState({
-    "Cash Payment": { whatsapp: true, email: false, sms: false },
-    "Card Payments": { whatsapp: true, email: true, sms: false },
-    "Online Payments": { whatsapp: true, email: true, sms: true },
+    Cash: { whatsapp: true, email: false, phone: false },
+    Card: { whatsapp: true, email: true, phone: false },
+    Online: { whatsapp: true, email: true, phone: true },
   });
 
   // Personalization Modal
   const [editingTemplate, setEditingTemplate] = useState<{
-    channel: "WhatsApp" | "Email" | "SMS";
+    channel: "WhatsApp" | "Email" | "Phone Message";
     text: string;
   } | null>(null);
 
   const currentToggles = automationsState[activeTab];
 
-  const handleToggle = (channel: "whatsapp" | "email" | "sms") => {
+  const handleToggle = (channel: "whatsapp" | "email" | "phone") => {
     setAutomationsState((prev) => ({
       ...prev,
       [activeTab]: {
@@ -46,7 +48,7 @@ export default function AutomationsScreen() {
     }));
   };
 
-  const handleOpenPersonalize = (channel: "WhatsApp" | "Email" | "SMS") => {
+  const handleOpenPersonalize = (channel: "WhatsApp" | "Email" | "Phone Message") => {
     let defaultText = "";
     if (channel === "WhatsApp") {
       defaultText = "Ciao {client_name}! Ecco la tua ricevuta fiscale di €{total_amount} per il servizio presso {salon_name}.";
@@ -59,26 +61,27 @@ export default function AutomationsScreen() {
   };
 
   const handleSaveTemplate = () => {
-    Alert.alert("Template Saved", `${editingTemplate?.channel} message template updated successfully.`);
+    Alert.alert("Template Saved", `${editingTemplate?.channel} template updated successfully.`);
     setEditingTemplate(null);
   };
 
   return (
     <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
-      {/* Header */}
+      {/* 1. Header Bar */}
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.backBtn}
           onPress={() => router.back()}
           activeOpacity={0.7}
         >
-          <Ionicons name="chevron-back" size={24} color="#111827" />
-          <Text style={styles.headerTitle}>Automations & Receipts</Text>
+          <Ionicons name="chevron-back" size={22} color="#1E293B" />
+          <Text style={styles.headerTitle}>Set Automations</Text>
         </TouchableOpacity>
 
         <View style={styles.breadcrumbBadge}>
-          <Ionicons name="flash-outline" size={13} color="#635BFF" />
-          <Text style={styles.breadcrumbText}>Rules</Text>
+          <Ionicons name="home-outline" size={13} color="#635BFF" />
+          <Text style={styles.breadcrumbDivider}>/</Text>
+          <Text style={styles.breadcrumbText}>Payments</Text>
         </View>
       </View>
 
@@ -87,167 +90,164 @@ export default function AutomationsScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Intro Card */}
-        <View style={styles.banner}>
-          <Ionicons name="sparkles" size={20} color="#635BFF" />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.bannerTitle}>Automatic Digital Dispatch</Text>
-            <Text style={styles.bannerText}>
-              Configure automatic sending of electronic receipts and payment confirmations via WhatsApp, Email, or SMS upon cashier checkout.
-            </Text>
+        {/* 2. Separate Container Card for the 3 Tab Boxes */}
+        <View style={styles.tabsContainerCard}>
+          <View style={styles.tabBoxesRow}>
+            {AUTOMATION_TABS.map((tab) => {
+              const isActive = activeTab === tab;
+              return (
+                <TouchableOpacity
+                  key={tab}
+                  style={[
+                    styles.tabBox,
+                    isActive ? styles.tabBoxActive : styles.tabBoxInactive,
+                  ]}
+                  onPress={() => setActiveTab(tab)}
+                  activeOpacity={0.8}
+                >
+                  <Text
+                    style={[
+                      styles.tabBoxText,
+                      isActive ? styles.tabBoxTextActive : styles.tabBoxTextInactive,
+                    ]}
+                  >
+                    {tab}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
           </View>
         </View>
 
-        {/* Method Tabs matching web */}
-        <View style={styles.tabBar}>
-          {(["Cash Payment", "Card Payments", "Online Payments"] as const).map((tab) => {
-            const isActive = activeTab === tab;
-            return (
+        {/* 3. Main Content Card with 3 Channel Cards */}
+        <View style={styles.mainCard}>
+          <View style={styles.cardsList}>
+            {/* Card 1: WhatsApp */}
+            <View style={styles.channelCard}>
+              <View style={[styles.channelIcon, { backgroundColor: "#22C55E" }]}>
+                <Ionicons name="call" size={18} color="#FFFFFF" />
+              </View>
+
+              <View style={styles.channelMiddleRow}>
+                <Text style={styles.channelTitle}>
+                  Send whatsapp message{"\n"}with receipt
+                </Text>
+                <CustomSwitch
+                  value={currentToggles.whatsapp}
+                  onValueChange={() => handleToggle("whatsapp")}
+                />
+              </View>
+
               <TouchableOpacity
-                key={tab}
-                style={[styles.tabBtn, isActive && styles.tabBtnActive]}
-                onPress={() => setActiveTab(tab)}
+                style={styles.personalizePillBtn}
+                onPress={() => handleOpenPersonalize("WhatsApp")}
                 activeOpacity={0.7}
               >
-                <Text style={[styles.tabBtnText, isActive && styles.tabBtnTextActive]}>
-                  {tab.replace(" Payments", "").replace(" Payment", "")}
-                </Text>
+                <Text style={styles.personalizePillText}>Personalize Whatsapp Message</Text>
               </TouchableOpacity>
-            );
-          })}
-        </View>
-
-        {/* Channels List matching web AutomationsPage */}
-        <View style={styles.cardsList}>
-          {/* WhatsApp Card */}
-          <View style={styles.channelCard}>
-            <View style={styles.channelTop}>
-              <View style={[styles.channelIcon, { backgroundColor: "#25D366" }]}>
-                <Ionicons name="logo-whatsapp" size={20} color="#FFFFFF" />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.channelTitle}>WhatsApp Receipt</Text>
-                <Text style={styles.channelDesc}>
-                  Send instant WhatsApp message with PDF fiscal receipt link
-                </Text>
-              </View>
-              <Switch
-                value={currentToggles.whatsapp}
-                onValueChange={() => handleToggle("whatsapp")}
-                trackColor={{ false: "#E5E7EB", true: "#635BFF" }}
-                thumbColor="#FFFFFF"
-              />
             </View>
 
-            <TouchableOpacity
-              style={styles.personalizeBtn}
-              onPress={() => handleOpenPersonalize("WhatsApp")}
-              activeOpacity={0.7}
-            >
-              <Ionicons name="create-outline" size={14} color="#635BFF" />
-              <Text style={styles.personalizeBtnText}>Personalize WhatsApp Template</Text>
-            </TouchableOpacity>
-          </View>
+            {/* Card 2: Email */}
+            <View style={styles.channelCard}>
+              <View style={[styles.channelIcon, { backgroundColor: "#5C60F5" }]}>
+                <Ionicons name="mail" size={18} color="#FFFFFF" />
+              </View>
 
-          {/* Email Card */}
-          <View style={styles.channelCard}>
-            <View style={styles.channelTop}>
-              <View style={[styles.channelIcon, { backgroundColor: "#635BFF" }]}>
-                <Ionicons name="mail" size={20} color="#FFFFFF" />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.channelTitle}>Email Receipt</Text>
-                <Text style={styles.channelDesc}>
-                  Deliver official invoice with XML FatturaPA attachment
+              <View style={styles.channelMiddleRow}>
+                <Text style={styles.channelTitle}>
+                  Send email with receipt
                 </Text>
+                <CustomSwitch
+                  value={currentToggles.email}
+                  onValueChange={() => handleToggle("email")}
+                />
               </View>
-              <Switch
-                value={currentToggles.email}
-                onValueChange={() => handleToggle("email")}
-                trackColor={{ false: "#E5E7EB", true: "#635BFF" }}
-                thumbColor="#FFFFFF"
-              />
+
+              <TouchableOpacity
+                style={styles.personalizePillBtn}
+                onPress={() => handleOpenPersonalize("Email")}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.personalizePillText}>Personalize Email</Text>
+              </TouchableOpacity>
             </View>
 
-            <TouchableOpacity
-              style={styles.personalizeBtn}
-              onPress={() => handleOpenPersonalize("Email")}
-              activeOpacity={0.7}
-            >
-              <Ionicons name="create-outline" size={14} color="#635BFF" />
-              <Text style={styles.personalizeBtnText}>Personalize Email Template</Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* SMS / Phone Card */}
-          <View style={styles.channelCard}>
-            <View style={styles.channelTop}>
+            {/* Card 3: Phone Message */}
+            <View style={styles.channelCard}>
               <View style={[styles.channelIcon, { backgroundColor: "#F59E0B" }]}>
-                <Ionicons name="chatbubble-ellipses" size={20} color="#FFFFFF" />
+                <Ionicons name="chatbubble" size={17} color="#FFFFFF" />
               </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.channelTitle}>SMS Text Message</Text>
-                <Text style={styles.channelDesc}>
-                  Send SMS notification with short URL verification link
-                </Text>
-              </View>
-              <Switch
-                value={currentToggles.sms}
-                onValueChange={() => handleToggle("sms")}
-                trackColor={{ false: "#E5E7EB", true: "#635BFF" }}
-                thumbColor="#FFFFFF"
-              />
-            </View>
 
-            <TouchableOpacity
-              style={styles.personalizeBtn}
-              onPress={() => handleOpenPersonalize("SMS")}
-              activeOpacity={0.7}
-            >
-              <Ionicons name="create-outline" size={14} color="#635BFF" />
-              <Text style={styles.personalizeBtnText}>Personalize SMS Template</Text>
-            </TouchableOpacity>
+              <View style={styles.channelMiddleRow}>
+                <Text style={styles.channelTitle}>
+                  Send phone message with{"\n"}receipt
+                </Text>
+                <CustomSwitch
+                  value={currentToggles.phone}
+                  onValueChange={() => handleToggle("phone")}
+                />
+              </View>
+
+              <TouchableOpacity
+                style={styles.personalizePillBtn}
+                onPress={() => handleOpenPersonalize("Phone Message")}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.personalizePillText}>Personalize Phone Message</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       </ScrollView>
 
       {/* Personalize Template Modal */}
-      {editingTemplate && (
-        <CustomModal
-          visible={!!editingTemplate}
-          onClose={() => setEditingTemplate(null)}
-          title={`Edit ${editingTemplate.channel} Template`}
-        >
-          <View style={{ gap: 12 }}>
-            <Text style={{ fontSize: 12, color: "#6B7280" }}>
-              Available dynamic tags: <Text style={{ fontFamily: "monospace", color: "#635BFF" }}>{"{client_name}"}</Text>, <Text style={{ fontFamily: "monospace", color: "#635BFF" }}>{"{total_amount}"}</Text>, <Text style={{ fontFamily: "monospace", color: "#635BFF" }}>{"{receipt_number}"}</Text>, <Text style={{ fontFamily: "monospace", color: "#635BFF" }}>{"{salon_name}"}</Text>
-            </Text>
+      <CustomModal
+        visible={editingTemplate !== null}
+        onClose={() => setEditingTemplate(null)}
+        title={`Personalize ${editingTemplate?.channel}`}
+      >
+        <View style={{ gap: 12 }}>
+          <Text style={styles.templateIntroText}>
+            Dynamic tags: <Text style={{ fontWeight: "700", color: "#635BFF" }}>{"{client_name}"}</Text>,{" "}
+            <Text style={{ fontWeight: "700", color: "#635BFF" }}>{"{total_amount}"}</Text>,{" "}
+            <Text style={{ fontWeight: "700", color: "#635BFF" }}>{"{receipt_number}"}</Text>,{" "}
+            <Text style={{ fontWeight: "700", color: "#635BFF" }}>{"{salon_name}"}</Text>
+          </Text>
 
-            <TextInput
-              style={styles.templateInput}
-              multiline
-              numberOfLines={4}
-              value={editingTemplate.text}
-              onChangeText={(text) => setEditingTemplate({ ...editingTemplate, text })}
-            />
+          <TextInput
+            style={styles.templateTextInput}
+            multiline
+            numberOfLines={4}
+            value={editingTemplate?.text}
+            onChangeText={(txt) =>
+              setEditingTemplate((prev) => (prev ? { ...prev, text: txt } : null))
+            }
+            placeholder="Type your message template..."
+            placeholderTextColor="#9CA3AF"
+          />
 
-            <View style={{ flexDirection: "row", gap: 10, marginTop: 6 }}>
+          {/* Expo UI Modal Action Buttons */}
+          <View style={styles.modalActionButtonsRow}>
+            <View style={{ flex: 1 }}>
               <CustomButton
                 title="Cancel"
                 onPress={() => setEditingTemplate(null)}
-                variant="outline"
-                style={{ flex: 1 }}
+                variant="outlined"
+                size="small"
               />
+            </View>
+
+            <View style={{ flex: 1.2 }}>
               <CustomButton
                 title="Save Template"
                 onPress={handleSaveTemplate}
-                variant="primary"
-                style={{ flex: 1 }}
+                variant="filled"
+                size="small"
               />
             </View>
           </View>
-        </CustomModal>
-      )}
+        </View>
+      </CustomModal>
     </SafeAreaView>
   );
 }
@@ -255,40 +255,43 @@ export default function AutomationsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F9FAFB",
+    backgroundColor: "#F8FAFC",
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#FFFFFF",
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 12,
+    backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
-    borderBottomColor: "#E5E7EB",
+    borderBottomColor: "#F1F5F9",
   },
   backBtn: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    flex: 1,
+    gap: 4,
   },
   headerTitle: {
-    fontSize: 15,
+    fontSize: 17,
     fontWeight: "800",
-    color: "#111827",
+    color: "#1E293B",
   },
   breadcrumbBadge: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
     backgroundColor: "#EEECFF",
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
     borderRadius: 8,
+    gap: 4,
+  },
+  breadcrumbDivider: {
+    fontSize: 11,
+    color: "#94A3B8",
   },
   breadcrumbText: {
-    fontSize: 11,
+    fontSize: 11.5,
     fontWeight: "700",
     color: "#635BFF",
   },
@@ -297,118 +300,131 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: 16,
-    gap: 16,
     paddingBottom: 40,
-  },
-  banner: {
-    flexDirection: "row",
     gap: 12,
+  },
+  tabsContainerCard: {
     backgroundColor: "#FFFFFF",
     borderRadius: 14,
-    padding: 14,
+    padding: 12,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: "#F1F5F9",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.03,
+    shadowRadius: 3,
+    elevation: 1,
   },
-  bannerTitle: {
+  tabBoxesRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  tabBox: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 10,
+    paddingHorizontal: 8,
+    borderRadius: 10,
+    borderWidth: 1.2,
+  },
+  tabBoxActive: {
+    backgroundColor: "#635BFF",
+    borderColor: "#635BFF",
+    shadowColor: "#635BFF",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 3,
+    elevation: 2,
+  },
+  tabBoxInactive: {
+    backgroundColor: "#F8FAFC",
+    borderColor: "#E2E8F0",
+  },
+  tabBoxText: {
     fontSize: 13,
     fontWeight: "700",
-    color: "#111827",
   },
-  bannerText: {
-    fontSize: 11,
-    color: "#6B7280",
-    lineHeight: 16,
-    marginTop: 2,
-  },
-  tabBar: {
-    flexDirection: "row",
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
-    padding: 4,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-  },
-  tabBtn: {
-    flex: 1,
-    paddingVertical: 10,
-    alignItems: "center",
-    borderRadius: 8,
-  },
-  tabBtnActive: {
-    backgroundColor: "#635BFF",
-  },
-  tabBtnText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#6B7280",
-  },
-  tabBtnTextActive: {
+  tabBoxTextActive: {
     color: "#FFFFFF",
-    fontWeight: "700",
   },
-  cardsList: {
-    gap: 12,
+  tabBoxTextInactive: {
+    color: "#64748B",
   },
-  channelCard: {
+  mainCard: {
     backgroundColor: "#FFFFFF",
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: "#F1F5F9",
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
+    shadowOpacity: 0.03,
     shadowRadius: 4,
     elevation: 1,
   },
-  channelTop: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    marginBottom: 12,
+  cardsList: {
+    gap: 16,
+  },
+  channelCard: {
+    backgroundColor: "#F8FAFC",
+    borderRadius: 16,
+    padding: 20,
+    gap: 16,
   },
   channelIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 10,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     alignItems: "center",
     justifyContent: "center",
+  },
+  channelMiddleRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 12,
   },
   channelTitle: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: "#111827",
+    flex: 1,
+    fontSize: 13.5,
+    fontWeight: "500",
+    color: "#1E293B",
+    lineHeight: 19,
   },
-  channelDesc: {
-    fontSize: 11,
-    color: "#6B7280",
-    marginTop: 2,
+  personalizePillBtn: {
+    backgroundColor: "#F3EFFE",
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: 8,
+    alignSelf: "flex-start",
   },
-  personalizeBtn: {
+  personalizePillText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "#5C60F5",
+  },
+  templateIntroText: {
+    fontSize: 11.5,
+    color: "#4B5563",
+    lineHeight: 17,
+  },
+  templateTextInput: {
+    backgroundColor: "#F8FAFC",
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    padding: 12,
+    fontSize: 12.5,
+    color: "#1E293B",
+    minHeight: 90,
+    textAlignVertical: "top",
+  },
+  modalActionButtonsRow: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    backgroundColor: "#F9FAFB",
-    paddingVertical: 9,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-  },
-  personalizeBtnText: {
-    fontSize: 11,
-    fontWeight: "700",
-    color: "#635BFF",
-  },
-  templateInput: {
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-    borderRadius: 10,
-    padding: 12,
-    fontSize: 13,
-    color: "#111827",
-    minHeight: 100,
-    textAlignVertical: "top",
-    backgroundColor: "#F9FAFB",
+    gap: 10,
+    marginTop: 6,
   },
 });

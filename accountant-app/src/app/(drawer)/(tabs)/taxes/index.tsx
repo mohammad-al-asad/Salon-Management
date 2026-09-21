@@ -6,7 +6,6 @@ import {
   ScrollView,
   TouchableOpacity,
   StatusBar,
-  Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -17,11 +16,13 @@ import TaxesPendingTab from "@/components/taxes/TaxesPendingTab";
 import TaxesHistoryTab from "@/components/taxes/TaxesHistoryTab";
 import NewTaxUploadTab from "@/components/taxes/NewTaxUploadTab";
 import SalonGlobalHeader from "@/components/ui/SalonGlobalHeader";
+import ExportModal from "@/components/modal/ExportModal";
 
 type TaxTabType = "Overview" | "Pending" | "History" | "Upload";
 
 export default function TaxesScreen() {
   const [activeTab, setActiveTab] = useState<TaxTabType>("Overview");
+  const [isExportOpen, setIsExportOpen] = useState(false);
 
   const tabItems: { key: TaxTabType; label: string }[] = [
     { key: "Overview", label: "Overview" },
@@ -29,13 +30,6 @@ export default function TaxesScreen() {
     { key: "History", label: "History" },
     { key: "Upload", label: "New Upload" },
   ];
-
-  const handleExport = () => {
-    Alert.alert(
-      "Export Tax Declarations",
-      "Tax declarations and F24 filing reports have been exported successfully."
-    );
-  };
 
   return (
     <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
@@ -46,20 +40,22 @@ export default function TaxesScreen() {
 
       {/* Screen Header */}
       <View style={styles.header}>
-        <View>
-          <Text style={styles.headerSubtitle}>Tax & Compliance</Text>
-          <Text style={styles.headerTitle}>Tax Declarations & F24</Text>
+        <View style={styles.headerTitleWrap}>
+          <Text style={styles.headerSubtitle}>TAX & COMPLIANCE</Text>
+          <Text style={styles.headerTitle} numberOfLines={2}>
+            Tax Declarations & F24
+          </Text>
         </View>
 
         {/* Export Button */}
         <TouchableOpacity
           style={styles.exportNavBtn}
-          onPress={handleExport}
+          onPress={() => setIsExportOpen(true)}
           activeOpacity={0.8}
         >
           <Ionicons
             name="download-outline"
-            size={15}
+            size={14}
             color="#635BFF"
             style={{ marginRight: 4 }}
           />
@@ -67,21 +63,29 @@ export default function TaxesScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* Sub Tabs Bar (Overview, Pending, History, New Upload) */}
+      {/* Sub Tabs Bar */}
       <View style={styles.subTabsContainer}>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: 8 }}
+          contentContainerStyle={{ gap: 8, paddingRight: 16 }}
         >
           {tabItems.map((tab) => (
             <TouchableOpacity
               key={tab.key}
-              style={[styles.subTabButton, activeTab === tab.key && styles.subTabButtonActive]}
+              style={[
+                styles.subTabButton,
+                activeTab === tab.key && styles.subTabButtonActive,
+              ]}
               onPress={() => setActiveTab(tab.key)}
               activeOpacity={0.8}
             >
-              <Text style={[styles.subTabText, activeTab === tab.key && styles.subTabTextActive]}>
+              <Text
+                style={[
+                  styles.subTabText,
+                  activeTab === tab.key && styles.subTabTextActive,
+                ]}
+              >
                 {tab.label}
               </Text>
             </TouchableOpacity>
@@ -104,6 +108,13 @@ export default function TaxesScreen() {
           <NewTaxUploadTab onSuccess={() => setActiveTab("Pending")} />
         )}
       </ScrollView>
+
+      {/* Export Modal */}
+      <ExportModal
+        isOpen={isExportOpen}
+        onClose={() => setIsExportOpen(false)}
+        title="Tax Declarations"
+      />
     </SafeAreaView>
   );
 }
@@ -115,24 +126,30 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: "#F3F4F6",
+    paddingTop: 14,
+    paddingBottom: 12,
+    backgroundColor: "#FFFFFF",
+    gap: 10,
+  },
+  headerTitleWrap: {
+    flex: 1,
   },
   headerSubtitle: {
     fontSize: 10,
-    color: "#6B7280",
-    fontWeight: "600",
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
+    fontWeight: "700",
+    color: "#635BFF",
+    letterSpacing: 0.6,
+    marginBottom: 2,
   },
   headerTitle: {
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: "800",
-    color: "#111827",
+    color: "#1E293B",
+    lineHeight: 22,
+    letterSpacing: -0.3,
   },
   exportNavBtn: {
     flexDirection: "row",
@@ -142,7 +159,8 @@ const styles = StyleSheet.create({
     borderColor: "#E0DEFF",
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 20,
+    borderRadius: 8,
+    flexShrink: 0,
   },
   exportNavBtnText: {
     fontSize: 12,
@@ -150,35 +168,32 @@ const styles = StyleSheet.create({
     color: "#635BFF",
   },
   subTabsContainer: {
-    flexDirection: "row",
     paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingBottom: 10,
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
-    borderBottomColor: "#F3F4F6",
+    borderBottomColor: "#F1F5F9",
   },
   subTabButton: {
     paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 12,
-    backgroundColor: "#F4F5F7",
+    paddingVertical: 7,
+    borderRadius: 8,
+    backgroundColor: "#F8FAFC",
   },
   subTabButtonActive: {
     backgroundColor: "#EEECFF",
   },
   subTabText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: "600",
-    color: "#6B7280",
+    color: "#64748B",
   },
   subTabTextActive: {
     color: "#635BFF",
     fontWeight: "700",
   },
   scrollContent: {
-    paddingHorizontal: 16,
-    paddingTop: 16,
+    padding: 16,
     paddingBottom: 40,
   },
 });
-

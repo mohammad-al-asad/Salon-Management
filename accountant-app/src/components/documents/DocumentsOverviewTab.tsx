@@ -4,252 +4,405 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  ScrollView,
-  Alert,
-  Share,
+  TouchableWithoutFeedback,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import {
   OVERVIEW_METRIC_CARDS,
-  MOCK_CONTRACTS,
-  MOCK_EMPLOYEE_NOTICES,
-  MOCK_OWNER_DOCUMENTS,
+  DOC_TYPE_DATA_MAP,
+  NOTICES_DATA_MAP,
+  CONTRACTS_DISTRIBUTION_DATA_MAP,
 } from "@/data/documentsData";
 
 interface DocumentsOverviewTabProps {
-  onNavigateToTab: (tab: "Contracts" | "Notices" | "OwnerDocs" | "Upload") => void;
+  onNavigateToTab: (tab: "Contracts" | "Notices" | "OwnerDocs") => void;
 }
 
 export default function DocumentsOverviewTab({ onNavigateToTab }: DocumentsOverviewTabProps) {
   const [docTypeFilter, setDocTypeFilter] = useState<"Daily" | "Weekly" | "Monthly">("Daily");
   const [noticesFilter, setNoticesFilter] = useState<"Daily" | "Weekly" | "Monthly">("Daily");
+  const [contractsFilter, setContractsFilter] = useState<"Daily" | "Weekly" | "Monthly">("Daily");
 
-  const handleShare = async (title: string) => {
-    try {
-      await Share.share({ message: `Document: ${title}` });
-    } catch (e: any) {
-      Alert.alert("Share", e.message);
-    }
+  // Dropdown states
+  const [docTypeDropdownOpen, setDocTypeDropdownOpen] = useState(false);
+  const [noticesDropdownOpen, setNoticesDropdownOpen] = useState(false);
+  const [contractsDropdownOpen, setContractsDropdownOpen] = useState(false);
+
+  const filterOptions: ("Daily" | "Weekly" | "Monthly")[] = ["Daily", "Weekly", "Monthly"];
+
+  const currentDocTypeData = DOC_TYPE_DATA_MAP[docTypeFilter] || DOC_TYPE_DATA_MAP.Daily;
+  const currentNoticesData = NOTICES_DATA_MAP[noticesFilter] || NOTICES_DATA_MAP.Daily;
+  const currentContractsData =
+    CONTRACTS_DISTRIBUTION_DATA_MAP[contractsFilter] || CONTRACTS_DISTRIBUTION_DATA_MAP.Daily;
+
+  const closeAllDropdowns = () => {
+    if (docTypeDropdownOpen) setDocTypeDropdownOpen(false);
+    if (noticesDropdownOpen) setNoticesDropdownOpen(false);
+    if (contractsDropdownOpen) setContractsDropdownOpen(false);
   };
 
   return (
-    <View style={styles.container}>
-      {/* 4 Metric KPI Cards matching web */}
-      <View style={styles.metricsGrid}>
-        {OVERVIEW_METRIC_CARDS.map((card) => (
-          <View
-            key={card.id}
-            style={[styles.metricCard, { backgroundColor: card.bgColor }]}
-          >
-            <View style={styles.metricHeaderRow}>
-              <View style={[styles.metricIconWrap, { backgroundColor: card.iconBg }]}>
-                <Ionicons name={card.icon as any} size={18} color="#FFFFFF" />
-              </View>
-              <Text style={styles.metricVal}>{card.value}</Text>
-            </View>
-            <Text style={styles.metricTitle}>{card.title}</Text>
-          </View>
-        ))}
-      </View>
-
-      {/* Document Type Distribution Card */}
-      <View style={styles.cardContainer}>
-        <View style={styles.cardHeaderRow}>
-          <View style={{ flex: 1, marginRight: 12 }}>
-            <Text style={styles.cardTitle}>Document Type Distribution</Text>
-            <Text style={styles.cardSubtitle}>Categorization across active salons</Text>
-          </View>
-          <View style={styles.filterPillGroup}>
-            {(["Daily", "Weekly", "Monthly"] as const).map((period) => (
-              <TouchableOpacity
-                key={period}
-                style={[
-                  styles.filterPill,
-                  docTypeFilter === period && styles.filterPillActive,
-                ]}
-                onPress={() => setDocTypeFilter(period)}
-                activeOpacity={0.7}
-              >
-                <Text
-                  style={[
-                    styles.filterPillText,
-                    docTypeFilter === period && styles.filterPillTextActive,
-                  ]}
-                >
-                  {period}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
-
-        {/* Distribution Progress Bar */}
-        <View style={styles.distributionBar}>
-          <View style={[styles.distBarSegment, { flex: 25, backgroundColor: "#FACC15" }]} />
-          <View style={[styles.distBarSegment, { flex: 25, backgroundColor: "#22C55E" }]} />
-          <View style={[styles.distBarSegment, { flex: 25, backgroundColor: "#06B6D4" }]} />
-          <View style={[styles.distBarSegment, { flex: 25, backgroundColor: "#8B5CF6" }]} />
-        </View>
-
-        {/* Distribution Legend */}
-        <View style={styles.legendGrid}>
-          <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: "#FACC15" }]} />
-            <Text style={styles.legendLabel}>Notices (25%)</Text>
-          </View>
-          <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: "#22C55E" }]} />
-            <Text style={styles.legendLabel}>Contracts (25%)</Text>
-          </View>
-          <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: "#06B6D4" }]} />
-            <Text style={styles.legendLabel}>Receipts (25%)</Text>
-          </View>
-          <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: "#8B5CF6" }]} />
-            <Text style={styles.legendLabel}>Others (25%)</Text>
-          </View>
-        </View>
-      </View>
-
-      {/* Employee Notices Distribution */}
-      <View style={styles.cardContainer}>
-        <View style={styles.cardHeaderRow}>
-          <View style={{ flex: 1, marginRight: 12 }}>
-            <Text style={styles.cardTitle}>Employee Notices Breakdown</Text>
-            <Text style={styles.cardSubtitle}>Read vs Unread delivery metrics</Text>
-          </View>
-          <View style={styles.filterPillGroup}>
-            {(["Daily", "Weekly", "Monthly"] as const).map((period) => (
-              <TouchableOpacity
-                key={period}
-                style={[
-                  styles.filterPill,
-                  noticesFilter === period && styles.filterPillActive,
-                ]}
-                onPress={() => setNoticesFilter(period)}
-                activeOpacity={0.7}
-              >
-                <Text
-                  style={[
-                    styles.filterPillText,
-                    noticesFilter === period && styles.filterPillTextActive,
-                  ]}
-                >
-                  {period}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
-
-        <View style={styles.breakdownRow}>
-          <View style={styles.breakdownBox}>
-            <View style={styles.breakdownLabelRow}>
-              <View style={[styles.legendDot, { backgroundColor: "#22C55E" }]} />
-              <Text style={styles.breakdownName}>Read Notices</Text>
-            </View>
-            <Text style={styles.breakdownVal}>70%</Text>
-            <View style={styles.miniBarTrack}>
-              <View style={[styles.miniBarFill, { width: "70%", backgroundColor: "#22C55E" }]} />
-            </View>
-          </View>
-
-          <View style={styles.breakdownBox}>
-            <View style={styles.breakdownLabelRow}>
-              <View style={[styles.legendDot, { backgroundColor: "#FACC15" }]} />
-              <Text style={styles.breakdownName}>Unread Notices</Text>
-            </View>
-            <Text style={styles.breakdownVal}>30%</Text>
-            <View style={styles.miniBarTrack}>
-              <View style={[styles.miniBarFill, { width: "30%", backgroundColor: "#FACC15" }]} />
-            </View>
-          </View>
-        </View>
-      </View>
-
-      {/* Contracts Status Breakdown */}
-      <View style={styles.cardContainer}>
-        <View style={styles.cardHeaderRow}>
-          <View>
-            <Text style={styles.cardTitle}>Contracts Status</Text>
-            <Text style={styles.cardSubtitle}>Active portfolio health</Text>
-          </View>
-          <TouchableOpacity
-            style={styles.cardActionLink}
-            onPress={() => onNavigateToTab("Contracts")}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.cardActionLinkText}>View All</Text>
-            <Ionicons name="chevron-forward" size={14} color="#635BFF" />
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.contractsStatusRow}>
-          <View style={styles.contractStatusCol}>
-            <Text style={[styles.contractStatusNum, { color: "#22C55E" }]}>18</Text>
-            <Text style={styles.contractStatusLabel}>Active</Text>
-          </View>
-          <View style={styles.contractStatusDivider} />
-          <View style={styles.contractStatusCol}>
-            <Text style={[styles.contractStatusNum, { color: "#F59E0B" }]}>3</Text>
-            <Text style={styles.contractStatusLabel}>Expiring Soon</Text>
-          </View>
-          <View style={styles.contractStatusDivider} />
-          <View style={styles.contractStatusCol}>
-            <Text style={[styles.contractStatusNum, { color: "#EF4444" }]}>2</Text>
-            <Text style={styles.contractStatusLabel}>Expired</Text>
-          </View>
-        </View>
-      </View>
-
-      {/* Quick Recent Documents */}
-      <View style={styles.cardContainer}>
-        <View style={styles.cardHeaderRow}>
-          <Text style={styles.cardTitle}>Recent Corporate Records</Text>
-          <TouchableOpacity
-            style={styles.cardActionLink}
-            onPress={() => onNavigateToTab("OwnerDocs")}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.cardActionLinkText}>View All</Text>
-            <Ionicons name="chevron-forward" size={14} color="#635BFF" />
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.recentDocsList}>
-          {MOCK_OWNER_DOCUMENTS.slice(0, 3).map((doc) => (
-            <View key={doc.id} style={styles.recentDocItem}>
-              <View style={styles.recentDocIconBox}>
-                <Ionicons name="document-text" size={20} color="#635BFF" />
-              </View>
-              <View style={{ flex: 1, marginRight: 8 }}>
-                <Text style={styles.recentDocTitle} numberOfLines={1}>
-                  {doc.title}
-                </Text>
-                <Text style={styles.recentDocMeta}>
-                  {doc.salon} • {doc.size} • {doc.issueDate}
+    <TouchableWithoutFeedback onPress={closeAllDropdowns}>
+      <View style={styles.container}>
+        {/* 1. Four Metric KPI Cards (2x2 Grid, Direct Card Link) */}
+        <View style={styles.metricsGrid}>
+          {OVERVIEW_METRIC_CARDS.map((card) => (
+            <TouchableOpacity
+              key={card.id}
+              style={[styles.metricCard, { backgroundColor: card.bgColor }]}
+              onPress={() => onNavigateToTab(card.targetTab as "Contracts" | "Notices" | "OwnerDocs")}
+              activeOpacity={0.8}
+            >
+              {/* Icon and Title */}
+              <View style={styles.metricTopRow}>
+                <View style={[styles.iconBox, { backgroundColor: card.iconBg }]}>
+                  <Ionicons name={card.icon as any} size={16} color="#FFFFFF" />
+                </View>
+                <Text style={styles.metricCardTitle} numberOfLines={1}>
+                  {card.title}
                 </Text>
               </View>
-              <TouchableOpacity
-                style={styles.recentDocActionBtn}
-                onPress={() => handleShare(doc.title)}
-                activeOpacity={0.7}
-              >
-                <Ionicons name="share-social-outline" size={16} color="#635BFF" />
-              </TouchableOpacity>
-            </View>
+
+              {/* Big Metric Value & Navigation Hint */}
+              <View style={styles.metricBottomRow}>
+                <Text style={styles.metricCardValue}>{card.value}</Text>
+                <View style={styles.arrowCircle}>
+                  <Ionicons name="arrow-forward" size={12} color="#64748B" />
+                </View>
+              </View>
+            </TouchableOpacity>
           ))}
         </View>
+
+        {/* 2. Document Type Distribution Donut Card */}
+        <View style={[styles.chartCard, { zIndex: 1000 }]}>
+          <View style={styles.chartHeaderRow}>
+            <Text style={styles.chartTitle}>Document Type Distribution</Text>
+
+            {/* Filter Dropdown */}
+            <View style={styles.dropdownWrap}>
+              <TouchableOpacity
+                style={styles.filterBtn}
+                onPress={() => {
+                  setNoticesDropdownOpen(false);
+                  setContractsDropdownOpen(false);
+                  setDocTypeDropdownOpen(!docTypeDropdownOpen);
+                }}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.filterBtnText}>{docTypeFilter}</Text>
+                <Ionicons
+                  name={docTypeDropdownOpen ? "chevron-up" : "chevron-down"}
+                  size={13}
+                  color="#64748B"
+                />
+              </TouchableOpacity>
+
+              {docTypeDropdownOpen && (
+                <View style={styles.popoverMenu}>
+                  {filterOptions.map((opt) => (
+                    <TouchableOpacity
+                      key={opt}
+                      style={[
+                        styles.popoverItem,
+                        docTypeFilter === opt && styles.popoverItemActive,
+                      ]}
+                      onPress={() => {
+                        setDocTypeFilter(opt);
+                        setDocTypeDropdownOpen(false);
+                      }}
+                    >
+                      <Text
+                        style={[
+                          styles.popoverItemText,
+                          docTypeFilter === opt && styles.popoverItemTextActive,
+                        ]}
+                      >
+                        {opt}
+                      </Text>
+                      {docTypeFilter === opt && (
+                        <Ionicons name="checkmark" size={14} color="#635BFF" />
+                      )}
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              )}
+            </View>
+          </View>
+
+          {/* Donut Visualization Ring */}
+          <View style={styles.donutContainer}>
+            <View style={styles.donutOuterRing}>
+              {/* 4 Multi-Color Quadrant Arcs */}
+              <View style={[styles.donutQuadrant, styles.quadTopRight, { backgroundColor: "#FACC15" }]} />
+              <View style={[styles.donutQuadrant, styles.quadBottomRight, { backgroundColor: "#22C55E" }]} />
+              <View style={[styles.donutQuadrant, styles.quadBottomLeft, { backgroundColor: "#06B6D4" }]} />
+              <View style={[styles.donutQuadrant, styles.quadTopLeft, { backgroundColor: "#8B5CF6" }]} />
+
+              {/* Inner Cutout with Center Text */}
+              <View style={styles.donutCenterCutout}>
+                <Text style={styles.donutCenterValue}>{currentDocTypeData.total}</Text>
+              </View>
+            </View>
+          </View>
+
+          {/* Bottom Legend */}
+          <View style={styles.legendRow}>
+            <View style={styles.legendItem}>
+              <View style={[styles.legendDot, { backgroundColor: "#FACC15" }]} />
+              <Text style={styles.legendText}>Notices</Text>
+            </View>
+            <View style={styles.legendItem}>
+              <View style={[styles.legendDot, { backgroundColor: "#22C55E" }]} />
+              <Text style={styles.legendText}>Contracts</Text>
+            </View>
+            <View style={styles.legendItem}>
+              <View style={[styles.legendDot, { backgroundColor: "#06B6D4" }]} />
+              <Text style={styles.legendText}>Receipts</Text>
+            </View>
+            <View style={styles.legendItem}>
+              <View style={[styles.legendDot, { backgroundColor: "#8B5CF6" }]} />
+              <Text style={styles.legendText}>Others</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* 3. Employee Notices Distribution Donut Card */}
+        <View style={[styles.chartCard, { zIndex: 900 }]}>
+          <View style={styles.chartHeaderRow}>
+            <Text style={styles.chartTitle}>Employee Notices Distribution</Text>
+
+            {/* Filter Dropdown */}
+            <View style={styles.dropdownWrap}>
+              <TouchableOpacity
+                style={styles.filterBtn}
+                onPress={() => {
+                  setDocTypeDropdownOpen(false);
+                  setContractsDropdownOpen(false);
+                  setNoticesDropdownOpen(!noticesDropdownOpen);
+                }}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.filterBtnText}>{noticesFilter}</Text>
+                <Ionicons
+                  name={noticesDropdownOpen ? "chevron-up" : "chevron-down"}
+                  size={13}
+                  color="#64748B"
+                />
+              </TouchableOpacity>
+
+              {noticesDropdownOpen && (
+                <View style={styles.popoverMenu}>
+                  {filterOptions.map((opt) => (
+                    <TouchableOpacity
+                      key={opt}
+                      style={[
+                        styles.popoverItem,
+                        noticesFilter === opt && styles.popoverItemActive,
+                      ]}
+                      onPress={() => {
+                        setNoticesFilter(opt);
+                        setNoticesDropdownOpen(false);
+                      }}
+                    >
+                      <Text
+                        style={[
+                          styles.popoverItemText,
+                          noticesFilter === opt && styles.popoverItemTextActive,
+                        ]}
+                      >
+                        {opt}
+                      </Text>
+                      {noticesFilter === opt && (
+                        <Ionicons name="checkmark" size={14} color="#635BFF" />
+                      )}
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              )}
+            </View>
+          </View>
+
+          {/* Donut Visualization Ring (2 Segments) */}
+          <View style={styles.donutContainer}>
+            <View style={styles.donutOuterRing}>
+              {/* Right: Unread (Yellow), Left: Read (Green) */}
+              <View style={[styles.donutQuadrant, styles.quadTopRight, { backgroundColor: "#FACC15" }]} />
+              <View style={[styles.donutQuadrant, styles.quadBottomRight, { backgroundColor: "#FACC15" }]} />
+              <View style={[styles.donutQuadrant, styles.quadTopLeft, { backgroundColor: "#22C55E" }]} />
+              <View style={[styles.donutQuadrant, styles.quadBottomLeft, { backgroundColor: "#22C55E" }]} />
+
+              {/* Inner Cutout with Center Text */}
+              <View style={styles.donutCenterCutout}>
+                <Text style={styles.donutCenterValue}>{currentNoticesData.total}</Text>
+              </View>
+            </View>
+          </View>
+
+          {/* Bottom Legend */}
+          <View style={[styles.legendRow, { justifyContent: "center", gap: 24 }]}>
+            <View style={styles.legendItem}>
+              <View style={[styles.legendDot, { backgroundColor: "#FACC15" }]} />
+              <Text style={styles.legendText}>Unread</Text>
+            </View>
+            <View style={styles.legendItem}>
+              <View style={[styles.legendDot, { backgroundColor: "#22C55E" }]} />
+              <Text style={styles.legendText}>Read</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* 4. Contracts Distribution Bar Chart Card */}
+        <View style={[styles.chartCard, { zIndex: 800 }]}>
+          <View style={styles.chartHeaderRow}>
+            <Text style={styles.chartTitle}>Contracts Distribution</Text>
+
+            {/* Filter Dropdown */}
+            <View style={styles.dropdownWrap}>
+              <TouchableOpacity
+                style={styles.filterBtn}
+                onPress={() => {
+                  setDocTypeDropdownOpen(false);
+                  setNoticesDropdownOpen(false);
+                  setContractsDropdownOpen(!contractsDropdownOpen);
+                }}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.filterBtnText}>{contractsFilter}</Text>
+                <Ionicons
+                  name={contractsDropdownOpen ? "chevron-up" : "chevron-down"}
+                  size={13}
+                  color="#64748B"
+                />
+              </TouchableOpacity>
+
+              {contractsDropdownOpen && (
+                <View style={styles.popoverMenu}>
+                  {filterOptions.map((opt) => (
+                    <TouchableOpacity
+                      key={opt}
+                      style={[
+                        styles.popoverItem,
+                        contractsFilter === opt && styles.popoverItemActive,
+                      ]}
+                      onPress={() => {
+                        setContractsFilter(opt);
+                        setContractsDropdownOpen(false);
+                      }}
+                    >
+                      <Text
+                        style={[
+                          styles.popoverItemText,
+                          contractsFilter === opt && styles.popoverItemTextActive,
+                        ]}
+                      >
+                        {opt}
+                      </Text>
+                      {contractsFilter === opt && (
+                        <Ionicons name="checkmark" size={14} color="#635BFF" />
+                      )}
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              )}
+            </View>
+          </View>
+
+          {/* Bar Chart Container */}
+          <View style={styles.barChartWrapper}>
+            {/* Y-Axis Ticks */}
+            <View style={styles.yAxisCol}>
+              {[35, 30, 25, 20, 15, 10, 5, 0].map((tick) => (
+                <Text key={tick} style={styles.yAxisTickText}>
+                  {contractsFilter === "Daily"
+                    ? tick
+                    : contractsFilter === "Weekly"
+                    ? Math.round(tick * 2)
+                    : Math.round(tick * 5.14)}
+                </Text>
+              ))}
+            </View>
+
+            {/* Bars Area with Background Tracks */}
+            <View style={styles.barsArea}>
+              {/* Horizontal Grid lines */}
+              <View style={styles.gridLinesContainer}>
+                {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+                  <View key={i} style={styles.gridLine} />
+                ))}
+              </View>
+
+              {/* 3 Grouped Pillar Bars */}
+              <View style={styles.pillarsRow}>
+                {/* 1. Active Contracts */}
+                <View style={styles.pillarGroup}>
+                  <View style={styles.pillarTrack}>
+                    <View
+                      style={[
+                        styles.pillarFill,
+                        {
+                          height: `${Math.min(
+                            100,
+                            (currentContractsData.active / currentContractsData.max) * 100
+                          )}%`,
+                          backgroundColor: "#22C55E",
+                        },
+                      ]}
+                    />
+                  </View>
+                  <Text style={styles.pillarLabel}>Active{"\n"}Contracts</Text>
+                </View>
+
+                {/* 2. Expiring Soon */}
+                <View style={styles.pillarGroup}>
+                  <View style={styles.pillarTrack}>
+                    <View
+                      style={[
+                        styles.pillarFill,
+                        {
+                          height: `${Math.min(
+                            100,
+                            (currentContractsData.expiring / currentContractsData.max) * 100
+                          )}%`,
+                          backgroundColor: "#FACC15",
+                        },
+                      ]}
+                    />
+                  </View>
+                  <Text style={styles.pillarLabel}>Expiring{"\n"}Soon</Text>
+                </View>
+
+                {/* 3. Expired */}
+                <View style={styles.pillarGroup}>
+                  <View style={styles.pillarTrack}>
+                    <View
+                      style={[
+                        styles.pillarFill,
+                        {
+                          height: `${Math.min(
+                            100,
+                            (currentContractsData.expired / currentContractsData.max) * 100
+                          )}%`,
+                          backgroundColor: "#F43F5E",
+                        },
+                      ]}
+                    />
+                  </View>
+                  <Text style={styles.pillarLabel}>Expired</Text>
+                </View>
+              </View>
+            </View>
+          </View>
+        </View>
       </View>
-    </View>
+    </TouchableWithoutFeedback>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     gap: 16,
-    paddingBottom: 24,
+    paddingBottom: 32,
   },
   metricsGrid: {
     flexDirection: "row",
@@ -262,230 +415,276 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 14,
     borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.04)",
-  },
-  metricHeaderRow: {
-    flexDirection: "row",
+    borderColor: "rgba(0,0,0,0.03)",
     justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 10,
+    minHeight: 110,
   },
-  metricIconWrap: {
-    width: 32,
-    height: 32,
+  metricTopRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  iconBox: {
+    width: 30,
+    height: 30,
     borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
   },
-  metricVal: {
-    fontSize: 22,
-    fontWeight: "800",
-    color: "#111827",
-  },
-  metricTitle: {
-    fontSize: 12,
+  metricCardTitle: {
+    fontSize: 11,
     fontWeight: "700",
-    color: "#4B5563",
+    color: "#334155",
+    flex: 1,
   },
-  cardContainer: {
+  metricBottomRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 6,
+  },
+  metricCardValue: {
+    fontSize: 24,
+    fontWeight: "800",
+    color: "#1E293B",
+  },
+  arrowCircle: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 1,
+  },
+  chartCard: {
     backgroundColor: "#FFFFFF",
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: "#F1F5F9",
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
+    shadowOpacity: 0.03,
     shadowRadius: 4,
     elevation: 1,
+    gap: 16,
+    position: "relative",
   },
-  cardHeaderRow: {
+  chartHeaderRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "flex-start",
-    marginBottom: 14,
-  },
-  cardTitle: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: "#111827",
-  },
-  cardSubtitle: {
-    fontSize: 11,
-    color: "#6B7280",
-    marginTop: 1,
-  },
-  filterPillGroup: {
-    flexDirection: "row",
-    backgroundColor: "#F3F4F6",
-    borderRadius: 8,
-    padding: 2,
-    flexShrink: 0,
-  },
-  filterPill: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-  },
-  filterPillActive: {
-    backgroundColor: "#FFFFFF",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 1,
-  },
-  filterPillText: {
-    fontSize: 10,
-    fontWeight: "600",
-    color: "#6B7280",
-  },
-  filterPillTextActive: {
-    color: "#635BFF",
-    fontWeight: "700",
-  },
-  cardActionLink: {
-    flexDirection: "row",
     alignItems: "center",
   },
-  cardActionLinkText: {
-    fontSize: 12,
+  chartTitle: {
+    fontSize: 13,
     fontWeight: "700",
-    color: "#635BFF",
-    marginRight: 2,
+    color: "#1E293B",
+    flex: 1,
+    marginRight: 8,
   },
-  distributionBar: {
-    height: 10,
-    borderRadius: 5,
+  dropdownWrap: {
+    position: "relative",
+  },
+  filterBtn: {
     flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    height: 32,
+    minWidth: 88,
+    justifyContent: "space-between",
+  },
+  filterBtnText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "#475569",
+  },
+  popoverMenu: {
+    position: "absolute",
+    top: 36,
+    right: 0,
+    width: 110,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    elevation: 8,
+    paddingVertical: 4,
+    zIndex: 99999,
+  },
+  popoverItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+  },
+  popoverItemActive: {
+    backgroundColor: "#F4F3FF",
+  },
+  popoverItemText: {
+    fontSize: 12,
+    fontWeight: "500",
+    color: "#475569",
+  },
+  popoverItemTextActive: {
+    color: "#635BFF",
+    fontWeight: "700",
+  },
+  donutContainer: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 12,
+  },
+  donutOuterRing: {
+    width: 160,
+    height: 160,
+    borderRadius: 80,
+    position: "relative",
     overflow: "hidden",
-    marginBottom: 12,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  distBarSegment: {
-    height: "100%",
+  donutQuadrant: {
+    position: "absolute",
+    width: 80,
+    height: 80,
   },
-  legendGrid: {
+  quadTopLeft: {
+    top: 0,
+    left: 0,
+    borderTopLeftRadius: 80,
+  },
+  quadTopRight: {
+    top: 0,
+    right: 0,
+    borderTopRightRadius: 80,
+  },
+  quadBottomRight: {
+    bottom: 0,
+    right: 0,
+    borderBottomRightRadius: 80,
+  },
+  quadBottomLeft: {
+    bottom: 0,
+    left: 0,
+    borderBottomLeftRadius: 80,
+  },
+  donutCenterCutout: {
+    width: 132,
+    height: 132,
+    borderRadius: 66,
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 10,
+  },
+  donutCenterValue: {
+    fontSize: 26,
+    fontWeight: "700",
+    color: "#334155",
+  },
+  legendRow: {
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "space-between",
-    rowGap: 8,
+    paddingHorizontal: 8,
+    gap: 8,
   },
   legendItem: {
     flexDirection: "row",
     alignItems: "center",
-    width: "48%",
+    gap: 6,
   },
   legendDot: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    marginRight: 6,
   },
-  legendLabel: {
+  legendText: {
     fontSize: 11,
-    fontWeight: "600",
-    color: "#4B5563",
+    fontWeight: "500",
+    color: "#64748B",
   },
-  breakdownRow: {
+  barChartWrapper: {
     flexDirection: "row",
+    height: 200,
+    paddingTop: 8,
+  },
+  yAxisCol: {
+    width: 28,
     justifyContent: "space-between",
-    gap: 12,
+    alignItems: "flex-end",
+    paddingRight: 6,
+    paddingBottom: 36,
   },
-  breakdownBox: {
-    flex: 1,
-    backgroundColor: "#F9FAFB",
-    borderRadius: 12,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-  },
-  breakdownLabelRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 4,
-  },
-  breakdownName: {
-    fontSize: 11,
-    fontWeight: "600",
-    color: "#4B5563",
-  },
-  breakdownVal: {
-    fontSize: 18,
-    fontWeight: "800",
-    color: "#111827",
-    marginBottom: 8,
-  },
-  miniBarTrack: {
-    height: 6,
-    backgroundColor: "#E5E7EB",
-    borderRadius: 3,
-    overflow: "hidden",
-  },
-  miniBarFill: {
-    height: "100%",
-    borderRadius: 3,
-  },
-  contractsStatusRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-around",
-    backgroundColor: "#F9FAFB",
-    borderRadius: 12,
-    paddingVertical: 14,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-  },
-  contractStatusCol: {
-    alignItems: "center",
-    flex: 1,
-  },
-  contractStatusNum: {
-    fontSize: 22,
-    fontWeight: "800",
-    marginBottom: 2,
-  },
-  contractStatusLabel: {
-    fontSize: 11,
-    fontWeight: "600",
-    color: "#6B7280",
-  },
-  contractStatusDivider: {
-    width: 1,
-    height: 32,
-    backgroundColor: "#E5E7EB",
-  },
-  recentDocsList: {
-    gap: 8,
-  },
-  recentDocItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#F9FAFB",
-    borderRadius: 12,
-    padding: 10,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-  },
-  recentDocIconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: 8,
-    backgroundColor: "#EEECFF",
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: 10,
-  },
-  recentDocTitle: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#111827",
-  },
-  recentDocMeta: {
+  yAxisTickText: {
     fontSize: 10,
-    color: "#6B7280",
-    marginTop: 2,
+    fontWeight: "500",
+    color: "#94A3B8",
   },
-  recentDocActionBtn: {
-    padding: 6,
+  barsArea: {
+    flex: 1,
+    position: "relative",
+  },
+  gridLinesContainer: {
+    position: "absolute",
+    top: 0,
+    bottom: 36,
+    left: 0,
+    right: 0,
+    justifyContent: "space-between",
+  },
+  gridLine: {
+    height: 1,
+    backgroundColor: "#F1F5F9",
+  },
+  pillarsRow: {
+    flex: 1,
+    flexDirection: "row",
+    justifyContent: "space-around",
+    alignItems: "flex-end",
+    paddingBottom: 36,
+    zIndex: 2,
+  },
+  pillarGroup: {
+    alignItems: "center",
+    width: 54,
+  },
+  pillarTrack: {
+    width: 44,
+    height: 140,
+    backgroundColor: "#F8FAFC",
+    borderRadius: 12,
+    overflow: "hidden",
+    justifyContent: "flex-end",
+    borderWidth: 1,
+    borderColor: "#F1F5F9",
+  },
+  pillarFill: {
+    width: "100%",
+    borderRadius: 10,
+  },
+  pillarLabel: {
+    position: "absolute",
+    bottom: -32,
+    fontSize: 10,
+    fontWeight: "600",
+    color: "#64748B",
+    textAlign: "center",
+    lineHeight: 12,
   },
 });

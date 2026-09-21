@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  ScrollView,
   TextInput,
   Alert,
 } from "react-native";
@@ -16,40 +15,71 @@ import {
   RECEIPTS_SUMMARY_KPIS,
 } from "@/data/financesData";
 
-const DATA_RANGES = ["All Time", "Today", "This Week", "This Month", "This Year"];
-const EMPLOYEES = ["All Employees", "Maria Rodriguez", "Marco Rossi", "Sofia Bianchi", "Luca Conti"];
-const SERVICES = ["All Services", "Haircut", "Balayage", "Keratin", "Manicure", "Pedicure"];
-const METHODS = ["All Methods", "Cash", "Card Terminal", "Gif Card", "Online Payment"];
+const RECEIPTS_KPIS_CONFIG = [
+  {
+    id: "total",
+    label: "Total",
+    value: RECEIPTS_SUMMARY_KPIS.total,
+    sub: "Transmitted to AdE",
+    icon: "cash",
+    bgColor: "#EEECFF",
+    iconBg: "#635BFF",
+  },
+  {
+    id: "media",
+    label: "Media",
+    value: RECEIPTS_SUMMARY_KPIS.media,
+    sub: "Per fiscal doc",
+    icon: "calculator",
+    bgColor: "#FDF2F8",
+    iconBg: "#EC4899",
+  },
+  {
+    id: "receiptsCount",
+    label: "Receipts",
+    value: RECEIPTS_SUMMARY_KPIS.receiptsCount,
+    sub: "Fiscalized",
+    icon: "document-text",
+    bgColor: "#F0FDFA",
+    iconBg: "#14B8A6",
+  },
+  {
+    id: "uniqueCustomers",
+    label: "Unique Customers",
+    value: RECEIPTS_SUMMARY_KPIS.uniqueCustomers,
+    sub: "Registered CF/PIVA",
+    icon: "people",
+    bgColor: "#FFFBEB",
+    iconBg: "#EAB308",
+  },
+];
 
 export default function FinancesReceiptsTab() {
   const router = useRouter();
   const [receipts, setReceipts] = useState<ElectronicReceiptItem[]>(INITIAL_RECEIPTS_DATA);
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedDataRange, setSelectedDataRange] = useState("All Time");
-  const [selectedEmployee, setSelectedEmployee] = useState("All Employees");
-  const [selectedService, setSelectedService] = useState("All Services");
-  const [selectedMethod, setSelectedMethod] = useState("All Methods");
-  const [currentPage, setCurrentPage] = useState(1);
+  const [currentPage, setCurrentPage] = useState<1 | 2>(1);
 
-  const filteredReceipts = receipts.filter((r) => {
+  // Filtered receipts
+  const filteredReceipts = receipts.filter((item) => {
     const matchesSearch =
-      r.clientName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      r.clientEmail.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      r.salon.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      r.code.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesMethod = selectedMethod === "All Methods" || r.method === selectedMethod;
-    return matchesSearch && matchesMethod;
+      item.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.clientName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.salon.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.clientEmail.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesSearch;
   });
 
-  const handleExportReceipts = () => {
-    Alert.alert("Export Receipts", "Exporting receipts register in CSV/PDF format...");
-  };
+  // Pagination
+  const PAGE_SIZE = 5;
+  const totalPages = Math.ceil(filteredReceipts.length / PAGE_SIZE) || 1;
+  const startIndex = (currentPage - 1) * PAGE_SIZE;
+  const currentReceipts = filteredReceipts.slice(startIndex, startIndex + PAGE_SIZE);
 
   const handleViewReceipt = (receipt: ElectronicReceiptItem) => {
     router.push({
-      pathname: "/(drawer)/(tabs)/finances/view-receipt" as any,
+      pathname: "/(drawer)/(tabs)/finances/view-receipt",
       params: {
-        receiptId: receipt.id,
         code: receipt.code,
         client: receipt.clientName,
         salon: receipt.salon,
@@ -57,11 +87,7 @@ export default function FinancesReceiptsTab() {
         date: receipt.date,
         method: receipt.method,
       },
-    });
-  };
-
-  const handleDownload = (receipt: ElectronicReceiptItem) => {
-    Alert.alert("Download Receipt", `Downloading fiscal receipt ${receipt.code} (PDF)...`);
+    } as any);
   };
 
   const handlePrint = (receipt: ElectronicReceiptItem) => {
@@ -74,7 +100,7 @@ export default function FinancesReceiptsTab() {
         return { bg: "#ECFDF5", text: "#10B981" };
       case "Card Terminal":
         return { bg: "#E0F2FE", text: "#0284C7" };
-      case "Gif Card":
+      case "Gift Card":
         return { bg: "#F3E8FF", text: "#9333EA" };
       case "Online Payment":
         return { bg: "#FEF3C7", text: "#D97706" };
@@ -98,267 +124,196 @@ export default function FinancesReceiptsTab() {
 
   return (
     <View style={styles.container}>
-      {/* 1. Receipts Header Card */}
+      {/* 1. Header Card with White BG and ONLY Export Button */}
       <View style={styles.headerCard}>
-        <View style={styles.headerTopRow}>
-          <Text style={styles.headerTitle}>Receipts</Text>
-
-          <TouchableOpacity
-            style={styles.exportReceiptsBtn}
-            onPress={handleExportReceipts}
-            activeOpacity={0.8}
-          >
-            <Ionicons name="download-outline" size={14} color="#635BFF" style={{ marginRight: 6 }} />
-            <Text style={styles.exportReceiptsBtnText}>Export Receipts</Text>
-          </TouchableOpacity>
+        <View style={styles.headerTitleWrap}>
+          <Text style={styles.headerTitle}>Fiscal Receipts</Text>
+          <Text style={styles.headerSubtitle}>
+            Italian RT Telemetry & Agenzia delle Entrate SDI archive
+          </Text>
         </View>
 
-        {/* Mobile-friendly Filter Grid (2-column wrap) */}
-        <View style={styles.filtersGrid}>
-          {/* Data Range */}
-          <View style={styles.filterGroup}>
-            <Text style={styles.filterLabel}>Data Range</Text>
-            <TouchableOpacity
-              style={styles.filterPill}
-              onPress={() => Alert.alert("Data Range", "Select Range")}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.filterPillText} numberOfLines={1}>{selectedDataRange}</Text>
-              <Ionicons name="chevron-down" size={12} color="#9CA3AF" />
-            </TouchableOpacity>
-          </View>
-
-          {/* Employees */}
-          <View style={styles.filterGroup}>
-            <Text style={styles.filterLabel}>Employees</Text>
-            <TouchableOpacity
-              style={styles.filterPill}
-              onPress={() => Alert.alert("Employees", "Select Employee")}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.filterPillText} numberOfLines={1}>{selectedEmployee}</Text>
-              <Ionicons name="chevron-down" size={12} color="#9CA3AF" />
-            </TouchableOpacity>
-          </View>
-
-          {/* Services */}
-          <View style={styles.filterGroup}>
-            <Text style={styles.filterLabel}>Services</Text>
-            <TouchableOpacity
-              style={styles.filterPill}
-              onPress={() => Alert.alert("Services", "Select Service")}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.filterPillText} numberOfLines={1}>{selectedService}</Text>
-              <Ionicons name="chevron-down" size={12} color="#9CA3AF" />
-            </TouchableOpacity>
-          </View>
-
-          {/* Method */}
-          <View style={styles.filterGroup}>
-            <Text style={styles.filterLabel}>Method</Text>
-            <TouchableOpacity
-              style={styles.filterPill}
-              onPress={() => Alert.alert("Method", "Select Payment Method")}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.filterPillText} numberOfLines={1}>{selectedMethod}</Text>
-              <Ionicons name="chevron-down" size={12} color="#9CA3AF" />
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Search Input Box */}
-        <View style={styles.searchBar}>
-          <Ionicons name="search-outline" size={16} color="#9CA3AF" style={{ marginRight: 8 }} />
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Search"
-            placeholderTextColor="#9CA3AF"
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-          />
-          {searchQuery ? (
-            <TouchableOpacity onPress={() => setSearchQuery("")}>
-              <Ionicons name="close-circle" size={16} color="#9CA3AF" />
-            </TouchableOpacity>
-          ) : null}
-        </View>
+        <TouchableOpacity
+          style={styles.exportBtn}
+          onPress={() => Alert.alert("Export", "Exporting XML/PDF receipts archive...")}
+          activeOpacity={0.8}
+        >
+          <Ionicons name="download-outline" size={14} color="#635BFF" style={{ marginRight: 5 }} />
+          <Text style={styles.exportBtnText}>Export</Text>
+        </TouchableOpacity>
       </View>
 
-      {/* 2. 4 Top KPI Summary Cards */}
+      {/* 2. KPI Summary Metrics (Colored with icons matching other tabs) */}
       <View style={styles.kpiGrid}>
-        {/* Total */}
-        <View style={[styles.kpiCard, { backgroundColor: "#F0FDF4", borderColor: "#DCFCE7" }]}>
-          <View style={styles.kpiTopRow}>
-            <View style={[styles.kpiIconWrap, { backgroundColor: "#22C55E" }]}>
-              <Ionicons name="wallet-outline" size={15} color="#FFFFFF" />
+        {RECEIPTS_KPIS_CONFIG.map((kpi) => (
+          <View
+            key={kpi.id}
+            style={[styles.kpiCard, { backgroundColor: kpi.bgColor }]}
+          >
+            <View style={styles.kpiTopRow}>
+              <View style={[styles.kpiIconWrap, { backgroundColor: kpi.iconBg }]}>
+                <Ionicons name={kpi.icon as any} size={14} color="#FFFFFF" />
+              </View>
+              <Text style={styles.kpiLabel}>{kpi.label}</Text>
             </View>
-            <Text style={styles.kpiTitle}>Total</Text>
+            <Text style={styles.kpiValue}>{kpi.value}</Text>
+            <Text style={styles.kpiSub}>{kpi.sub}</Text>
           </View>
-          <Text style={styles.kpiValue}>{RECEIPTS_SUMMARY_KPIS.total}</Text>
-        </View>
-
-        {/* Media (Average) */}
-        <View style={[styles.kpiCard, { backgroundColor: "#EFF6FF", borderColor: "#DBEAFE" }]}>
-          <View style={styles.kpiTopRow}>
-            <View style={[styles.kpiIconWrap, { backgroundColor: "#3B82F6" }]}>
-              <Ionicons name="bar-chart-outline" size={15} color="#FFFFFF" />
-            </View>
-            <Text style={styles.kpiTitle}>Media</Text>
-          </View>
-          <Text style={styles.kpiValue}>{RECEIPTS_SUMMARY_KPIS.media}</Text>
-        </View>
-
-        {/* Receipts */}
-        <View style={[styles.kpiCard, { backgroundColor: "#FAF5FF", borderColor: "#F3E8FF" }]}>
-          <View style={styles.kpiTopRow}>
-            <View style={[styles.kpiIconWrap, { backgroundColor: "#8B5CF6" }]}>
-              <Ionicons name="receipt-outline" size={15} color="#FFFFFF" />
-            </View>
-            <Text style={styles.kpiTitle}>Receipts</Text>
-          </View>
-          <Text style={styles.kpiValue}>{RECEIPTS_SUMMARY_KPIS.receiptsCount}</Text>
-        </View>
-
-        {/* Unique Customers */}
-        <View style={[styles.kpiCard, { backgroundColor: "#FEFCE8", borderColor: "#FEF08A" }]}>
-          <View style={styles.kpiTopRow}>
-            <View style={[styles.kpiIconWrap, { backgroundColor: "#F59E0B" }]}>
-              <Ionicons name="people-outline" size={15} color="#FFFFFF" />
-            </View>
-            <Text style={styles.kpiTitle}>Unique Customers</Text>
-          </View>
-          <Text style={styles.kpiValue}>{RECEIPTS_SUMMARY_KPIS.uniqueCustomers}</Text>
-        </View>
+        ))}
       </View>
 
-      {/* 3. Receipts Card List */}
-      <View style={styles.receiptsList}>
-        {filteredReceipts.map((item) => {
-          const methodSty = getMethodBadgeStyle(item.method);
-          const statusSty = getStatusBadgeStyle(item.status);
+      {/* 3. Search Bar */}
+      <View style={styles.searchBar}>
+        <Ionicons name="search-outline" size={16} color="#9CA3AF" style={{ marginRight: 8 }} />
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Search by receipt code, customer, email..."
+          placeholderTextColor="#9CA3AF"
+          value={searchQuery}
+          onChangeText={(txt) => {
+            setSearchQuery(txt);
+            setCurrentPage(1);
+          }}
+        />
+        {searchQuery ? (
+          <TouchableOpacity onPress={() => setSearchQuery("")}>
+            <Ionicons name="close-circle" size={16} color="#9CA3AF" />
+          </TouchableOpacity>
+        ) : null}
+      </View>
 
-          return (
-            <View key={item.id} style={styles.receiptCard}>
-              {/* Header: ID, Date, Amount */}
-              <View style={styles.cardHeaderRow}>
-                <View>
+      {/* 4. Receipts List (Cards) */}
+      <View style={styles.cardsList}>
+        {filteredReceipts.length === 0 ? (
+          <View style={styles.emptyCard}>
+            <Ionicons name="receipt-outline" size={36} color="#9CA3AF" />
+            <Text style={styles.emptyTitle}>No receipts found</Text>
+            <Text style={styles.emptySubtitle}>Try adjusting your search criteria.</Text>
+          </View>
+        ) : (
+          currentReceipts.map((receipt) => {
+            const methodSty = getMethodBadgeStyle(receipt.method);
+            const statusSty = getStatusBadgeStyle(receipt.status);
+
+            return (
+              <View key={receipt.id || receipt.code} style={styles.receiptCard}>
+                {/* Header: Code & Salon on Left, Amount on Right */}
+                <View style={styles.cardHeaderRow}>
+                  <View style={styles.cardHeaderLeft}>
+                    <View style={styles.codeIconBox}>
+                      <Ionicons name="receipt" size={15} color="#635BFF" />
+                    </View>
+                    <View>
+                      <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                        <Text style={styles.codeText}>{receipt.code}</Text>
+                        <Text style={styles.salonText}>{receipt.salon}</Text>
+                      </View>
+                      <Text style={styles.dateText}>{receipt.date}</Text>
+                    </View>
+                  </View>
+
+                  <Text style={styles.amountText}>
+                    € {receipt.amount.toFixed(2)}
+                  </Text>
+                </View>
+
+                {/* Badges Row: Method & Status */}
+                <View style={styles.cardBadgesRow}>
+                  <View style={[styles.badgePill, { backgroundColor: methodSty.bg }]}>
+                    <Text style={[styles.badgePillText, { color: methodSty.text }]}>
+                      {receipt.method}
+                    </Text>
+                  </View>
+
+                  <View style={[styles.badgePill, { backgroundColor: statusSty.bg }]}>
+                    <Text style={[styles.badgePillText, { color: statusSty.text }]}>
+                      {receipt.status}
+                    </Text>
+                  </View>
+                </View>
+
+                {/* Customer Details Box */}
+                <View style={styles.customerBox}>
+                  <View style={styles.personRow}>
+                    <View style={[styles.personIcon, { backgroundColor: "#FDF2F8" }]}>
+                      <Ionicons name="person" size={13} color="#DB2777" />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.customerLabel}>Customer</Text>
+                      <Text style={styles.customerName}>{receipt.clientName}</Text>
+                      <Text style={styles.customerMeta}>{receipt.clientEmail}</Text>
+                    </View>
+                  </View>
+                </View>
+
+                {/* Action Buttons */}
+                <View style={styles.cardActionsRow}>
                   <TouchableOpacity
-                    onPress={() => handleViewReceipt(item)}
+                    style={styles.viewInvoiceBtn}
+                    onPress={() => handleViewReceipt(receipt)}
+                    activeOpacity={0.8}
+                  >
+                    <Ionicons name="eye-outline" size={14} color="#635BFF" style={{ marginRight: 4 }} />
+                    <Text style={styles.viewInvoiceBtnText}>View Receipt Doc</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={styles.printBtn}
+                    onPress={() => handlePrint(receipt)}
                     activeOpacity={0.7}
                   >
-                    <Text style={styles.receiptCodeLink}>{item.code}</Text>
+                    <Ionicons name="print-outline" size={16} color="#4B5563" />
                   </TouchableOpacity>
-                  <Text style={styles.receiptDateText}>{item.date}</Text>
-                </View>
-
-                <View style={{ alignItems: "flex-end" }}>
-                  <Text style={styles.receiptAmountText}>€ {item.amount.toLocaleString()}</Text>
                 </View>
               </View>
-
-              {/* Client & Salon */}
-              <View style={styles.clientSalonRow}>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.clientNameText}>{item.clientName}</Text>
-                  <Text style={styles.clientEmailText}>{item.clientEmail}</Text>
-                </View>
-                <View style={styles.salonBadge}>
-                  <Text style={styles.salonBadgeText}>{item.salon}</Text>
-                </View>
-              </View>
-
-              {/* Bottom Row: Method & Status Badges */}
-              <View style={styles.cardFooterRow}>
-                <View style={[styles.methodBadge, { backgroundColor: methodSty.bg }]}>
-                  <Text style={[styles.methodBadgeText, { color: methodSty.text }]}>
-                    {item.method}
-                  </Text>
-                </View>
-
-                <View style={[styles.statusBadge, { backgroundColor: statusSty.bg }]}>
-                  <Text style={[styles.statusBadgeText, { color: statusSty.text }]}>
-                    {item.status}
-                  </Text>
-                </View>
-              </View>
-
-              {/* 3 Action Buttons at Bottom of Card */}
-              <View style={styles.cardActionsRow}>
-                <TouchableOpacity
-                  style={[styles.cardActionBtn, styles.cardActionBtnPrimary]}
-                  onPress={() => handleViewReceipt(item)}
-                  activeOpacity={0.7}
-                >
-                  <Ionicons name="eye-outline" size={13} color="#635BFF" style={{ marginRight: 4 }} />
-                  <Text style={[styles.cardActionBtnText, { color: "#635BFF" }]}>View Receipt</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={styles.cardActionBtn}
-                  onPress={() => handleDownload(item)}
-                  activeOpacity={0.7}
-                >
-                  <Ionicons name="download-outline" size={13} color="#4B5563" style={{ marginRight: 4 }} />
-                  <Text style={styles.cardActionBtnText}>Download</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={styles.cardActionBtn}
-                  onPress={() => handlePrint(item)}
-                  activeOpacity={0.7}
-                >
-                  <Ionicons name="print-outline" size={13} color="#4B5563" style={{ marginRight: 4 }} />
-                  <Text style={styles.cardActionBtnText}>Print Receipt</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          );
-        })}
+            );
+          })
+        )}
       </View>
 
-      {/* 4. Pagination */}
+      {/* 5. Pagination */}
       <View style={styles.paginationCard}>
-        <Text style={styles.paginationCountText}>
-          Showing 1 to {filteredReceipts.length} of {receipts.length} receipts
+        <Text style={styles.paginationText}>
+          Showing {startIndex + 1} to{" "}
+          {Math.min(startIndex + PAGE_SIZE, filteredReceipts.length)} of{" "}
+          {filteredReceipts.length} receipts
         </Text>
 
         <View style={styles.paginationControls}>
           <TouchableOpacity
-            style={styles.pageArrowBtn}
+            style={[styles.pageBtn, currentPage === 1 && styles.pageBtnDisabled]}
             onPress={() => setCurrentPage(1)}
             disabled={currentPage === 1}
+            activeOpacity={0.7}
           >
-            <Ionicons name="chevron-back" size={14} color="#6B7280" style={{ marginRight: 2 }} />
-            <Text style={styles.pageArrowText}>Previous</Text>
+            <Ionicons name="chevron-back" size={12} color={currentPage === 1 ? "#9CA3AF" : "#374151"} />
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.pageNumberBtn, currentPage === 1 && styles.pageNumberBtnActive]}
+            style={[styles.pageNumBtn, currentPage === 1 && styles.pageNumBtnActive]}
             onPress={() => setCurrentPage(1)}
+            activeOpacity={0.7}
           >
-            <Text style={[styles.pageNumberText, currentPage === 1 && styles.pageNumberTextActive]}>
-              1
-            </Text>
+            <Text style={[styles.pageNumText, currentPage === 1 && styles.pageNumTextActive]}>1</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity
-            style={[styles.pageNumberBtn, currentPage === 2 && styles.pageNumberBtnActive]}
-            onPress={() => setCurrentPage(2)}
-          >
-            <Text style={[styles.pageNumberText, currentPage === 2 && styles.pageNumberTextActive]}>
-              2
-            </Text>
-          </TouchableOpacity>
+          {totalPages > 1 && (
+            <TouchableOpacity
+              style={[styles.pageNumBtn, currentPage === 2 && styles.pageNumBtnActive]}
+              onPress={() => setCurrentPage(2)}
+              activeOpacity={0.7}
+            >
+              <Text style={[styles.pageNumText, currentPage === 2 && styles.pageNumTextActive]}>2</Text>
+            </TouchableOpacity>
+          )}
 
           <TouchableOpacity
-            style={styles.pageArrowBtn}
+            style={[styles.pageBtn, currentPage === totalPages && styles.pageBtnDisabled]}
             onPress={() => setCurrentPage(2)}
-            disabled={currentPage === 2}
+            disabled={currentPage === totalPages}
+            activeOpacity={0.7}
           >
-            <Text style={styles.pageArrowText}>Next</Text>
-            <Ionicons name="chevron-forward" size={14} color="#6B7280" style={{ marginLeft: 2 }} />
+            <Ionicons name="chevron-forward" size={12} color={currentPage === totalPages ? "#9CA3AF" : "#374151"} />
           </TouchableOpacity>
         </View>
       </View>
@@ -369,7 +324,6 @@ export default function FinancesReceiptsTab() {
 const styles = StyleSheet.create({
   container: {
     gap: 12,
-    paddingBottom: 28,
   },
   headerCard: {
     backgroundColor: "#FFFFFF",
@@ -377,231 +331,255 @@ const styles = StyleSheet.create({
     padding: 14,
     borderWidth: 1,
     borderColor: "#E5E7EB",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.03,
-    shadowRadius: 4,
-    elevation: 1,
-  },
-  headerTopRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 12,
+    gap: 8,
+  },
+  headerTitleWrap: {
+    flex: 1,
+    gap: 2,
   },
   headerTitle: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: "800",
     color: "#111827",
   },
-  exportReceiptsBtn: {
+  headerSubtitle: {
+    fontSize: 11,
+    color: "#6B7280",
+    lineHeight: 15,
+  },
+  exportBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    justifyContent: "center",
+    paddingVertical: 8,
+    paddingHorizontal: 14,
     borderRadius: 8,
+    backgroundColor: "#EEECFF",
   },
-  exportReceiptsBtnText: {
+  exportBtnText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#635BFF",
+  },
+  kpiGrid: {
+    flexDirection: "row",
+    gap: 8,
+    flexWrap: "wrap",
+  },
+  kpiCard: {
+    flex: 1,
+    minWidth: 140,
+    borderRadius: 14,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.03)",
+  },
+  kpiTopRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  kpiIconWrap: {
+    width: 24,
+    height: 24,
+    borderRadius: 6,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  kpiLabel: {
     fontSize: 11,
     fontWeight: "700",
     color: "#374151",
   },
-  filtersGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    rowGap: 8,
-    marginBottom: 10,
+  kpiValue: {
+    fontSize: 17,
+    fontWeight: "800",
+    color: "#111827",
+    marginVertical: 4,
   },
-  filterGroup: {
-    width: "48%",
-    gap: 3,
-  },
-  filterLabel: {
-    fontSize: 10,
-    fontWeight: "600",
-    color: "#374151",
-  },
-  filterPill: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: "#FAFAFA",
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    borderRadius: 8,
-  },
-  filterPillText: {
-    fontSize: 11,
-    color: "#374151",
-    fontWeight: "500",
-    flex: 1,
-    marginRight: 4,
+  kpiSub: {
+    fontSize: 9.5,
+    color: "#6B7280",
   },
   searchBar: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FAFAFA",
+    backgroundColor: "#FFFFFF",
     borderRadius: 10,
-    paddingHorizontal: 10,
-    height: 38,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
     borderWidth: 1,
     borderColor: "#E5E7EB",
   },
   searchInput: {
     flex: 1,
-    fontSize: 12,
+    fontSize: 12.5,
     color: "#111827",
   },
-  kpiGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    rowGap: 10,
+  cardsList: {
+    gap: 10,
   },
-  kpiCard: {
-    width: "48.5%",
-    borderRadius: 14,
-    padding: 12,
-    borderWidth: 1,
-  },
-  kpiTopRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 8,
-    gap: 6,
-  },
-  kpiIconWrap: {
-    width: 26,
-    height: 26,
-    borderRadius: 6,
+  emptyCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 12,
+    padding: 26,
     alignItems: "center",
     justifyContent: "center",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
   },
-  kpiTitle: {
-    fontSize: 11,
+  emptyTitle: {
+    fontSize: 14,
     fontWeight: "700",
     color: "#374151",
-    flex: 1,
+    marginTop: 10,
   },
-  kpiValue: {
-    fontSize: 18,
-    fontWeight: "800",
-    color: "#111827",
-  },
-  receiptsList: {
-    gap: 10,
+  emptySubtitle: {
+    fontSize: 11,
+    color: "#9CA3AF",
+    marginTop: 2,
   },
   receiptCard: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 14,
+    borderRadius: 12,
     padding: 14,
     borderWidth: 1,
     borderColor: "#E5E7EB",
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.03,
-    shadowRadius: 4,
+    shadowRadius: 2,
     elevation: 1,
+    gap: 10,
   },
   cardHeaderRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "flex-start",
-    marginBottom: 10,
+    alignItems: "center",
   },
-  receiptCodeLink: {
+  cardHeaderLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  codeIconBox: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    backgroundColor: "#EEECFF",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  codeText: {
     fontSize: 13,
     fontWeight: "800",
     color: "#635BFF",
   },
-  receiptDateText: {
-    fontSize: 10,
-    color: "#6B7280",
-    marginTop: 2,
-  },
-  receiptAmountText: {
-    fontSize: 14,
-    fontWeight: "800",
-    color: "#111827",
-  },
-  moreActionBtn: {
-    padding: 4,
-    marginTop: 2,
-  },
-  clientSalonRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 10,
-  },
-  clientNameText: {
+  salonText: {
     fontSize: 13,
     fontWeight: "700",
     color: "#111827",
   },
-  clientEmailText: {
-    fontSize: 10,
+  dateText: {
+    fontSize: 10.5,
     color: "#6B7280",
     marginTop: 1,
   },
-  salonBadge: {
+  amountText: {
+    fontSize: 15,
+    fontWeight: "800",
+    color: "#111827",
+  },
+  cardBadgesRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  badgePill: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  badgePillText: {
+    fontSize: 10,
+    fontWeight: "700",
+  },
+  customerBox: {
     backgroundColor: "#F9FAFB",
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: 8,
+    padding: 10,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: "#F3F4F6",
   },
-  salonBadgeText: {
-    fontSize: 10,
-    fontWeight: "600",
-    color: "#4B5563",
-  },
-  cardFooterRow: {
+  personRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
-    borderTopWidth: 1,
-    borderTopColor: "#F3F4F6",
-    paddingTop: 10,
-  },
-  methodBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-  },
-  methodBadgeText: {
-    fontSize: 10,
-    fontWeight: "700",
-  },
-  statusBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  statusBadgeText: {
-    fontSize: 10,
-    fontWeight: "700",
-  },
-  paginationCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    flexWrap: "wrap",
     gap: 8,
   },
-  paginationCountText: {
+  personIcon: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  customerLabel: {
+    fontSize: 9,
+    fontWeight: "700",
+    color: "#9CA3AF",
+    textTransform: "uppercase",
+  },
+  customerName: {
+    fontSize: 11.5,
+    fontWeight: "700",
+    color: "#111827",
+  },
+  customerMeta: {
+    fontSize: 10,
+    color: "#6B7280",
+  },
+  cardActionsRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingTop: 2,
+  },
+  viewInvoiceBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#EEECFF",
+    paddingVertical: 7,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+  },
+  viewInvoiceBtnText: {
+    fontSize: 11.5,
+    fontWeight: "700",
+    color: "#635BFF",
+  },
+  printBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    backgroundColor: "#F3F4F6",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  paginationCard: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  paginationText: {
     fontSize: 11,
     color: "#6B7280",
     fontWeight: "500",
@@ -611,71 +589,34 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 4,
   },
-  pageArrowBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 8,
-    paddingVertical: 5,
+  pageBtn: {
+    width: 26,
+    height: 26,
     borderRadius: 6,
-    backgroundColor: "#F9FAFB",
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-  },
-  pageArrowText: {
-    fontSize: 11,
-    fontWeight: "600",
-    color: "#6B7280",
-  },
-  pageNumberBtn: {
-    width: 28,
-    height: 28,
-    borderRadius: 6,
+    backgroundColor: "#F3F4F6",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#F9FAFB",
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
   },
-  pageNumberBtnActive: {
+  pageBtnDisabled: {
+    opacity: 0.4,
+  },
+  pageNumBtn: {
+    width: 26,
+    height: 26,
+    borderRadius: 6,
+    backgroundColor: "#F3F4F6",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  pageNumBtnActive: {
     backgroundColor: "#635BFF",
-    borderColor: "#635BFF",
   },
-  pageNumberText: {
+  pageNumText: {
     fontSize: 11,
     fontWeight: "700",
     color: "#374151",
   },
-  pageNumberTextActive: {
+  pageNumTextActive: {
     color: "#FFFFFF",
-  },
-  cardActionsRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    borderTopWidth: 1,
-    borderTopColor: "#F3F4F6",
-    paddingTop: 10,
-    marginTop: 4,
-  },
-  cardActionBtn: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 7,
-    paddingHorizontal: 8,
-    borderRadius: 8,
-    backgroundColor: "#F9FAFB",
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-  },
-  cardActionBtnPrimary: {
-    backgroundColor: "#F5F3FF",
-    borderColor: "#DDD6FE",
-  },
-  cardActionBtnText: {
-    fontSize: 11,
-    fontWeight: "700",
-    color: "#374151",
   },
 });

@@ -1,5 +1,6 @@
 import React from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { DASHBOARD_SALONS } from "@/data/dashboardData";
 
@@ -16,12 +17,11 @@ export default function DashboardSalonOverview({
 
   return (
     <View style={styles.container}>
+      {/* Header */}
       <View style={styles.headerRow}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.title}>Salon Overview</Text>
-          <Text style={styles.subtitle}>Branch budget health & pending workloads</Text>
-        </View>
+        <Text style={styles.title}>Salon Overview</Text>
         <TouchableOpacity
+          style={styles.viewAllButton}
           onPress={() => router.push("/salons" as any)}
           activeOpacity={0.7}
         >
@@ -29,35 +29,44 @@ export default function DashboardSalonOverview({
         </TouchableOpacity>
       </View>
 
+      {/* Salons List */}
       <View style={styles.salonList}>
-        {DASHBOARD_SALONS.map((item) => {
-          const isSelected = selectedSalon === item.name;
-          const isOverBudget = item.status === "Over Budget";
+        {DASHBOARD_SALONS.map((salon, index) => {
+          const isOverBudget = salon.status === "Over Budget";
+          const isSelected = selectedSalon === salon.name;
 
           return (
             <TouchableOpacity
-              key={item.id}
+              key={`${salon.id}-${index}`}
               style={[
                 styles.salonCard,
                 isSelected && styles.salonCardSelected,
               ]}
-              onPress={() => onSelectSalon(item.name)}
+              onPress={() => onSelectSalon(salon.name)}
               activeOpacity={0.8}
             >
-              <View style={styles.salonTop}>
-                <View style={styles.avatarWrap}>
-                  <Text style={{ fontSize: 20 }}>{item.avatarEmoji}</Text>
-                </View>
-
-                <View style={{ flex: 1, marginHorizontal: 8 }}>
+              {/* Salon Brand Row: Store Icon + Name + Status Badge */}
+              <View style={styles.cardMainRow}>
+                {/* Left: Store Icon & Name */}
+                <View style={styles.salonBrand}>
+                  <View
+                    style={[
+                      styles.iconContainer,
+                      { backgroundColor: salon.iconBg },
+                    ]}
+                  >
+                    <Ionicons
+                      name="storefront-outline"
+                      size={20}
+                      color={salon.iconColor}
+                    />
+                  </View>
                   <Text style={styles.salonName} numberOfLines={1}>
-                    {item.name}
-                  </Text>
-                  <Text style={styles.salonSub}>
-                    {item.pendingSalaries} pending salaries • {item.pendingTaxes} pending taxes
+                    {salon.name}
                   </Text>
                 </View>
 
+                {/* Right: Status Badge */}
                 <View
                   style={[
                     styles.statusBadge,
@@ -70,27 +79,26 @@ export default function DashboardSalonOverview({
                       isOverBudget ? styles.textOverBudget : styles.textOnTrack,
                     ]}
                   >
-                    {item.status}
+                    {salon.status}
                   </Text>
                 </View>
               </View>
 
-              {/* Workload Progress Track */}
-              <View style={styles.workloadBarWrap}>
-                <View style={styles.workloadTrack}>
-                  <View
-                    style={[
-                      styles.workloadFill,
-                      {
-                        width: isOverBudget ? "85%" : "45%",
-                        backgroundColor: isOverBudget ? "#F06595" : "#20C997",
-                      },
-                    ]}
-                  />
+              {/* Stats Columns Row */}
+              <View style={styles.statsRow}>
+                {/* Column 1: Pending Salaries */}
+                <View style={styles.statCol}>
+                  <Text style={styles.statNumber}>{salon.pendingSalaries}</Text>
+                  <Text style={styles.statLabel}>Pending Salaries</Text>
                 </View>
-                <Text style={styles.workloadText}>
-                  {isOverBudget ? "High Attention" : "Normal Flow"}
-                </Text>
+
+                <View style={styles.statDivider} />
+
+                {/* Column 2: Pending Taxes */}
+                <View style={styles.statCol}>
+                  <Text style={styles.statNumber}>{salon.pendingTaxes}</Text>
+                  <Text style={styles.statLabel}>Pending Taxes</Text>
+                </View>
               </View>
             </TouchableOpacity>
           );
@@ -103,80 +111,88 @@ export default function DashboardSalonOverview({
 const styles = StyleSheet.create({
   container: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    padding: 16,
+    borderRadius: 18,
+    padding: 18,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: "#F1F5F9",
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
-    shadowRadius: 4,
-    elevation: 1,
+    shadowRadius: 6,
+    elevation: 2,
   },
   headerRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 12,
+    marginBottom: 16,
   },
   title: {
-    fontSize: 15,
-    fontWeight: "800",
-    color: "#111827",
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#1E293B",
+    letterSpacing: -0.2,
   },
-  subtitle: {
-    fontSize: 11,
-    color: "#6B7280",
-    marginTop: 1,
+  viewAllButton: {
+    borderWidth: 1,
+    borderColor: "#635BFF",
+    borderRadius: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    backgroundColor: "transparent",
   },
   viewAllText: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#635BFF",
   },
   salonList: {
-    gap: 10,
+    gap: 12,
   },
   salonCard: {
-    backgroundColor: "#F9FAFB",
-    borderRadius: 12,
-    padding: 12,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    padding: 14,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: "#F1F5F9",
   },
   salonCardSelected: {
     borderColor: "#635BFF",
-    backgroundColor: "#FAF9FF",
+    backgroundColor: "#FDFCFF",
   },
-  salonTop: {
+  cardMainRow: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 8,
+    justifyContent: "space-between",
+    marginBottom: 12,
   },
-  avatarWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: "#FFFFFF",
+  salonBrand: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    flex: 1,
+    marginRight: 8,
+  },
+  iconContainer: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
   },
   salonName: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: "700",
-    color: "#111827",
-  },
-  salonSub: {
-    fontSize: 10,
-    color: "#6B7280",
-    marginTop: 1,
+    color: "#1E293B",
+    letterSpacing: -0.2,
+    flexShrink: 1,
   },
   statusBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
   },
   badgeOverBudget: {
     backgroundColor: "#FFE8EC",
@@ -194,25 +210,32 @@ const styles = StyleSheet.create({
   textOnTrack: {
     color: "#20C997",
   },
-  workloadBarWrap: {
+  statsRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    backgroundColor: "#F8FAFC",
+    borderRadius: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
   },
-  workloadTrack: {
+  statCol: {
     flex: 1,
-    height: 6,
-    backgroundColor: "#E5E7EB",
-    borderRadius: 3,
-    overflow: "hidden",
+    alignItems: "center",
   },
-  workloadFill: {
-    height: "100%",
-    borderRadius: 3,
+  statDivider: {
+    width: 1,
+    height: 24,
+    backgroundColor: "#E2E8F0",
   },
-  workloadText: {
-    fontSize: 9,
+  statNumber: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#1E293B",
+  },
+  statLabel: {
+    fontSize: 10,
     fontWeight: "600",
-    color: "#6B7280",
+    color: "#94A3B8",
+    marginTop: 2,
   },
 });

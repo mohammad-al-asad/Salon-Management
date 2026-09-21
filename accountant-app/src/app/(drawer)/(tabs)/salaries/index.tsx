@@ -22,11 +22,11 @@ type SalaryTabType = "Overview" | "Pending" | "History" | "Upload";
 export default function SalariesScreen() {
   const [activeTab, setActiveTab] = useState<SalaryTabType>("Overview");
 
-  const tabItems: { key: SalaryTabType; label: string }[] = [
+  // Removed "New Upload" tab since we have the dedicated "Upload PDF" button in the header
+  const tabItems: { key: "Overview" | "Pending" | "History"; label: string }[] = [
     { key: "Overview", label: "Overview" },
     { key: "Pending", label: "Pending" },
     { key: "History", label: "History" },
-    { key: "Upload", label: "New Upload" },
   ];
 
   return (
@@ -38,9 +38,11 @@ export default function SalariesScreen() {
 
       {/* Screen Title & Upload Action Bar */}
       <View style={styles.header}>
-        <View>
-          <Text style={styles.headerSubtitle}>Payroll & HR Compliance</Text>
-          <Text style={styles.headerTitle}>Staff Salaries & Cedolini</Text>
+        <View style={styles.headerTitleWrap}>
+          <Text style={styles.headerSubtitle}>PAYROLL & HR COMPLIANCE</Text>
+          <Text style={styles.headerTitle} numberOfLines={2}>
+            Staff Salaries & Cedolini
+          </Text>
         </View>
 
         <TouchableOpacity
@@ -53,9 +55,9 @@ export default function SalariesScreen() {
         >
           <Ionicons
             name={activeTab === "Upload" ? "close" : "cloud-upload-outline"}
-            size={16}
+            size={15}
             color="#FFFFFF"
-            style={{ marginRight: 4 }}
+            style={{ marginRight: 5 }}
           />
           <Text style={styles.uploadNavBtnText}>
             {activeTab === "Upload" ? "Close" : "Upload PDF"}
@@ -65,15 +67,27 @@ export default function SalariesScreen() {
 
       {/* Sub Tabs Bar */}
       <View style={styles.subTabsContainer}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 8, paddingRight: 16 }}
+        >
           {tabItems.map((tab) => (
             <TouchableOpacity
               key={tab.key}
-              style={[styles.subTabButton, activeTab === tab.key && styles.subTabButtonActive]}
+              style={[
+                styles.subTabButton,
+                activeTab === tab.key && styles.subTabButtonActive,
+              ]}
               onPress={() => setActiveTab(tab.key)}
               activeOpacity={0.8}
             >
-              <Text style={[styles.subTabText, activeTab === tab.key && styles.subTabTextActive]}>
+              <Text
+                style={[
+                  styles.subTabText,
+                  activeTab === tab.key && styles.subTabTextActive,
+                ]}
+              >
                 {tab.label}
               </Text>
             </TouchableOpacity>
@@ -109,31 +123,37 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 20,
-    paddingTop: 16,
+    paddingHorizontal: 16,
+    paddingTop: 14,
     paddingBottom: 12,
     backgroundColor: "#FFFFFF",
+    gap: 10,
+  },
+  headerTitleWrap: {
+    flex: 1,
   },
   headerSubtitle: {
-    fontSize: 12,
-    fontWeight: "600",
+    fontSize: 10,
+    fontWeight: "700",
     color: "#635BFF",
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
+    letterSpacing: 0.6,
+    marginBottom: 2,
   },
   headerTitle: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: "800",
     color: "#1E293B",
-    marginTop: 2,
+    lineHeight: 22,
+    letterSpacing: -0.3,
   },
   uploadNavBtn: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#635BFF",
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: 7,
     borderRadius: 8,
+    flexShrink: 0,
   },
   uploadNavBtnActive: {
     backgroundColor: "#475569",
@@ -144,8 +164,8 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   subTabsContainer: {
-    paddingHorizontal: 20,
-    paddingBottom: 12,
+    paddingHorizontal: 16,
+    paddingBottom: 10,
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
     borderBottomColor: "#F1F5F9",

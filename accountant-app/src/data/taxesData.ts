@@ -33,7 +33,7 @@ export const TAXES_KPI_CONFIG: TaxKPICardData[] = [
   {
     id: "totalPaid",
     title: "Total Paid This Year",
-    value: "€48,200",
+    value: "€ 48,200",
     subtext: "15 payments",
     icon: "cash",
     bgColor: "#F0FDFA",
@@ -43,8 +43,8 @@ export const TAXES_KPI_CONFIG: TaxKPICardData[] = [
   {
     id: "avgApprovalTime",
     title: "Avg Approval Time",
-    value: "1.8 Days",
-    subtext: "-0.3 days from last Q",
+    value: "1.8 days",
+    subtext: "-0.3 days from last quarter",
     icon: "checkmark-circle",
     bgColor: "#EEECFF",
     iconBg: "#635BFF",
@@ -52,151 +52,172 @@ export const TAXES_KPI_CONFIG: TaxKPICardData[] = [
   },
 ];
 
-export interface TaxMonthlyPoint {
+export interface TaxObligationItem {
   month: string;
   total: number;
+}
+
+export interface AverageReceiptItem {
+  month: string;
   revenue: number;
   taxes: number;
 }
 
-export const TAX_CHART_DATA_BY_YEAR: Record<string, TaxMonthlyPoint[]> = {
-  "2026": [
-    { month: "Jan", total: 1440, revenue: 14000, taxes: 2800 },
-    { month: "Feb", total: 1980, revenue: 15400, taxes: 3080 },
-    { month: "Mar", total: 2340, revenue: 16800, taxes: 3360 },
-    { month: "Apr", total: 3780, revenue: 12600, taxes: 2240 },
-    { month: "May", total: 2700, revenue: 17500, taxes: 3920 },
-    { month: "Jun", total: 2160, revenue: 15400, taxes: 3080 },
-    { month: "Jul", total: 2340, revenue: 18200, taxes: 4200 },
-    { month: "Aug", total: 3240, revenue: 16800, taxes: 3640 },
-    { month: "Sep", total: 3960, revenue: 19600, taxes: 4480 },
-    { month: "Oct", total: 3420, revenue: 18200, taxes: 3920 },
-    { month: "Nov", total: 2520, revenue: 21000, taxes: 4760 },
-    { month: "Dec", total: 3600, revenue: 22400, taxes: 5040 },
-  ],
-  "2025": [
-    { month: "Jan", total: 1200, revenue: 12000, taxes: 2500 },
-    { month: "Feb", total: 1650, revenue: 13200, taxes: 2750 },
-    { month: "Mar", total: 1950, revenue: 14400, taxes: 3000 },
-    { month: "Apr", total: 3150, revenue: 10800, taxes: 2000 },
-    { month: "May", total: 2250, revenue: 15000, taxes: 3500 },
-    { month: "Jun", total: 1800, revenue: 13200, taxes: 2750 },
-    { month: "Jul", total: 1950, revenue: 15600, taxes: 3750 },
-    { month: "Aug", total: 2700, revenue: 14400, taxes: 3250 },
-    { month: "Sep", total: 3300, revenue: 16800, taxes: 4000 },
-    { month: "Oct", total: 2850, revenue: 15600, taxes: 3500 },
-    { month: "Nov", total: 2100, revenue: 18000, taxes: 4250 },
-    { month: "Dec", total: 3000, revenue: 19200, taxes: 4500 },
-  ],
-  "2024": [
-    { month: "Jan", total: 960, revenue: 10000, taxes: 2000 },
-    { month: "Feb", total: 1320, revenue: 11000, taxes: 2200 },
-    { month: "Mar", total: 1560, revenue: 12000, taxes: 2400 },
-    { month: "Apr", total: 2520, revenue: 9000, taxes: 1600 },
-    { month: "May", total: 1800, revenue: 12500, taxes: 2800 },
-    { month: "Jun", total: 1440, revenue: 11000, taxes: 2200 },
-    { month: "Jul", total: 1560, revenue: 13000, taxes: 3000 },
-    { month: "Aug", total: 2160, revenue: 12000, taxes: 2600 },
-    { month: "Sep", total: 2640, revenue: 14000, taxes: 3200 },
-    { month: "Oct", total: 2280, revenue: 13000, taxes: 2800 },
-    { month: "Nov", total: 1680, revenue: 15000, taxes: 3400 },
-    { month: "Dec", total: 2400, revenue: 16000, taxes: 3600 },
-  ],
+export const TAX_MONTHS = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
+const generateTaxObligations = (baseValue: number): TaxObligationItem[] => [
+  { month: "Jan", total: baseValue * 0.8 },
+  { month: "Feb", total: baseValue * 1.1 },
+  { month: "Mar", total: baseValue * 1.3 },
+  { month: "Apr", total: baseValue * 2.1 },
+  { month: "May", total: baseValue * 1.5 },
+  { month: "Jun", total: baseValue * 1.2 },
+  { month: "Jul", total: baseValue * 1.3 },
+  { month: "Aug", total: baseValue * 1.8 },
+  { month: "Sep", total: baseValue * 2.2 },
+  { month: "Oct", total: baseValue * 1.9 },
+  { month: "Nov", total: baseValue * 1.4 },
+  { month: "Dec", total: baseValue * 2.0 },
+];
+
+const generateAverageReceipts = (revBase: number, taxBase: number): AverageReceiptItem[] => [
+  { month: "Jan", revenue: revBase * 1.0, taxes: taxBase * 1.0 },
+  { month: "Feb", revenue: revBase * 1.1, taxes: taxBase * 1.1 },
+  { month: "Mar", revenue: revBase * 1.2, taxes: taxBase * 1.2 },
+  { month: "Apr", revenue: revBase * 0.9, taxes: taxBase * 0.8 },
+  { month: "May", revenue: revBase * 1.25, taxes: taxBase * 1.4 },
+  { month: "Jun", revenue: revBase * 1.1, taxes: taxBase * 1.1 },
+  { month: "Jul", revenue: revBase * 1.3, taxes: taxBase * 1.5 },
+  { month: "Aug", revenue: revBase * 1.2, taxes: taxBase * 1.3 },
+  { month: "Sep", revenue: revBase * 1.4, taxes: taxBase * 1.6 },
+  { month: "Oct", revenue: revBase * 1.3, taxes: taxBase * 1.4 },
+  { month: "Nov", revenue: revBase * 1.5, taxes: taxBase * 1.7 },
+  { month: "Dec", revenue: revBase * 1.6, taxes: taxBase * 1.8 },
+];
+
+export const TAX_OBLIGATIONS_DATA_BY_YEAR: Record<string, TaxObligationItem[]> = {
+  "2024": generateTaxObligations(1200),
+  "2025": generateTaxObligations(1500),
+  "2026": generateTaxObligations(1800),
 };
+
+export const AVERAGE_RECEIPT_TREND_DATA_BY_YEAR: Record<string, AverageReceiptItem[]> = {
+  "2024": generateAverageReceipts(10000, 2000),
+  "2025": generateAverageReceipts(12000, 2500),
+  "2026": generateAverageReceipts(14000, 2800),
+};
+
+export const TAX_OBLIGATIONS_Y_MAX = 3500;
+export const TAX_OBLIGATIONS_Y_TICKS = [3500, 3000, 2500, 2000, 1500, 1000];
+
+export const AVERAGE_RECEIPT_Y_MAX = 20000;
+export const AVERAGE_RECEIPT_Y_TICKS = [20000, 16000, 12000, 8000, 4000, 0];
 
 export type TaxStatus = "Pending" | "Declined";
 
 export interface PendingTaxItem {
   id: string;
-  taxType: "VAT" | "Income Tax" | "Corporate Tax" | "Sales Tax" | "Social Security";
+  taxType: string;
   salon: string;
   period: string;
   amount: string;
   dueDate: string;
   status: TaxStatus;
-  tributoCode?: string;
 }
 
 export const INITIAL_PENDING_TAXES: PendingTaxItem[] = [
   {
-    id: "p1",
+    id: "1",
     taxType: "VAT",
-    salon: "Glamour Beauty Roma",
-    period: "December 2026",
+    salon: "Glamour Beauty",
+    period: "December 2024",
     amount: "€ 4,200.00",
-    dueDate: "Dec 01, 2026",
+    dueDate: "Dec 01, 2024",
     status: "Declined",
-    tributoCode: "F24 - Cod. 6031 (IVA Trimestrale)",
   },
   {
-    id: "p2",
+    id: "2",
     taxType: "Income Tax",
     salon: "Chic Hair & Beauty",
-    period: "December 2026",
+    period: "December 2024",
     amount: "€ 4,200.00",
-    dueDate: "Dec 01, 2026",
+    dueDate: "Dec 01, 2024",
     status: "Pending",
-    tributoCode: "F24 - Cod. 1001 (Ritenute IRPEF)",
   },
   {
-    id: "p3",
+    id: "3",
     taxType: "Corporate Tax",
     salon: "Urban Elegance",
-    period: "November 2026",
+    period: "November 2024",
     amount: "€ 8,500.00",
-    dueDate: "Nov 05, 2026",
+    dueDate: "Nov 05, 2024",
     status: "Declined",
-    tributoCode: "F24 - Cod. 2001 (IRES Acconto)",
   },
   {
-    id: "p4",
+    id: "4",
     taxType: "VAT",
-    salon: "Luxe Lounge Milano",
-    period: "November 2026",
+    salon: "Luxe Lounge",
+    period: "November 2024",
     amount: "€ 3,100.00",
-    dueDate: "Nov 10, 2026",
+    dueDate: "Nov 10, 2024",
     status: "Pending",
-    tributoCode: "F24 - Cod. 6001 (IVA Mensile)",
   },
   {
-    id: "p5",
+    id: "5",
     taxType: "Sales Tax",
     salon: "Radiant Salon",
-    period: "October 2026",
+    period: "October 2024",
     amount: "€ 1,250.00",
-    dueDate: "Oct 12, 2026",
+    dueDate: "Oct 12, 2024",
     status: "Pending",
-    tributoCode: "F24 - Cod. 3801 (Addizionale Reg.)",
   },
   {
-    id: "p6",
+    id: "6",
     taxType: "Income Tax",
-    salon: "Style Studio Milano",
-    period: "October 2026",
+    salon: "Style Studio",
+    period: "October 2024",
     amount: "€ 5,400.00",
-    dueDate: "Oct 15, 2026",
+    dueDate: "Oct 15, 2024",
     status: "Pending",
-    tributoCode: "F24 - Cod. 1040 (Ritenute Autonomi)",
   },
   {
-    id: "p7",
+    id: "7",
     taxType: "VAT",
-    salon: "Glamour Beauty Roma",
-    period: "September 2026",
+    salon: "Glamour Beauty",
+    period: "September 2024",
     amount: "€ 4,100.00",
-    dueDate: "Sep 01, 2026",
+    dueDate: "Sep 01, 2024",
     status: "Declined",
-    tributoCode: "F24 - Cod. 6033 (IVA Trimestre 3)",
   },
   {
-    id: "p8",
+    id: "8",
     taxType: "Corporate Tax",
     salon: "Chic Hair & Beauty",
-    period: "September 2026",
+    period: "September 2024",
     amount: "€ 7,200.00",
-    dueDate: "Sep 05, 2026",
+    dueDate: "Sep 05, 2024",
     status: "Declined",
-    tributoCode: "F24 - Cod. 3812 (IRAP Saldo)",
+  },
+  {
+    id: "9",
+    taxType: "Sales Tax",
+    salon: "Urban Elegance",
+    period: "August 2024",
+    amount: "€ 1,450.00",
+    dueDate: "Aug 12, 2024",
+    status: "Pending",
+  },
+  {
+    id: "10",
+    taxType: "Income Tax",
+    salon: "Luxe Lounge",
+    period: "August 2024",
+    amount: "€ 4,800.00",
+    dueDate: "Aug 20, 2024",
+    status: "Declined",
   },
 ];
 
@@ -210,68 +231,97 @@ export interface TaxHistoryItem {
   amount: string;
   paidDate: string;
   status: TaxHistoryStatus;
-  tributoCode?: string;
 }
 
 export const INITIAL_TAX_HISTORY: TaxHistoryItem[] = [
   {
-    id: "h1",
+    id: "1",
     taxType: "VAT",
-    salon: "Glamour Beauty Roma",
-    period: "December 2025",
+    salon: "Glamour Beauty",
+    period: "December 2024",
     amount: "€ 4,200.00",
-    paidDate: "Dec 01, 2025",
+    paidDate: "Dec 01, 2024",
     status: "Approved",
-    tributoCode: "F24 - Cod. 6031",
   },
   {
-    id: "h2",
+    id: "2",
     taxType: "Income Tax",
     salon: "Chic Hair & Beauty",
-    period: "December 2025",
+    period: "December 2024",
     amount: "€ 4,200.00",
-    paidDate: "Dec 01, 2025",
+    paidDate: "Dec 01, 2024",
     status: "Approved",
-    tributoCode: "F24 - Cod. 1001",
   },
   {
-    id: "h3",
+    id: "3",
     taxType: "Corporate Tax",
     salon: "Urban Elegance",
-    period: "November 2025",
+    period: "November 2024",
     amount: "€ 8,500.00",
-    paidDate: "Nov 05, 2025",
+    paidDate: "Nov 05, 2024",
     status: "Declined",
-    tributoCode: "F24 - Cod. 2001",
   },
   {
-    id: "h4",
+    id: "4",
     taxType: "VAT",
-    salon: "Luxe Lounge Milano",
-    period: "November 2025",
+    salon: "Luxe Lounge",
+    period: "November 2024",
     amount: "€ 3,100.00",
-    paidDate: "Nov 10, 2025",
+    paidDate: "Nov 10, 2024",
     status: "Approved",
-    tributoCode: "F24 - Cod. 6001",
   },
   {
-    id: "h5",
+    id: "5",
     taxType: "Sales Tax",
     salon: "Radiant Salon",
-    period: "October 2025",
+    period: "October 2024",
     amount: "€ 1,250.00",
-    paidDate: "Oct 12, 2025",
+    paidDate: "Oct 12, 2024",
     status: "Cancelled",
-    tributoCode: "F24 - Cod. 3801",
   },
   {
-    id: "h6",
+    id: "6",
     taxType: "Income Tax",
-    salon: "Style Studio Milano",
-    period: "October 2025",
+    salon: "Style Studio",
+    period: "October 2024",
     amount: "€ 5,400.00",
-    paidDate: "Oct 15, 2025",
+    paidDate: "Oct 15, 2024",
     status: "Approved",
-    tributoCode: "F24 - Cod. 1040",
+  },
+  {
+    id: "7",
+    taxType: "VAT",
+    salon: "Glamour Beauty",
+    period: "September 2024",
+    amount: "€ 4,100.00",
+    paidDate: "Sep 01, 2024",
+    status: "Approved",
+  },
+  {
+    id: "8",
+    taxType: "Corporate Tax",
+    salon: "Chic Hair & Beauty",
+    period: "September 2024",
+    amount: "€ 7,200.00",
+    paidDate: "Sep 05, 2024",
+    status: "Declined",
+  },
+  {
+    id: "9",
+    taxType: "Sales Tax",
+    salon: "Urban Elegance",
+    period: "August 2024",
+    amount: "€ 1,450.00",
+    paidDate: "Aug 12, 2024",
+    status: "Approved",
+  },
+  {
+    id: "10",
+    taxType: "Income Tax",
+    salon: "Luxe Lounge",
+    period: "August 2024",
+    amount: "€ 4,800.00",
+    paidDate: "Aug 20, 2024",
+    status: "Approved",
   },
 ];
