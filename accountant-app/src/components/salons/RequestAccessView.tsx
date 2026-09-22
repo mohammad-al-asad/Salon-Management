@@ -293,7 +293,6 @@ const styles = StyleSheet.create({
     borderColor: "#E5E7EB",
   },
   submitBtn: {
-    flex: 1.6,
-    backgroundColor: "#635BFF",
+    flex: 1.6
   },
 });

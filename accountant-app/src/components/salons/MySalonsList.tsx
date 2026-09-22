@@ -10,7 +10,6 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { SalonInfo } from "@/data/salonsData";
-import CustomButton from "@/components/ui/CustomButton";
 
 interface MySalonsListProps {
   salons: SalonInfo[];
@@ -94,13 +93,14 @@ export default function MySalonsList({
           ) : null}
         </View>
 
-        <CustomButton
-          title="Invite Salon"
-          onPress={onOpenInviteModal}
-          size="small"
-          icon={<Ionicons name="add" size={18} color="#FFFFFF" />}
+        <TouchableOpacity
           style={styles.inviteButton}
-        />
+          onPress={onOpenInviteModal}
+          activeOpacity={0.8}
+        >
+          <Ionicons name="add" size={18} color="#FFFFFF" />
+          <Text style={styles.inviteButtonText}>Invite Salon</Text>
+        </TouchableOpacity>
       </View>
 
       {/* Filter Chips Horizontal Scroll */}
@@ -140,53 +140,51 @@ export default function MySalonsList({
         ))}
       </ScrollView>
 
-      {/* Count Header */}
+      {/* Count Info */}
       <View style={styles.countRow}>
         <Text style={styles.countText}>
           Showing <Text style={{ fontWeight: "700", color: "#111827" }}>{filteredSalons.length}</Text> salons
         </Text>
       </View>
 
-      {/* Salon Cards */}
+      {/* Salons List */}
       {filteredSalons.length === 0 ? (
-        <View style={styles.emptyState}>
-          <Ionicons name="storefront-outline" size={48} color="#D1D5DB" />
-          <Text style={styles.emptyTitle}>No Salons Found</Text>
-          <Text style={styles.emptyDesc}>
-            Try adjusting your search query or filters.
-          </Text>
+        <View style={styles.emptyContainer}>
+          <Ionicons name="business-outline" size={48} color="#9CA3AF" />
+          <Text style={styles.emptyTitle}>No salons found</Text>
+          <Text style={styles.emptySubtitle}>Try changing your search query or filters</Text>
         </View>
       ) : (
-        <View style={styles.cardsList}>
+        <View style={styles.listContainer}>
           {filteredSalons.map((salon) => {
-            const badgeCol = getBadgeColor(salon.badge);
+            const badgeColor = getBadgeColor(salon.badge);
+
             return (
               <TouchableOpacity
                 key={salon.id}
                 style={styles.salonCard}
                 onPress={() => onSelectSalon(salon)}
-                activeOpacity={0.8}
+                activeOpacity={0.85}
               >
                 <View style={styles.cardHeader}>
-                  <View style={styles.cardHeaderLeft}>
-                    <View style={styles.avatarWrap}>
-                      <Ionicons name="storefront" size={20} color="#635BFF" />
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <View style={styles.titleRow}>
-                        <Text style={styles.cardSalonName} numberOfLines={1}>
-                          {salon.name}
-                        </Text>
-                        <View style={[styles.badgeWrap, { backgroundColor: badgeCol.bg }]}>
-                          <Text style={[styles.badgeText, { color: badgeCol.text }]}>
-                            {salon.badge}
-                          </Text>
-                        </View>
-                      </View>
-                      <Text style={styles.cardOwner}>
-                        {salon.ownerName} • {salon.city}
+                  <View style={styles.avatar}>
+                    <Ionicons name="business" size={22} color="#635BFF" />
+                  </View>
+
+                  <View style={styles.headerInfo}>
+                    <View style={styles.titleRow}>
+                      <Text style={styles.salonName} numberOfLines={1}>
+                        {salon.name}
                       </Text>
+                      <View style={[styles.badgePill, { backgroundColor: badgeColor.bg }]}>
+                        <Text style={[styles.badgeText, { color: badgeColor.text }]}>
+                          {salon.badge}
+                        </Text>
+                      </View>
                     </View>
+                    <Text style={styles.ownerText}>
+                      {salon.ownerName} • {salon.city}
+                    </Text>
                   </View>
 
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
@@ -291,6 +289,15 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: 12,
     paddingHorizontal: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+  },
+  inviteButtonText: {
+    color: "#FFFFFF",
+    fontSize: 13,
+    fontWeight: "700",
   },
   filterRow: {
     flexDirection: "row",
@@ -303,44 +310,39 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: "#6B7280",
     textTransform: "uppercase",
-    marginLeft: 4,
+    marginRight: 2,
   },
   filterChip: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 16,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+    backgroundColor: "#F3F4F6",
   },
   filterChipActive: {
     backgroundColor: "#635BFF",
-    borderColor: "#635BFF",
   },
   filterChipText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "600",
     color: "#4B5563",
   },
   filterChipTextActive: {
     color: "#FFFFFF",
-    fontWeight: "700",
   },
   filterDivider: {
     width: 1,
     height: 18,
-    backgroundColor: "#D1D5DB",
+    backgroundColor: "#E5E7EB",
     marginHorizontal: 4,
   },
   countRow: {
-    marginTop: 8,
-    marginBottom: 12,
+    marginVertical: 10,
   },
   countText: {
     fontSize: 12,
     color: "#6B7280",
   },
-  cardsList: {
+  listContainer: {
     gap: 12,
   },
   salonCard: {
@@ -350,52 +352,48 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#E5E7EB",
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
-    shadowRadius: 6,
+    shadowRadius: 4,
     elevation: 2,
   },
   cardHeader: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
   },
-  cardHeaderLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    flex: 1,
-    marginRight: 8,
-  },
-  avatarWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: 10,
+  avatar: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
     backgroundColor: "#EEECFF",
     alignItems: "center",
     justifyContent: "center",
     marginRight: 10,
+  },
+  headerInfo: {
+    flex: 1,
   },
   titleRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
   },
-  cardSalonName: {
-    fontSize: 14,
+  salonName: {
+    fontSize: 15,
     fontWeight: "700",
     color: "#111827",
-    maxWidth: 160,
+    flexShrink: 1,
   },
-  badgeWrap: {
+  badgePill: {
     paddingHorizontal: 6,
-    paddingVertical: 1.5,
-    borderRadius: 4,
+    paddingVertical: 2,
+    borderRadius: 6,
   },
   badgeText: {
     fontSize: 10,
     fontWeight: "700",
   },
-  cardOwner: {
+  ownerText: {
     fontSize: 12,
     color: "#6B7280",
     marginTop: 2,
@@ -408,7 +406,7 @@ const styles = StyleSheet.create({
   cardDivider: {
     height: 1,
     backgroundColor: "#F3F4F6",
-    marginVertical: 10,
+    marginVertical: 12,
   },
   cardFooter: {
     flexDirection: "row",
@@ -421,17 +419,19 @@ const styles = StyleSheet.create({
   footerLabel: {
     fontSize: 10,
     color: "#9CA3AF",
-    marginBottom: 2,
+    textTransform: "uppercase",
+    fontWeight: "600",
+    marginBottom: 4,
   },
   footerValue: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "600",
-    color: "#374151",
+    color: "#1F2937",
   },
   statusPill: {
     paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 8,
+    paddingVertical: 3,
+    borderRadius: 12,
   },
   statusInOrder: {
     backgroundColor: "#ECFDF5",
@@ -449,25 +449,20 @@ const styles = StyleSheet.create({
   statusTextLate: {
     color: "#EF4444",
   },
-  emptyState: {
+  emptyContainer: {
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 48,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
   },
   emptyTitle: {
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: "700",
     color: "#374151",
-    marginTop: 10,
+    marginTop: 12,
   },
-  emptyDesc: {
-    fontSize: 12,
+  emptySubtitle: {
+    fontSize: 13,
     color: "#9CA3AF",
-    textAlign: "center",
     marginTop: 4,
   },
 });

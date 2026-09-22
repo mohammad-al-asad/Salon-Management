@@ -13,7 +13,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useDispatch } from "react-redux";
 import { setSelectedSalon } from "@/redux/slices/salonSlice";
-import CustomButton from "@/components/ui/CustomButton";
 
 export default function ViewSalonScreen() {
   const router = useRouter();
@@ -59,44 +58,50 @@ export default function ViewSalonScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
+    <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
 
-      {/* Top Header */}
+      {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.backBtn}
           onPress={() => router.back()}
           activeOpacity={0.7}
         >
-          <Ionicons name="arrow-back" size={20} color="#111827" />
+          <Ionicons name="arrow-back" size={20} color="#1F2937" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>View Salon</Text>
         <View style={{ width: 36 }} />
       </View>
 
       <ScrollView
-        style={styles.container}
-        contentContainerStyle={styles.contentContainer}
         showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
       >
-        {/* Salon Identity Card */}
-        <View style={styles.card}>
-          <View style={styles.identityRow}>
-            <View style={styles.logoGradientBox}>
-              <Ionicons name="sparkles" size={24} color="#FFFFFF" />
+        {/* Salon Header Card */}
+        <View style={styles.salonHeroCard}>
+          <View style={styles.heroTop}>
+            <View style={styles.salonAvatar}>
+              <Ionicons name="business" size={26} color="#635BFF" />
             </View>
+
             <View style={{ flex: 1 }}>
-              <Text style={styles.salonTitle}>{salonName}</Text>
-              <Text style={styles.salonSubtitle}>{city}, Italy</Text>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                <Text style={styles.salonNameHero}>{salonName}</Text>
+                <View style={styles.badgePill}>
+                  <Text style={styles.badgePillText}>{badge}</Text>
+                </View>
+              </View>
+              <Text style={styles.salonCityHero}>{city}, Italy</Text>
             </View>
           </View>
 
           {/* Referral Banner */}
           <View style={styles.referralBanner}>
-            <Ionicons name="trending-up" size={16} color="#7C3AED" style={{ marginRight: 8 }} />
+            <Ionicons name="trending-up" size={16} color="#635BFF" />
             <Text style={styles.referralText}>
-              Salon Referred by You — You are earning {referral} on this salon!
+              Salon Referred by You —{" "}
+              <Text style={{ fontWeight: "700" }}>You are earning {referral} on this salon!</Text>
             </Text>
           </View>
         </View>
@@ -107,18 +112,21 @@ export default function ViewSalonScreen() {
 
           <View style={styles.twoColRow}>
             <View style={styles.colHalf}>
-              <Text style={styles.fieldLabel}>Company Name</Text>
-              <Text style={styles.fieldValue}>{salonName} {badge}</Text>
+              <Text style={styles.fieldLabel}>COMPANY NAME</Text>
+              <Text style={styles.fieldValue}>{salonName}</Text>
             </View>
+
             <View style={styles.colHalf}>
-              <Text style={styles.fieldLabel}>VAT number</Text>
+              <Text style={styles.fieldLabel}>VAT NUMBER</Text>
               <Text style={styles.fieldValue}>IT12345678901</Text>
             </View>
           </View>
 
-          <View style={styles.fieldBlock}>
-            <Text style={styles.fieldLabel}>Address</Text>
-            <Text style={styles.fieldValue}>{city}, Italy</Text>
+          <View style={[styles.twoColRow, { marginTop: 14 }]}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.fieldLabel}>ADDRESS</Text>
+              <Text style={styles.fieldValue}>{city}, Italy</Text>
+            </View>
           </View>
         </View>
 
@@ -126,10 +134,10 @@ export default function ViewSalonScreen() {
         <View style={styles.card}>
           <Text style={styles.sectionHeading}>Owner Contacts</Text>
 
-          <Text style={[styles.fieldLabel, { marginBottom: 6 }]}>Name</Text>
-          <View style={styles.ownerRow}>
+          <Text style={styles.fieldLabel}>NAME</Text>
+          <View style={styles.ownerContactRow}>
             <View style={styles.ownerAvatar}>
-              <Text style={{ fontSize: 16 }}>👩‍💼</Text>
+              <Text style={{ fontSize: 18 }}>👨‍💼</Text>
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.ownerNameText}>{ownerName}</Text>
@@ -138,13 +146,13 @@ export default function ViewSalonScreen() {
           </View>
         </View>
 
-        {/* Subscription Card */}
+        {/* Subscription Info Card */}
         <View style={styles.card}>
           <Text style={styles.sectionHeading}>Subscription</Text>
 
           <View style={styles.twoColRow}>
             <View style={styles.colHalf}>
-              <Text style={styles.fieldLabel}>Plan</Text>
+              <Text style={styles.fieldLabel}>PLAN</Text>
               <View style={styles.planBadge}>
                 <Text style={styles.planBadgeText}>{plan}</Text>
               </View>
@@ -201,20 +209,20 @@ export default function ViewSalonScreen() {
 
         {/* Connected by Card */}
         <View style={styles.connectedCard}>
-          <Text style={styles.connectedLabel}>Connected by</Text>
+          <Text style={styles.connectedLabel}>CONNECTED BY</Text>
           <Text style={styles.connectedDate}>January 9, 2024</Text>
         </View>
 
         {/* Bottom Button */}
         <View style={styles.bottomActionWrap}>
-          <CustomButton
-            title="Open Salon Dashboard"
-            onPress={handleOpenSalonDashboard}
-            variant="primary"
-            size="medium"
+          <TouchableOpacity
             style={styles.openDashboardBtn}
-            icon={<Ionicons name="speedometer-outline" size={16} color="#FFFFFF" />}
-          />
+            onPress={handleOpenSalonDashboard}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="speedometer-outline" size={18} color="#FFFFFF" />
+            <Text style={styles.openDashboardBtnText}>Open Salon Dashboard</Text>
+          </TouchableOpacity>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -224,7 +232,7 @@ export default function ViewSalonScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#F8FAFC",
   },
   header: {
     flexDirection: "row",
@@ -233,7 +241,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: "#E5E7EB",
+    borderBottomColor: "#E2E8F0",
     backgroundColor: "#FFFFFF",
   },
   backBtn: {
@@ -242,79 +250,88 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#F3F4F6",
+    backgroundColor: "#F1F5F9",
   },
   headerTitle: {
     fontSize: 16,
     fontWeight: "700",
-    color: "#111827",
+    color: "#1E293B",
   },
-  container: {
-    flex: 1,
-    backgroundColor: "#F9FAFB",
-  },
-  contentContainer: {
+  scrollContent: {
     padding: 16,
-    gap: 12,
-    paddingBottom: 40,
+    gap: 14,
+    paddingBottom: 36,
   },
-  card: {
+  salonHeroCard: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 14,
-    padding: 14,
+    borderRadius: 16,
+    padding: 16,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.02,
-    shadowRadius: 4,
-    elevation: 1,
+    borderColor: "#E2E8F0",
   },
-  identityRow: {
+  heroTop: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    marginBottom: 12,
   },
-  logoGradientBox: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: "#635BFF",
+  salonAvatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: "#EEECFF",
     alignItems: "center",
     justifyContent: "center",
   },
-  salonTitle: {
+  salonNameHero: {
     fontSize: 16,
-    fontWeight: "800",
-    color: "#111827",
+    fontWeight: "700",
+    color: "#1E293B",
   },
-  salonSubtitle: {
+  badgePill: {
+    backgroundColor: "#EEECFF",
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
+  badgePillText: {
+    fontSize: 10,
+    fontWeight: "700",
+    color: "#635BFF",
+  },
+  salonCityHero: {
     fontSize: 12,
-    color: "#6B7280",
-    marginTop: 1,
+    color: "#64748B",
+    marginTop: 2,
   },
   referralBanner: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F5F3FF",
-    borderWidth: 1,
-    borderColor: "#DDD6FE",
-    borderRadius: 10,
+    backgroundColor: "#F5F4FF",
     paddingHorizontal: 12,
-    paddingVertical: 9,
+    paddingVertical: 10,
+    borderRadius: 10,
+    marginTop: 14,
+    gap: 8,
+    borderWidth: 1,
+    borderColor: "#E0E7FF",
   },
   referralText: {
     fontSize: 11,
-    fontWeight: "600",
-    color: "#7C3AED",
+    color: "#4F46E5",
     flex: 1,
-    lineHeight: 15,
+    lineHeight: 16,
+  },
+  card: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
   },
   sectionHeading: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: "700",
-    color: "#111827",
+    color: "#1E293B",
     marginBottom: 12,
   },
   twoColRow: {
@@ -323,37 +340,33 @@ const styles = StyleSheet.create({
   },
   colHalf: {
     flex: 1,
-    paddingRight: 6,
-  },
-  fieldBlock: {
-    marginTop: 12,
   },
   fieldLabel: {
     fontSize: 10,
-    color: "#9CA3AF",
-    fontWeight: "600",
-    marginBottom: 3,
+    fontWeight: "700",
+    color: "#94A3B8",
     textTransform: "uppercase",
+    marginBottom: 4,
+    letterSpacing: 0.5,
   },
   fieldValue: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#111827",
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#1E293B",
   },
   priceGreenText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "700",
-    color: "#10B981",
+    color: "#059669",
   },
-  ownerRow: {
+  ownerContactRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
-    backgroundColor: "#F9FAFB",
+    backgroundColor: "#F8FAFC",
     padding: 10,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "#F3F4F6",
+    borderRadius: 12,
+    marginTop: 6,
+    gap: 10,
   },
   ownerAvatar: {
     width: 36,
@@ -363,16 +376,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: "#E2E8F0",
   },
   ownerNameText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: "700",
-    color: "#111827",
+    color: "#1E293B",
   },
   ownerEmailText: {
-    fontSize: 10,
-    color: "#6B7280",
+    fontSize: 11,
+    color: "#64748B",
     marginTop: 1,
   },
   planBadge: {
@@ -407,7 +420,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: "#E2E8F0",
     borderRadius: 10,
     paddingVertical: 10,
     paddingHorizontal: 8,
@@ -415,36 +428,50 @@ const styles = StyleSheet.create({
   },
   statBoxLabel: {
     fontSize: 10,
-    color: "#6B7280",
+    color: "#64748B",
     fontWeight: "500",
     marginBottom: 4,
   },
   statBoxValue: {
     fontSize: 15,
-    fontWeight: "900",
+    fontWeight: "800",
     color: "#0284C7",
   },
   connectedCard: {
-    backgroundColor: "#F3F4F6",
+    backgroundColor: "#F8FAFC",
     borderRadius: 12,
     padding: 12,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
   },
   connectedLabel: {
     fontSize: 10,
-    color: "#9CA3AF",
-    fontWeight: "600",
+    color: "#94A3B8",
+    fontWeight: "700",
     marginBottom: 2,
     textTransform: "uppercase",
   },
   connectedDate: {
     fontSize: 12,
-    fontWeight: "700",
-    color: "#111827",
+    fontWeight: "600",
+    color: "#1E293B",
   },
   bottomActionWrap: {
     marginTop: 6,
   },
   openDashboardBtn: {
     backgroundColor: "#635BFF",
+    paddingVertical: 14,
+    borderRadius: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    width: "100%",
+  },
+  openDashboardBtnText: {
+    color: "#FFFFFF",
+    fontSize: 14,
+    fontWeight: "700",
   },
 });

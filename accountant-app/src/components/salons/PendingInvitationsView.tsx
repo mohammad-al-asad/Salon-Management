@@ -8,7 +8,6 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { ReceivedInvitation } from "@/data/salonsData";
-import CustomButton from "@/components/ui/CustomButton";
 
 interface PendingInvitationsViewProps {
   invitations: ReceivedInvitation[];
@@ -103,21 +102,21 @@ export default function PendingInvitationsView({
 
               {/* Action Buttons */}
               <View style={styles.actionsRow}>
-                <CustomButton
-                  title="Decline"
-                  onPress={() => handleDeclinePress(inv)}
-                  variant="outline"
-                  size="small"
+                <TouchableOpacity
                   style={styles.declineBtn}
-                />
-                <CustomButton
-                  title="Accept Connection"
-                  onPress={() => handleAcceptPress(inv)}
-                  variant="primary"
-                  size="small"
+                  onPress={() => handleDeclinePress(inv)}
+                  activeOpacity={0.7}
+                >
+                  <Text style={styles.declineBtnText}>Decline</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
                   style={styles.acceptBtn}
-                  icon={<Ionicons name="checkmark" size={16} color="#FFFFFF" />}
-                />
+                  onPress={() => handleAcceptPress(inv)}
+                  activeOpacity={0.8}
+                >
+                  <Text style={styles.acceptBtnText}>Accept Connection</Text>
+                </TouchableOpacity>
               </View>
             </View>
           ))}
@@ -239,11 +238,31 @@ const styles = StyleSheet.create({
   },
   declineBtn: {
     flex: 1,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
     borderColor: "#E5E7EB",
+    paddingVertical: 10,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  declineBtnText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#4B5563",
   },
   acceptBtn: {
     flex: 1.4,
     backgroundColor: "#635BFF",
+    paddingVertical: 10,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  acceptBtnText: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: "#FFFFFF",
   },
   emptyState: {
     alignItems: "center",
@@ -267,7 +286,7 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 16,
     fontWeight: "700",
-    color: "#1F2937",
+    color: "#374151",
     marginBottom: 6,
   },
   emptyDesc: {

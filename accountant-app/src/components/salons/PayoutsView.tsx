@@ -51,7 +51,7 @@ export default function PayoutsView({
           <CustomButton
             title="Request Payout"
             onPress={onOpenRequestModal}
-            size="small"
+            size="medium"
             icon={<Ionicons name="card-outline" size={16} color="#FFFFFF" />}
             style={styles.requestBtn}
           />
@@ -215,10 +215,10 @@ const styles = StyleSheet.create({
     color: "#111827",
   },
   requestBtn: {
-    backgroundColor: "#635BFF",
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 8,
+    width: 200
   },
   summaryDivider: {
     height: 1,

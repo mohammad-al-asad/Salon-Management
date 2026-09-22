@@ -135,15 +135,14 @@ export default function NewSalaryUploadTab({ onSuccess }: NewSalaryUploadTabProp
   const handleStartExtraction = () => {
     if (!attachedFile) {
       Alert.alert("No File", "Please choose a Cedolini PDF file first.");
-      return;
+    } else {
+      setIsExtracting(true);
+      setTimeout(() => {
+        setIsExtracting(false);
+        setSalaries(MOCK_EXTRACTED_SALARIES);
+        setStep(2);
+      }, 1800);
     }
-
-    setIsExtracting(true);
-    setTimeout(() => {
-      setIsExtracting(false);
-      setSalaries(MOCK_EXTRACTED_SALARIES);
-      setStep(2);
-    }, 1800);
   };
 
   // Step 2: Selection
@@ -952,12 +951,13 @@ export default function NewSalaryUploadTab({ onSuccess }: NewSalaryUploadTabProp
             {salaries.length} salary packets sent to owner for approval!
           </Text>
 
-          <CustomButton
-            title="Go to Pending Salaries"
+          <TouchableOpacity
+            style={styles.successActionBtn}
             onPress={handleSuccessDone}
-            variant="primary"
-            style={{ width: "100%", marginTop: 24 }}
-          />
+            activeOpacity={0.8}
+          >
+            <Text style={styles.successActionBtnText}>Go to Pending Salaries</Text>
+          </TouchableOpacity>
         </View>
       </CustomBottomSheet>
     </View>
@@ -1948,6 +1948,7 @@ const styles = StyleSheet.create({
   successSheetContent: {
     alignItems: "center",
     paddingVertical: 16,
+    width: "100%",
   },
   successIconWrap: {
     marginBottom: 12,
@@ -1962,5 +1963,19 @@ const styles = StyleSheet.create({
     color: "#64748B",
     marginTop: 6,
     textAlign: "center",
+  },
+  successActionBtn: {
+    backgroundColor: "#635BFF",
+    width: "100%",
+    paddingVertical: 14,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 24,
+  },
+  successActionBtnText: {
+    color: "#FFFFFF",
+    fontSize: 15,
+    fontWeight: "700",
   },
 });

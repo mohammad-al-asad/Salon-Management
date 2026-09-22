@@ -1,6 +1,5 @@
 import React from "react";
-import { View, StyleSheet, ViewStyle } from "react-native";
-import { Host, Switch as ExpoSwitch } from "@expo/ui";
+import { View, StyleSheet, ViewStyle, Switch, Platform } from "react-native";
 
 interface CustomSwitchProps {
   value: boolean;
@@ -15,18 +14,20 @@ export default function CustomSwitch({
   value,
   onValueChange,
   activeColor = "#635BFF",
+  inactiveColor = "#E2E8F0",
   style,
-  scale = 0.8,
+  scale = 0.85,
 }: CustomSwitchProps) {
   return (
     <View style={[styles.container, style]}>
       <View style={[styles.scaledWrapper, { transform: [{ scale }] }]}>
-        <Host matchContents colorScheme="light" seedColor={activeColor}>
-          <ExpoSwitch
-            value={value}
-            onValueChange={onValueChange}
-          />
-        </Host>
+        <Switch
+          value={value}
+          onValueChange={onValueChange}
+          trackColor={{ false: inactiveColor, true: activeColor }}
+          thumbColor={Platform.OS === "android" ? (value ? "#FFFFFF" : "#F8FAFC") : "#FFFFFF"}
+          ios_backgroundColor={inactiveColor}
+        />
       </View>
     </View>
   );

@@ -6,7 +6,14 @@ import {
   StyleProp,
   View,
 } from "react-native";
-import { Button as ExpoButton, ButtonVariant } from "@expo/ui";
+import { Host } from "@expo/ui";
+import {
+  Button as ComposeButton,
+  OutlinedButton,
+  TextButton,
+  Text as ComposeText,
+} from "@expo/ui/jetpack-compose";
+import { fillMaxWidth } from "@expo/ui/jetpack-compose/modifiers";
 
 interface CustomButtonProps {
   title: string;
@@ -20,6 +27,7 @@ interface CustomButtonProps {
   textStyle?: StyleProp<TextStyle>;
   icon?: React.ReactNode;
   iconPosition?: "left" | "right";
+  fullWidth?: boolean;
 }
 
 export default function CustomButton({
@@ -30,24 +38,8 @@ export default function CustomButton({
   disabled = false,
   style,
   buttonStyle,
+  fullWidth = true,
 }: CustomButtonProps) {
-  const getExpoVariant = (): ButtonVariant => {
-    switch (variant) {
-      case "outline":
-      case "outlined":
-      case "ghost":
-        return "outlined";
-      case "text":
-        return "text";
-      case "primary":
-      case "secondary":
-      case "danger":
-      case "filled":
-      default:
-        return "filled";
-    }
-  };
-
   const getSizeStyle = (): ViewStyle => {
     switch (size) {
       case "small":
@@ -60,29 +52,56 @@ export default function CustomButton({
     }
   };
 
+  const isOutlined =
+    variant === "outline" || variant === "outlined" || variant === "ghost";
+  const isText = variant === "text";
+
+  const ComposeBtn = isText
+    ? TextButton
+    : isOutlined
+    ? OutlinedButton
+    : ComposeButton;
+
+  const btnModifiers = fullWidth ? [fillMaxWidth()] : undefined;
+
   return (
     <View style={[styles.wrapper, getSizeStyle(), style, buttonStyle]}>
-      <ExpoButton
-        label={title}
-        onPress={onPress}
-        disabled={disabled}
-        variant={getExpoVariant()}
-      />
+      <Host
+        matchContents={false}
+        colorScheme="light"
+        style={styles.hostStyle}
+      >
+        <ComposeBtn
+          onClick={disabled ? undefined : onPress}
+          enabled={!disabled}
+          modifiers={btnModifiers}
+        >
+          <ComposeText maxLines={1}>{title}</ComposeText>
+        </ComposeBtn>
+      </Host>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   wrapper: {
+    width: "100%",
     alignSelf: "stretch",
   },
+  hostStyle: {
+    width: "100%",
+    height: "100%",
+  },
   smallContainer: {
-    minHeight: 34,
+    minHeight: 36,
+    height: 36,
   },
   mediumContainer: {
-    minHeight: 44,
+    minHeight: 46,
+    height: 46,
   },
   largeContainer: {
-    minHeight: 52,
+    minHeight: 54,
+    height: 54,
   },
 });
