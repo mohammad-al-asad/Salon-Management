@@ -17,47 +17,7 @@ import { useRouter } from "expo-router";
 import Svg, { Path } from "react-native-svg";
 import Avatar from "@/components/Avatar";
 import ExportReportModal from "./ExportReportModal";
-
-// Appointments for Receipt modal
-const receiptAppointmentsData = [
-  {
-    id: 1,
-    name: "Maria Rodriguez",
-    time: "11:00 AM",
-    service: "Haircut & Styling",
-    teamMember: "Mada",
-    estimatedPrice: "€ 350",
-    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80",
-  },
-  {
-    id: 2,
-    name: "Sophia Rossi",
-    time: "12:30 PM",
-    service: "Full Balayage & Cut",
-    teamMember: "Angelica",
-    estimatedPrice: "€ 220",
-    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80",
-  },
-  {
-    id: 3,
-    name: "Elena Romano",
-    time: "02:15 PM",
-    service: "Keratin Treatment",
-    teamMember: "Marco",
-    estimatedPrice: "€ 180",
-    avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=100&q=80",
-  },
-  {
-    id: 4,
-    name: "Giulia Bianchi",
-    time: "04:00 PM",
-    service: "Facial & Spa Treatment",
-    teamMember: "Mada",
-    estimatedPrice: "€ 140",
-    avatar: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=100&q=80",
-  },
-];
-
+import NewReceiptModal from "@/components/finance/modals/NewReceiptModal";
 type SettingsViewState =
   | "DISCONNECTED"
   | "SEARCHING"
@@ -81,7 +41,6 @@ export default function DailySummaryCard() {
   const [isExportOpen, setIsExportOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isNewReceiptOpen, setIsNewReceiptOpen] = useState(false);
-  const [isIndependentFormOpen, setIsIndependentFormOpen] = useState(false);
   const [isCloseRegisterOpen, setIsCloseRegisterOpen] = useState(false);
   const [isCloseSuccessOpen, setIsCloseSuccessOpen] = useState(false);
   const [isOpenRegisterModalOpen, setIsOpenRegisterModalOpen] = useState(false);
@@ -101,13 +60,6 @@ export default function DailySummaryCard() {
       setIsMenuOpen(true);
     }
   };
-
-  // New Receipt search & form states
-  const [receiptSearchTerm, setReceiptSearchTerm] = useState("");
-  const [indClientName, setIndClientName] = useState("");
-  const [indServiceName, setIndServiceName] = useState("");
-  const [indAmount, setIndAmount] = useState("");
-  const [indPaymentMethod, setIndPaymentMethod] = useState<"Card" | "Cash" | "Online">("Card");
 
   // Cash Register Settings Wizard State
   const [settingsView, setSettingsView] = useState<SettingsViewState>("CONNECTED");
@@ -134,53 +86,6 @@ export default function DailySummaryCard() {
     return () => clearInterval(interval);
   }, [isSettingsOpen, settingsView]);
 
-  // Handle Independent Receipt Creation
-  const handleGenerateIndependentReceipt = () => {
-    if (!indClientName || !indAmount) {
-      Alert.alert("Required Fields", "Please enter client name and amount.");
-      return;
-    }
-    const val = parseFloat(indAmount.replace(/[^0-9.]/g, "")) || 0;
-    setTotalReceived((prev) => prev + val);
-    setReceiptsCount((prev) => prev + 1);
-    const newId = `#R${Math.floor(1000 + Math.random() * 9000)}`;
-    setLastReceipt(newId);
-
-    setIsIndependentFormOpen(false);
-    setIsNewReceiptOpen(false);
-    setIndClientName("");
-    setIndServiceName("");
-    setIndAmount("");
-
-    Alert.alert(
-      "Receipt Generated",
-      `Receipt ${newId} for €${val.toFixed(2)} issued successfully.`,
-      [
-        { text: "View All", onPress: () => router.push("/payments") },
-        { text: "OK" },
-      ]
-    );
-  };
-
-  // Handle Appointment Receipt selection
-  const handleSelectAppointmentReceipt = (apt: (typeof receiptAppointmentsData)[0]) => {
-    setIsNewReceiptOpen(false);
-    const val = parseFloat(apt.estimatedPrice.replace(/[^0-9.]/g, "")) || 0;
-    setTotalReceived((prev) => prev + val);
-    setReceiptsCount((prev) => prev + 1);
-    const newId = `#R${Math.floor(1000 + Math.random() * 9000)}`;
-    setLastReceipt(newId);
-
-    Alert.alert(
-      "Appointment Receipt Created",
-      `Receipt ${newId} created for ${apt.name} (${apt.service}) for ${apt.estimatedPrice}.`,
-      [
-        { text: "Print Receipt", onPress: () => Alert.alert("Printing", "Printing 80mm fiscal receipt via Bluetooth...") },
-        { text: "Done" },
-      ]
-    );
-  };
-
   // Close Register Confirm
   const handleConfirmCloseRegister = () => {
     setIsCloseRegisterOpen(false);
@@ -194,17 +99,6 @@ export default function DailySummaryCard() {
     setIsRegisterOpen(true);
     setIsOpenSuccessOpen(true);
   };
-
-  const filteredReceiptAppointments = receiptAppointmentsData.filter((apt) => {
-    const q = receiptSearchTerm.toLowerCase().trim();
-    if (!q) return true;
-    return (
-      apt.name.toLowerCase().includes(q) ||
-      apt.service.toLowerCase().includes(q) ||
-      apt.teamMember.toLowerCase().includes(q) ||
-      apt.time.toLowerCase().includes(q)
-    );
-  });
 
   return (
     <View style={styles.card}>
@@ -313,197 +207,11 @@ export default function DailySummaryCard() {
         </TouchableOpacity>
       </View>
 
-      {/* ======================================================== */}
-      {/* 1. NEW RECEIPT MODAL (Select Appointment or Independent) */}
-      {/* ======================================================== */}
-      <Modal
+      {/* 1. NEW RECEIPT MODAL */}
+      <NewReceiptModal
         visible={isNewReceiptOpen}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setIsNewReceiptOpen(false)}
-      >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
-          style={styles.modalOverlayBottom}
-        >
-          <View style={styles.modalSheet}>
-            <View style={styles.modalHeader}>
-              <View>
-                <Text style={styles.modalTitle}>New Receipt</Text>
-                <Text style={styles.modalSubtitle}>Select an appointment or create an independent receipt</Text>
-              </View>
-              <TouchableOpacity
-                onPress={() => setIsNewReceiptOpen(false)}
-                style={styles.modalCloseBtn}
-              >
-                <Ionicons name="close" size={20} color="#64748B" />
-              </TouchableOpacity>
-            </View>
-
-            <ScrollView showsVerticalScrollIndicator={false}>
-              {/* Option A: Independent Receipt Button */}
-              <TouchableOpacity
-                style={styles.independentCard}
-                onPress={() => {
-                  setIsNewReceiptOpen(false);
-                  setIsIndependentFormOpen(true);
-                }}
-                activeOpacity={0.8}
-              >
-                <View style={styles.independentLeft}>
-                  <View style={styles.plusCircle}>
-                    <Ionicons name="add" size={20} color="#635BFF" />
-                  </View>
-                  <View>
-                    <Text style={styles.independentTitle}>Create independent Receipt</Text>
-                    <Text style={styles.independentSub}>Not linked to any appointment</Text>
-                  </View>
-                </View>
-                <Ionicons name="chevron-forward" size={18} color="#635BFF" />
-              </TouchableOpacity>
-
-              {/* Section Header: Or Select Specific Appointment */}
-              <Text style={styles.sectionHeading}>Or select specific appointment</Text>
-
-              {/* Search Bar */}
-              <View style={styles.searchBox}>
-                <Ionicons name="search-outline" size={16} color="#94A3B8" />
-                <TextInput
-                  style={styles.searchInput}
-                  placeholder="Search an appointment"
-                  placeholderTextColor="#94A3B8"
-                  value={receiptSearchTerm}
-                  onChangeText={setReceiptSearchTerm}
-                />
-                {receiptSearchTerm ? (
-                  <TouchableOpacity onPress={() => setReceiptSearchTerm("")}>
-                    <Ionicons name="close-circle" size={16} color="#94A3B8" />
-                  </TouchableOpacity>
-                ) : null}
-              </View>
-
-              {/* Appointment Items List */}
-              <View style={styles.receiptApptList}>
-                {filteredReceiptAppointments.map((apt) => (
-                  <TouchableOpacity
-                    key={apt.id}
-                    style={styles.receiptApptItem}
-                    onPress={() => handleSelectAppointmentReceipt(apt)}
-                    activeOpacity={0.7}
-                  >
-                    <Avatar name={apt.name} uri={apt.avatar} size={42} />
-                    <View style={styles.receiptApptInfo}>
-                      <Text style={styles.receiptApptName}>
-                        {apt.name} • <Text style={styles.receiptApptTime}>{apt.time}</Text>
-                      </Text>
-                      <Text style={styles.receiptApptService}>Service: {apt.service}</Text>
-                      <Text style={styles.receiptApptStaff}>Team: {apt.teamMember}</Text>
-                    </View>
-
-                    <View style={styles.receiptApptRight}>
-                      <Text style={styles.estLabel}>ESTIMATED</Text>
-                      <Text style={styles.estPrice}>{apt.estimatedPrice}</Text>
-                      <Ionicons name="chevron-forward" size={16} color="#635BFF" />
-                    </View>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </ScrollView>
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
-
-      {/* ======================================================== */}
-      {/* 2. INDEPENDENT RECEIPT FORM MODAL */}
-      {/* ======================================================== */}
-      <Modal
-        visible={isIndependentFormOpen}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setIsIndependentFormOpen(false)}
-      >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
-          style={styles.modalOverlayBottom}
-        >
-          <View style={styles.modalSheet}>
-            <View style={styles.modalHeader}>
-              <View>
-                <Text style={styles.modalTitle}>Independent Receipt</Text>
-                <Text style={styles.modalSubtitle}>Quick sale checkout</Text>
-              </View>
-              <TouchableOpacity
-                onPress={() => setIsIndependentFormOpen(false)}
-                style={styles.modalCloseBtn}
-              >
-                <Ionicons name="close" size={20} color="#64748B" />
-              </TouchableOpacity>
-            </View>
-
-            <ScrollView showsVerticalScrollIndicator={false}>
-              <View style={styles.inputGroup}>
-                <Text style={styles.inputLabel}>Client Name *</Text>
-                <TextInput
-                  style={styles.textInput}
-                  placeholder="e.g. Maria Rodriguez"
-                  placeholderTextColor="#94A3B8"
-                  value={indClientName}
-                  onChangeText={setIndClientName}
-                />
-              </View>
-
-              <View style={styles.inputGroup}>
-                <Text style={styles.inputLabel}>Service / Product</Text>
-                <TextInput
-                  style={styles.textInput}
-                  placeholder="e.g. Balayage & Cut"
-                  placeholderTextColor="#94A3B8"
-                  value={indServiceName}
-                  onChangeText={setIndServiceName}
-                />
-              </View>
-
-              <View style={styles.inputGroup}>
-                <Text style={styles.inputLabel}>Amount (€) *</Text>
-                <TextInput
-                  style={styles.textInput}
-                  placeholder="0.00"
-                  placeholderTextColor="#94A3B8"
-                  keyboardType="decimal-pad"
-                  value={indAmount}
-                  onChangeText={setIndAmount}
-                />
-              </View>
-
-              <Text style={styles.inputLabel}>Payment Method</Text>
-              <View style={styles.paymentMethodRow}>
-                {(["Card", "Cash", "Online"] as const).map((m) => {
-                  const active = indPaymentMethod === m;
-                  return (
-                    <TouchableOpacity
-                      key={m}
-                      style={[styles.paymentMethodChip, active && styles.paymentMethodChipActive]}
-                      onPress={() => setIndPaymentMethod(m)}
-                    >
-                      <Text style={[styles.paymentMethodText, active && styles.paymentMethodTextActive]}>
-                        {m}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-
-              <TouchableOpacity
-                style={styles.primaryActionBtn}
-                onPress={handleGenerateIndependentReceipt}
-                activeOpacity={0.85}
-              >
-                <Text style={styles.primaryActionBtnText}>Generate Receipt</Text>
-              </TouchableOpacity>
-            </ScrollView>
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
+        onClose={() => setIsNewReceiptOpen(false)}
+      />
 
       {/* ======================================================== */}
       {/* 3. CLOSE CASH REGISTER MODAL (With Revenue Donut Chart)  */}
@@ -515,130 +223,138 @@ export default function DailySummaryCard() {
         onRequestClose={() => setIsCloseRegisterOpen(false)}
       >
         <View style={styles.modalOverlayCenter}>
-          <ScrollView
-            contentContainerStyle={styles.centerModalScroll}
-            showsVerticalScrollIndicator={false}
+          <KeyboardAvoidingView
+            behavior={Platform.OS === "ios" ? "padding" : undefined}
+            style={styles.closeRegisterWrapper}
           >
             <View style={styles.closeRegisterCard}>
-              {/* Icon & Title */}
-              <View style={styles.closeIconCircle}>
-                <Ionicons name="briefcase-outline" size={28} color="#635BFF" />
-              </View>
-              <Text style={styles.closeTitle}>Are you sure you want to close today's cash register?</Text>
-              <Text style={styles.closeSub}>Please review the summary before proceeding.</Text>
-
-              {/* 3 Summary Cards */}
-              <View style={styles.closeSummaryGrid}>
-                <View style={[styles.closeSummaryBox, { backgroundColor: "#635BFF" }]}>
-                  <Text style={styles.closeSummaryVal}>€ 2,300</Text>
-                  <Text style={styles.closeSummaryLbl}>Total received</Text>
+              <ScrollView
+                style={styles.closeRegisterScroll}
+                contentContainerStyle={styles.closeRegisterScrollContent}
+                showsVerticalScrollIndicator={false}
+              >
+                {/* Icon & Title */}
+                <View style={styles.closeIconCircle}>
+                  <Ionicons name="briefcase-outline" size={26} color="#635BFF" />
                 </View>
+                <Text style={styles.closeTitle}>Are you sure you want to close today's cash register?</Text>
+                <Text style={styles.closeSub}>Please review the summary before proceeding.</Text>
 
-                <View style={[styles.closeSummaryBox, { backgroundColor: "#22C55E" }]}>
-                  <Text style={styles.closeSummaryVal}>+ € 1,300</Text>
-                  <Text style={styles.closeSummaryLbl}>Agenzia delle entrate</Text>
-                </View>
+                {/* 3 Summary Cards */}
+                <View style={styles.closeSummaryGrid}>
+                  <View style={[styles.closeSummaryBox, { backgroundColor: "#635BFF" }]}>
+                    <Text style={styles.closeSummaryVal} numberOfLines={1} adjustsFontSizeToFit>€ 2,300</Text>
+                    <Text style={styles.closeSummaryLbl} numberOfLines={2}>Total received</Text>
+                  </View>
 
-                <View style={[styles.closeSummaryBox, { backgroundColor: "#14B8A6" }]}>
-                  <Text style={styles.closeSummaryVal}>12</Text>
-                  <Text style={styles.closeSummaryLbl}>Receipts issued</Text>
-                </View>
-              </View>
+                  <View style={[styles.closeSummaryBox, { backgroundColor: "#22C55E" }]}>
+                    <Text style={styles.closeSummaryVal} numberOfLines={1} adjustsFontSizeToFit>+ € 1,300</Text>
+                    <Text style={styles.closeSummaryLbl} numberOfLines={2}>Agenzia delle entrate</Text>
+                  </View>
 
-              {/* Revenue per Payment Method Graphic */}
-              <View style={styles.revenueMethodCard}>
-                <Text style={styles.revenueMethodTitle}>Revenue per Payment Method</Text>
-
-                {/* Semicircular breakdown */}
-                <View style={styles.donutGaugeWrapper}>
-                  <Svg width={180} height={100} viewBox="0 0 180 100">
-                    <Path
-                      d="M 20 90 A 70 70 0 0 1 50 35"
-                      fill="none"
-                      stroke="#635BFF"
-                      strokeWidth={14}
-                      strokeLinecap="round"
-                    />
-                    <Path
-                      d="M 55 30 A 70 70 0 0 1 90 20"
-                      fill="none"
-                      stroke="#FBBF24"
-                      strokeWidth={14}
-                      strokeLinecap="round"
-                    />
-                    <Path
-                      d="M 95 20 A 70 70 0 0 1 130 35"
-                      fill="none"
-                      stroke="#06B6D4"
-                      strokeWidth={14}
-                      strokeLinecap="round"
-                    />
-                    <Path
-                      d="M 135 40 A 70 70 0 0 1 160 90"
-                      fill="none"
-                      stroke="#22C55E"
-                      strokeWidth={14}
-                      strokeLinecap="round"
-                    />
-                  </Svg>
-                  <View style={styles.gaugeCenterLabel}>
-                    <Text style={styles.gaugeCenterPrice}>€ 2,300</Text>
-                    <Text style={styles.gaugeCenterSub}>Total Received</Text>
+                  <View style={[styles.closeSummaryBox, { backgroundColor: "#14B8A6" }]}>
+                    <Text style={styles.closeSummaryVal} numberOfLines={1} adjustsFontSizeToFit>12</Text>
+                    <Text style={styles.closeSummaryLbl} numberOfLines={2}>Receipts issued</Text>
                   </View>
                 </View>
 
-                {/* Payment Methods Legend */}
-                <View style={styles.legendWrap}>
-                  <View style={styles.legendTag}>
-                    <View style={[styles.dotTiny, { backgroundColor: "#635BFF" }]} />
-                    <Text style={styles.legendTagText}>Direct Debit</Text>
+                {/* Revenue per Payment Method Graphic */}
+                <View style={styles.revenueMethodCard}>
+                  <Text style={styles.revenueMethodTitle}>Revenue per Payment Method</Text>
+
+                  {/* Semicircular breakdown */}
+                  <View style={styles.donutGaugeWrapper}>
+                    <Svg width={180} height={100} viewBox="0 0 180 100">
+                      <Path
+                        d="M 20 90 A 70 70 0 0 1 50 35"
+                        fill="none"
+                        stroke="#635BFF"
+                        strokeWidth={14}
+                        strokeLinecap="round"
+                      />
+                      <Path
+                        d="M 55 30 A 70 70 0 0 1 90 20"
+                        fill="none"
+                        stroke="#FBBF24"
+                        strokeWidth={14}
+                        strokeLinecap="round"
+                      />
+                      <Path
+                        d="M 95 20 A 70 70 0 0 1 130 35"
+                        fill="none"
+                        stroke="#06B6D4"
+                        strokeWidth={14}
+                        strokeLinecap="round"
+                      />
+                      <Path
+                        d="M 135 40 A 70 70 0 0 1 160 90"
+                        fill="none"
+                        stroke="#22C55E"
+                        strokeWidth={14}
+                        strokeLinecap="round"
+                      />
+                    </Svg>
+                    <View style={styles.gaugeCenterLabel}>
+                      <Text style={styles.gaugeCenterPrice}>€ 2,300</Text>
+                      <Text style={styles.gaugeCenterSub}>Total Received</Text>
+                    </View>
                   </View>
-                  <View style={styles.legendTag}>
-                    <View style={[styles.dotTiny, { backgroundColor: "#FBBF24" }]} />
-                    <Text style={styles.legendTagText}>Bank Transfer</Text>
-                  </View>
-                  <View style={styles.legendTag}>
-                    <View style={[styles.dotTiny, { backgroundColor: "#06B6D4" }]} />
-                    <Text style={styles.legendTagText}>Credit Card</Text>
-                  </View>
-                  <View style={styles.legendTag}>
-                    <View style={[styles.dotTiny, { backgroundColor: "#22C55E" }]} />
-                    <Text style={styles.legendTagText}>Cash</Text>
+
+                  {/* Payment Methods Legend */}
+                  <View style={styles.legendWrap}>
+                    <View style={styles.legendTag}>
+                      <View style={[styles.dotTiny, { backgroundColor: "#635BFF" }]} />
+                      <Text style={styles.legendTagText}>Direct Debit</Text>
+                    </View>
+                    <View style={styles.legendTag}>
+                      <View style={[styles.dotTiny, { backgroundColor: "#FBBF24" }]} />
+                      <Text style={styles.legendTagText}>Bank Transfer</Text>
+                    </View>
+                    <View style={styles.legendTag}>
+                      <View style={[styles.dotTiny, { backgroundColor: "#06B6D4" }]} />
+                      <Text style={styles.legendTagText}>Credit Card</Text>
+                    </View>
+                    <View style={styles.legendTag}>
+                      <View style={[styles.dotTiny, { backgroundColor: "#22C55E" }]} />
+                      <Text style={styles.legendTagText}>Cash</Text>
+                    </View>
                   </View>
                 </View>
-              </View>
 
-              {/* Notes input */}
-              <View style={{ width: "100%", marginBottom: 16 }}>
-                <Text style={styles.inputLabel}>Notes (optional)</Text>
-                <TextInput
-                  style={[styles.textInput, { height: 60, textAlignVertical: "top" }]}
-                  placeholder="Add closing note for today"
-                  placeholderTextColor="#94A3B8"
-                  multiline
-                  value={closeNotes}
-                  onChangeText={setCloseNotes}
-                />
-              </View>
+                {/* Notes input */}
+                <View style={{ width: "100%", marginBottom: 16 }}>
+                  <Text style={styles.inputLabel}>Notes (optional)</Text>
+                  <TextInput
+                    style={[styles.textInput, { height: 60, textAlignVertical: "top" }]}
+                    placeholder="Add closing note for today"
+                    placeholderTextColor="#94A3B8"
+                    multiline
+                    value={closeNotes}
+                    onChangeText={setCloseNotes}
+                  />
+                </View>
 
-              {/* Buttons */}
-              <View style={styles.modalBtnRow}>
-                <TouchableOpacity
-                  style={styles.modalCancelBtn}
-                  onPress={() => setIsCloseRegisterOpen(false)}
-                >
-                  <Text style={styles.modalCancelBtnText}>Cancel</Text>
-                </TouchableOpacity>
+                {/* Buttons */}
+                <View style={styles.modalBtnRow}>
+                  <TouchableOpacity
+                    style={styles.modalCancelBtn}
+                    onPress={() => setIsCloseRegisterOpen(false)}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={styles.modalCancelBtnText}>Cancel</Text>
+                  </TouchableOpacity>
 
-                <TouchableOpacity
-                  style={[styles.modalActionBtn, { backgroundColor: "#635BFF" }]}
-                  onPress={handleConfirmCloseRegister}
-                >
-                  <Text style={styles.modalActionBtnText}>Close Now</Text>
-                </TouchableOpacity>
-              </View>
+                  <TouchableOpacity
+                    style={[styles.modalActionBtn, { backgroundColor: "#635BFF" }]}
+                    onPress={handleConfirmCloseRegister}
+                    activeOpacity={0.85}
+                  >
+                    <Text style={styles.modalActionBtnText}>Close Now</Text>
+                  </TouchableOpacity>
+                </View>
+              </ScrollView>
             </View>
-          </ScrollView>
+          </KeyboardAvoidingView>
         </View>
       </Modal>
 
@@ -826,6 +542,7 @@ export default function DailySummaryCard() {
               </TouchableOpacity>
             </View>
 
+            <ScrollView showsVerticalScrollIndicator={false} style={{ width: "100%" }}>
             {/* State: CONNECTED */}
             {settingsView === "CONNECTED" && (
               <View>
@@ -940,6 +657,7 @@ export default function DailySummaryCard() {
                 </View>
               </View>
             )}
+            </ScrollView>
           </View>
         </View>
       </Modal>
@@ -1006,8 +724,8 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     borderColor: "#E2E8F0",
-    padding: 18,
-    marginHorizontal: 20,
+    padding: 16,
+    marginHorizontal: 16,
     marginBottom: 16,
     shadowColor: "#000000",
     shadowOffset: { width: 0, height: 4 },
@@ -1195,7 +913,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(15, 23, 42, 0.5)",
     justifyContent: "center",
     alignItems: "center",
-    padding: 20,
+    padding: 16,
   },
   centerModalScroll: {
     flexGrow: 1,
@@ -1408,28 +1126,50 @@ const styles = StyleSheet.create({
   },
 
   // Close Register Modal
+  closeRegisterWrapper: {
+    width: "100%",
+    maxWidth: 390,
+    maxHeight: "90%",
+    alignItems: "center",
+    justifyContent: "center",
+  },
   closeRegisterCard: {
     width: "100%",
-    maxWidth: 420,
+    maxHeight: "100%",
     backgroundColor: "#FFFFFF",
     borderRadius: 20,
-    padding: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 18,
     alignItems: "center",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.15,
+    shadowRadius: 16,
+    elevation: 8,
+  },
+  closeRegisterScroll: {
+    width: "100%",
+  },
+  closeRegisterScrollContent: {
+    alignItems: "center",
+    paddingBottom: 4,
   },
   closeIconCircle: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+    width: 54,
+    height: 54,
+    borderRadius: 27,
     backgroundColor: "#EEF2FF",
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 12,
+    marginBottom: 10,
   },
   closeTitle: {
     fontSize: 16,
     fontFamily: "Manrope_700Bold",
     color: "#1E293B",
     textAlign: "center",
+    lineHeight: 22,
+    paddingHorizontal: 8,
     marginBottom: 4,
   },
   closeSub: {
@@ -1437,46 +1177,53 @@ const styles = StyleSheet.create({
     fontFamily: "Manrope_500Medium",
     color: "#94A3B8",
     textAlign: "center",
-    marginBottom: 16,
+    marginBottom: 14,
+    paddingHorizontal: 10,
   },
   closeSummaryGrid: {
     flexDirection: "row",
-    gap: 8,
+    gap: 6,
     width: "100%",
-    marginBottom: 16,
+    marginBottom: 14,
   },
   closeSummaryBox: {
     flex: 1,
-    padding: 10,
+    paddingVertical: 8,
+    paddingHorizontal: 4,
     borderRadius: 10,
     alignItems: "center",
+    justifyContent: "center",
+    minHeight: 52,
   },
   closeSummaryVal: {
-    fontSize: 14,
+    fontSize: 13,
     fontFamily: "Manrope_700Bold",
     color: "#FFFFFF",
+    textAlign: "center",
   },
   closeSummaryLbl: {
     fontSize: 9,
-    fontFamily: "Manrope_500Medium",
-    color: "rgba(255, 255, 255, 0.85)",
+    fontFamily: "Manrope_600SemiBold",
+    color: "rgba(255, 255, 255, 0.9)",
     marginTop: 2,
     textAlign: "center",
+    lineHeight: 12,
   },
   revenueMethodCard: {
     width: "100%",
     borderWidth: 1,
     borderColor: "#E2E8F0",
     borderRadius: 14,
-    padding: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 10,
     alignItems: "center",
-    marginBottom: 16,
+    marginBottom: 14,
   },
   revenueMethodTitle: {
     fontSize: 12,
     fontFamily: "Manrope_700Bold",
     color: "#1E293B",
-    marginBottom: 6,
+    marginBottom: 4,
   },
   donutGaugeWrapper: {
     position: "relative",
@@ -1502,8 +1249,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "center",
-    gap: 10,
-    marginTop: 10,
+    alignItems: "center",
+    columnGap: 12,
+    rowGap: 6,
+    marginTop: 8,
+    width: "100%",
+    paddingHorizontal: 4,
   },
   legendTag: {
     flexDirection: "row",
@@ -1541,7 +1292,7 @@ const styles = StyleSheet.create({
     color: "#64748B",
   },
   modalActionBtn: {
-    flex: 1.5,
+    flex: 1.2,
     height: 44,
     borderRadius: 12,
     flexDirection: "row",
@@ -1615,10 +1366,11 @@ const styles = StyleSheet.create({
   // Settings Card
   settingsCard: {
     width: "100%",
-    maxWidth: 420,
+    maxWidth: 390,
+    maxHeight: "90%",
     backgroundColor: "#FFFFFF",
     borderRadius: 20,
-    padding: 20,
+    padding: 18,
   },
   connectedBadge: {
     flexDirection: "row",

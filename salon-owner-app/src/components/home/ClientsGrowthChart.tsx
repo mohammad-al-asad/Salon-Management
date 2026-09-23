@@ -19,7 +19,9 @@ import Svg, {
 import ExportReportModal from "./ExportReportModal";
 
 const SCREEN_WIDTH = Dimensions.get("window").width;
-const CHART_WIDTH = SCREEN_WIDTH - 40 - 36; // screen width - outer margin - card padding
+const OUTER_MARGIN = 32; // 16 left + 16 right
+const CARD_PADDING = 32; // 16 left + 16 right
+const CHART_WIDTH = SCREEN_WIDTH - OUTER_MARGIN - CARD_PADDING;
 
 export default function ClientsGrowthChart() {
   const [selectedPeriod, setSelectedPeriod] = useState<"Monthly" | "Weekly" | "Yearly">("Monthly");
@@ -257,8 +259,8 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     borderColor: "#E2E8F0",
-    padding: 18,
-    marginHorizontal: 20,
+    padding: 16,
+    marginHorizontal: 16,
     marginBottom: 16,
     shadowColor: "#000000",
     shadowOffset: { width: 0, height: 4 },

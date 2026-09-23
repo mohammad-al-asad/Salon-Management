@@ -10,12 +10,12 @@ import {
   Alert,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { GiftCardRecord } from "../financeData";
+import { WebGiftCardRecord } from "../financeData";
 
 interface AddGiftCardModalProps {
   visible: boolean;
   onClose: () => void;
-  onSave: (giftCard: GiftCardRecord) => void;
+  onSave: (giftCard: WebGiftCardRecord) => void;
 }
 
 export default function AddGiftCardModal({ visible, onClose, onSave }: AddGiftCardModalProps) {
@@ -36,22 +36,16 @@ export default function AddGiftCardModal({ visible, onClose, onSave }: AddGiftCa
     const num = parseFloat(amount.replace(/[^0-9.]/g, "")) || 0;
     const randomCode = name.toUpperCase().replace(/\s+/g, "-").slice(0, 10) + "-" + Math.floor(100 + Math.random() * 900);
 
-    const newCard: GiftCardRecord = {
-      id: `g_${Date.now()}`,
-      code: randomCode,
-      name: name.trim(),
-      recipient: {
-        name: recipientName.trim(),
-        email: recipientEmail.trim() || `${recipientName.toLowerCase().replace(/\s+/g, ".")}@example.com`,
-      },
-      amount: `€ ${num.toFixed(2)}`,
-      balance: `€ ${num.toFixed(2)}`,
-      usageLimit,
-      eligibleServices,
+    const newCard: WebGiftCardRecord = {
+      id: `#${Math.floor(1000 + Math.random() * 9000)}`,
       issueDate: "Today",
       expirationDate: "In " + expirationMonths,
-      usageStatus: "Not Used",
-      status: "Active",
+      amount: num,
+      eligibleServices,
+      usageLimit: parseInt(usageLimit) || 1,
+      status: "No-Used",
+      subStatus: "Active",
+      receiverName: recipientName.trim(),
     };
 
     onSave(newCard);

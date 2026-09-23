@@ -19,6 +19,7 @@ export default function Layout() {
       <Drawer.Screen name="roles" />
       <Drawer.Screen name="support" />
       <Drawer.Screen name="settings" />
+      <Drawer.Screen name="checkout" />
     </Drawer>
   );
 }

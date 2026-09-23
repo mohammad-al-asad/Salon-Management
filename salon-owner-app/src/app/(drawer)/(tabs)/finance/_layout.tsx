@@ -9,6 +9,7 @@ export default function FinanceLayout() {
       <Stack.Screen name="automations" />
       <Stack.Screen name="import" />
       <Stack.Screen name="gift-cards/add" />
+      <Stack.Screen name="checkout" />
     </Stack>
   );
 }

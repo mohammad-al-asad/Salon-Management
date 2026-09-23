@@ -34,6 +34,7 @@ import RefundPaymentModal from "@/components/finance/modals/RefundPaymentModal";
 import CancelReceiptModal from "@/components/finance/modals/CancelReceiptModal";
 import PrintReceiptModal from "@/components/finance/modals/PrintReceiptModal";
 import AddReceiptModal from "@/components/finance/modals/AddReceiptModal";
+import NewReceiptModal from "@/components/finance/modals/NewReceiptModal";
 import ViewReceiptModal from "@/components/finance/modals/ViewReceiptModal";
 import EditReceiptModal from "@/components/finance/modals/EditReceiptModal";
 import DeleteReceiptModal from "@/components/finance/modals/DeleteReceiptModal";
@@ -857,14 +858,10 @@ export default function FinanceScreen() {
         }}
       />
 
-      {/* Add Receipt Modal */}
-      <AddReceiptModal
+      {/* New Receipt Modal */}
+      <NewReceiptModal
         visible={isAddReceiptOpen}
         onClose={() => setIsAddReceiptOpen(false)}
-        onSave={(newReceipt) => {
-          setReceipts([newReceipt, ...receipts]);
-          Alert.alert("Success", "Receipt created successfully!");
-        }}
       />
 
       {/* View Receipt Modal */}
