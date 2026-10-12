@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
 import { View, StyleSheet, ScrollView, Alert } from "react-native";
 import Header from "@/components/Header";
+import TabRootInset from "@/components/ui/TabRootInset";
 import { colors } from "@/constants/figmaTheme";
 import WeeklyScheduleView from "@/components/shifts/WeeklyScheduleView";
 import AnchoredMenu, { MenuAnchor, MenuOption, measureAnchor } from "@/components/shifts/AnchoredMenu";
@@ -140,79 +141,81 @@ export default function ScheduledShiftsScreen() {
     : [];
 
   return (
-    <View style={styles.container}>
-      <Header />
+    <TabRootInset>
+      <View style={styles.container}>
+        <Header />
 
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <TitleCard
-          title="Scheduled Shifts"
-          actions={
-            <>
-              <SoftButton label="Export Data" onPress={handleExport} style={figmaStyles.flex1} />
-              <PrimaryButton
-                label="Add"
-                chevron
-                btnRef={addBtnRef}
-                onPress={() => measureAnchor(addBtnRef, setAddMenuAnchor)}
-                style={figmaStyles.flex1}
-              />
-            </>
+        <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+          <TitleCard
+            title="Scheduled Shifts"
+            actions={
+              <>
+                <SoftButton label="Export Data" onPress={handleExport} style={figmaStyles.flex1} />
+                <PrimaryButton
+                  label="Add"
+                  chevron
+                  btnRef={addBtnRef}
+                  onPress={() => measureAnchor(addBtnRef, setAddMenuAnchor)}
+                  style={figmaStyles.flex1}
+                />
+              </>
+            }
+          />
+
+          <WeeklyScheduleView
+            weekStart={weekStart}
+            schedule={schedule}
+            onPrevWeek={() => setWeekStart((w) => addDays(w, -7))}
+            onNextWeek={() => setWeekStart((w) => addDays(w, 7))}
+            onEntryPress={(date, entry, node) => measureAnchor({ current: node }, (anchor) => setEntryMenu({ anchor, date, entry }))}
+            onEmptyDayPress={(date) => setEditingDay(date)}
+          />
+        </ScrollView>
+
+        <AnchoredMenu
+          visible={!!addMenuAnchor}
+          anchor={addMenuAnchor}
+          options={ADD_OPTIONS}
+          onClose={() => setAddMenuAnchor(null)}
+          onSelect={handleAddSelect}
+          width={200}
+          align="right"
+        />
+
+        <AnchoredMenu
+          visible={!!entryMenu}
+          anchor={entryMenu?.anchor ?? null}
+          options={
+            entryMenu?.entry.kind === "shift"
+              ? SHIFT_OPTIONS
+              : [{ key: "delete", label: DELETE_LABEL[entryMenu?.entry.kind ?? "time_off"], icon: "trash-outline", iconColor: colors.pink }]
           }
+          onClose={() => setEntryMenu(null)}
+          onSelect={handleEntryMenuSelect}
+          width={entryMenu?.entry.kind === "shift" ? 150 : 200}
         />
 
-        <WeeklyScheduleView
-          weekStart={weekStart}
+        <AddTimeOffModal
+          visible={isTimeOffOpen}
+          onClose={() => setIsTimeOffOpen(false)}
+          onSave={handleSaveTimeOff}
           schedule={schedule}
-          onPrevWeek={() => setWeekStart((w) => addDays(w, -7))}
-          onNextWeek={() => setWeekStart((w) => addDays(w, 7))}
-          onEntryPress={(date, entry, node) => measureAnchor({ current: node }, (anchor) => setEntryMenu({ anchor, date, entry }))}
-          onEmptyDayPress={(date) => setEditingDay(date)}
         />
-      </ScrollView>
+        <AddBlockedTimeModal visible={isBlockedOpen} onClose={() => setIsBlockedOpen(false)} onSave={handleSaveBlocked} />
+        <AddClosedPeriodModal visible={isClosedOpen} onClose={() => setIsClosedOpen(false)} onSave={handleSaveClosed} />
 
-      <AnchoredMenu
-        visible={!!addMenuAnchor}
-        anchor={addMenuAnchor}
-        options={ADD_OPTIONS}
-        onClose={() => setAddMenuAnchor(null)}
-        onSelect={handleAddSelect}
-        width={200}
-        align="right"
-      />
-
-      <AnchoredMenu
-        visible={!!entryMenu}
-        anchor={entryMenu?.anchor ?? null}
-        options={
-          entryMenu?.entry.kind === "shift"
-            ? SHIFT_OPTIONS
-            : [{ key: "delete", label: DELETE_LABEL[entryMenu?.entry.kind ?? "time_off"], icon: "trash-outline", iconColor: colors.pink }]
-        }
-        onClose={() => setEntryMenu(null)}
-        onSelect={handleEntryMenuSelect}
-        width={entryMenu?.entry.kind === "shift" ? 150 : 200}
-      />
-
-      <AddTimeOffModal
-        visible={isTimeOffOpen}
-        onClose={() => setIsTimeOffOpen(false)}
-        onSave={handleSaveTimeOff}
-        schedule={schedule}
-      />
-      <AddBlockedTimeModal visible={isBlockedOpen} onClose={() => setIsBlockedOpen(false)} onSave={handleSaveBlocked} />
-      <AddClosedPeriodModal visible={isClosedOpen} onClose={() => setIsClosedOpen(false)} onSave={handleSaveClosed} />
-
-      {editingDay && (
-        <EditShiftModal
-          key={toISO(editingDay)}
-          visible
-          onClose={() => setEditingDay(null)}
-          dayLabel={formatDayHeader(editingDay)}
-          initialSegments={editingSegments}
-          onSave={handleSaveDay}
-        />
-      )}
-    </View>
+        {editingDay && (
+          <EditShiftModal
+            key={toISO(editingDay)}
+            visible
+            onClose={() => setEditingDay(null)}
+            dayLabel={formatDayHeader(editingDay)}
+            initialSegments={editingSegments}
+            onSave={handleSaveDay}
+          />
+        )}
+      </View>
+    </TabRootInset>
   );
 }
 

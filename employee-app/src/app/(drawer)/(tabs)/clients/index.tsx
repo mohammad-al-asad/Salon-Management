@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Image,
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import Header from "@/components/Header";
+import TabRootInset from "@/components/ui/TabRootInset";
 import { colors, fonts, radius, shadows } from "@/constants/figmaTheme";
 import {
   ALLERGY_COLORS,
@@ -99,199 +100,201 @@ export default function ClientsScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <Header />
+    <TabRootInset>
+      <View style={styles.container}>
+        <Header />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-        {/* Title + actions + filters */}
-        <View style={styles.card}>
-          <Text style={styles.title}>Clients</Text>
-          <View style={styles.actionBar}>
-            <TouchableOpacity
-              style={styles.outlineBtn}
-              onPress={() => router.push("/(drawer)/(tabs)/clients/import" as never)}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.outlineBtnText} numberOfLines={1}>
-                Import Clients
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.softBtn}
-              onPress={() => Alert.alert("Export Data", `${filtered.length} client(s) exported to clients_export.csv.`)}
-              activeOpacity={0.8}
-            >
-              <Ionicons name="download-outline" size={18} color={colors.primary} />
-              <Text style={styles.outlineBtnText} numberOfLines={1}>
-                Export Data
-              </Text>
-            </TouchableOpacity>
-          </View>
-          <TouchableOpacity
-            style={styles.primaryBtn}
-            onPress={() => {
-              setEditingClient(undefined);
-              setFormMode("add");
-            }}
-            activeOpacity={0.85}
-          >
-            <Ionicons name="add" size={20} color={colors.white} />
-            <Text style={styles.primaryBtnText}>Add Client</Text>
-          </TouchableOpacity>
-
-          <View>
-            <View style={styles.filterLabelRow}>
-              <Text style={styles.filterLabel}>Client Since</Text>
-              <Ionicons name="funnel-outline" size={13} color={colors.textMuted} />
+        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          {/* Title + actions + filters */}
+          <View style={styles.card}>
+            <Text style={styles.title}>Clients</Text>
+            <View style={styles.actionBar}>
+              <TouchableOpacity
+                style={styles.outlineBtn}
+                onPress={() => router.push("/(drawer)/(tabs)/clients/import" as never)}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.outlineBtnText} numberOfLines={1}>
+                  Import Clients
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.softBtn}
+                onPress={() => Alert.alert("Export Data", `${filtered.length} client(s) exported to clients_export.csv.`)}
+                activeOpacity={0.8}
+              >
+                <Ionicons name="download-outline" size={18} color={colors.primary} />
+                <Text style={styles.outlineBtnText} numberOfLines={1}>
+                  Export Data
+                </Text>
+              </TouchableOpacity>
             </View>
-            <ChipGroup options={CLIENT_SINCE_OPTIONS} value={clientSince} onChange={setClientSince} />
-          </View>
-          <View>
-            <Text style={styles.filterLabel}>Registration</Text>
-            <ChipGroup options={REGISTRATION_OPTIONS} value={registration} onChange={setRegistration} />
-          </View>
-          <View style={styles.filterSplit}>
-            <View style={{ flex: 1.4 }}>
-              <Text style={styles.filterLabel}>Sales</Text>
-              <View style={styles.rangeRow}>
-                <TextInput
-                  style={styles.rangeInput}
-                  placeholder="€ 0"
-                  placeholderTextColor={colors.textMuted}
-                  keyboardType="numeric"
-                  value={salesMin}
-                  onChangeText={setSalesMin}
-                />
-                <Text style={styles.rangeDash}>-</Text>
-                <TextInput
-                  style={styles.rangeInput}
-                  placeholder="€ 200"
-                  placeholderTextColor={colors.textMuted}
-                  keyboardType="numeric"
-                  value={salesMax}
-                  onChangeText={setSalesMax}
-                />
+            <TouchableOpacity
+              style={styles.primaryBtn}
+              onPress={() => {
+                setEditingClient(undefined);
+                setFormMode("add");
+              }}
+              activeOpacity={0.85}
+            >
+              <Ionicons name="add" size={20} color={colors.white} />
+              <Text style={styles.primaryBtnText}>Add Client</Text>
+            </TouchableOpacity>
+
+            <View>
+              <View style={styles.filterLabelRow}>
+                <Text style={styles.filterLabel}>Client Since</Text>
+                <Ionicons name="funnel-outline" size={13} color={colors.textMuted} />
+              </View>
+              <ChipGroup options={CLIENT_SINCE_OPTIONS} value={clientSince} onChange={setClientSince} />
+            </View>
+            <View>
+              <Text style={styles.filterLabel}>Registration</Text>
+              <ChipGroup options={REGISTRATION_OPTIONS} value={registration} onChange={setRegistration} />
+            </View>
+            <View style={styles.filterSplit}>
+              <View style={{ flex: 1.4 }}>
+                <Text style={styles.filterLabel}>Sales</Text>
+                <View style={styles.rangeRow}>
+                  <TextInput
+                    style={styles.rangeInput}
+                    placeholder="€ 0"
+                    placeholderTextColor={colors.textMuted}
+                    keyboardType="numeric"
+                    value={salesMin}
+                    onChangeText={setSalesMin}
+                  />
+                  <Text style={styles.rangeDash}>-</Text>
+                  <TextInput
+                    style={styles.rangeInput}
+                    placeholder="€ 200"
+                    placeholderTextColor={colors.textMuted}
+                    keyboardType="numeric"
+                    value={salesMax}
+                    onChangeText={setSalesMax}
+                  />
+                </View>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.filterLabel}>Last Appointment</Text>
+                <CompactDropdown value={lastAppointment} options={LAST_APPOINTMENT_OPTIONS} onChange={setLastAppointment} />
               </View>
             </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.filterLabel}>Last Appointment</Text>
-              <CompactDropdown value={lastAppointment} options={LAST_APPOINTMENT_OPTIONS} onChange={setLastAppointment} />
-            </View>
-          </View>
-        </View>
-
-        {/* Table card */}
-        <View style={styles.card}>
-          <View style={styles.searchRow}>
-            <View style={styles.searchBox}>
-              <Ionicons name="search" size={18} color={colors.text} />
-              <TextInput
-                style={styles.searchInput}
-                placeholder="Search"
-                placeholderTextColor={colors.textMuted}
-                value={search}
-                onChangeText={setSearch}
-              />
-            </View>
-            {selectMode && visibleSelected.length > 0 && (
-              <TouchableOpacity style={styles.massDeleteBtn} onPress={() => setDeleteIds(visibleSelected)} activeOpacity={0.8}>
-                <Text style={styles.massDeleteText}>Mass Deletion</Text>
-              </TouchableOpacity>
-            )}
           </View>
 
-          <View style={styles.selectRow}>
-            <FigmaCheckbox state={headerState} onPress={onHeaderCheckbox} label="Select clients" />
-            {selectMode ? (
-              <TouchableOpacity onPress={toggleSelectAll}>
-                <Text style={styles.selectAllLink}>{allSelected ? "Unselect All Clients" : "Select All Clients"}</Text>
-              </TouchableOpacity>
-            ) : (
-              <Text style={styles.selectLabel}>Select</Text>
-            )}
-          </View>
-
-          <RecordList>
-            {pagination.pageItems.map((c) => {
-              const allergy = c.allergies[0];
-              const isSelected = selected.includes(c.id);
-              return (
-                <RecordCard
-                  key={c.id}
-                  selected={selectMode && isSelected}
-                  onPress={() =>
-                    selectMode ? toggleSelected(c.id) : router.push(`/(drawer)/(tabs)/clients/${c.id}` as never)
-                  }
-                  leading={
-                    <>
-                      {selectMode && (
-                        <FigmaCheckbox
-                          state={isSelected ? "checked" : "unchecked"}
-                          onPress={() => toggleSelected(c.id)}
-                          label={`Select ${fullName(c)}`}
-                        />
-                      )}
-                      <Image source={{ uri: c.avatar }} style={styles.avatar} />
-                    </>
-                  }
-                  title={fullName(c)}
-                  subtitle={c.phone}
-                  trailing={
-                    <KebabMenu
-                      items={[
-                        { key: "view", label: "View Details", icon: "eye" },
-                        { key: "book", label: "Book now", icon: "calendar-clear-outline", color: colors.green },
-                        { key: "edit", label: "Edit", icon: "pencil-outline", color: colors.teal },
-                        { key: "delete", label: "Delete", icon: "trash-outline", color: colors.pink },
-                      ]}
-                      onSelect={(k) => handleMenuAction(c, k)}
-                    />
-                  }
-                  fields={[
-                    { label: "Last Appointment", value: c.lastAppointment },
-                    {
-                      label: "Allergies",
-                      value: allergy ? (
-                        <Label label={allergy.name} styleDef={{ bg: ALLERGY_COLORS[allergy.color], text: colors.white }} />
-                      ) : (
-                        "-"
-                      ),
-                    },
-                    { label: "Created at", value: c.createdAt },
-                  ]}
+          {/* Table card */}
+          <View style={styles.card}>
+            <View style={styles.searchRow}>
+              <View style={styles.searchBox}>
+                <Ionicons name="search" size={18} color={colors.text} />
+                <TextInput
+                  style={styles.searchInput}
+                  placeholder="Search"
+                  placeholderTextColor={colors.textMuted}
+                  value={search}
+                  onChangeText={setSearch}
                 />
-              );
-            })}
-          </RecordList>
-          {pagination.pageItems.length === 0 && <EmptyState icon="people-outline" text="No clients match your filters" />}
-          {filtered.length > 0 && <Pagination {...pagination} />}
-        </View>
-      </ScrollView>
+              </View>
+              {selectMode && visibleSelected.length > 0 && (
+                <TouchableOpacity style={styles.massDeleteBtn} onPress={() => setDeleteIds(visibleSelected)} activeOpacity={0.8}>
+                  <Text style={styles.massDeleteText}>Mass Deletion</Text>
+                </TouchableOpacity>
+              )}
+            </View>
 
-      <ClientFormModal
-        visible={formMode !== null}
-        mode={formMode ?? "add"}
-        client={editingClient}
-        onClose={() => setFormMode(null)}
-      />
+            <View style={styles.selectRow}>
+              <FigmaCheckbox state={headerState} onPress={onHeaderCheckbox} label="Select clients" />
+              {selectMode ? (
+                <TouchableOpacity onPress={toggleSelectAll}>
+                  <Text style={styles.selectAllLink}>{allSelected ? "Unselect All Clients" : "Select All Clients"}</Text>
+                </TouchableOpacity>
+              ) : (
+                <Text style={styles.selectLabel}>Select</Text>
+              )}
+            </View>
 
-      <ConfirmDeleteModal
-        visible={!!deleteIds}
-        onClose={() => setDeleteIds(null)}
-        title={deleteIds && deleteIds.length > 1 ? "Delete Clients" : "Delete Client"}
-        message={
-          deleteIds && deleteIds.length > 1
-            ? `Are you sure you want to delete ${deleteIds.length} clients? This action cannot be undone.`
-            : "Are you sure you want to delete this client? This action cannot be undone."
-        }
-        onConfirm={() => {
-          if (deleteIds) {
-            clientsStore.remove(deleteIds);
-            setSelected((s) => s.filter((id) => !deleteIds.includes(id)));
+            <RecordList>
+              {pagination.pageItems.map((c) => {
+                const allergy = c.allergies[0];
+                const isSelected = selected.includes(c.id);
+                return (
+                  <RecordCard
+                    key={c.id}
+                    selected={selectMode && isSelected}
+                    onPress={() =>
+                      selectMode ? toggleSelected(c.id) : router.push(`/(drawer)/(tabs)/clients/${c.id}` as never)
+                    }
+                    leading={
+                      <>
+                        {selectMode && (
+                          <FigmaCheckbox
+                            state={isSelected ? "checked" : "unchecked"}
+                            onPress={() => toggleSelected(c.id)}
+                            label={`Select ${fullName(c)}`}
+                          />
+                        )}
+                        <Image source={{ uri: c.avatar }} style={styles.avatar} />
+                      </>
+                    }
+                    title={fullName(c)}
+                    subtitle={c.phone}
+                    trailing={
+                      <KebabMenu
+                        items={[
+                          { key: "view", label: "View Details", icon: "eye" },
+                          { key: "book", label: "Book now", icon: "calendar-clear-outline", color: colors.green },
+                          { key: "edit", label: "Edit", icon: "pencil-outline", color: colors.teal },
+                          { key: "delete", label: "Delete", icon: "trash-outline", color: colors.pink },
+                        ]}
+                        onSelect={(k) => handleMenuAction(c, k)}
+                      />
+                    }
+                    fields={[
+                      { label: "Last Appointment", value: c.lastAppointment },
+                      {
+                        label: "Allergies",
+                        value: allergy ? (
+                          <Label label={allergy.name} styleDef={{ bg: ALLERGY_COLORS[allergy.color], text: colors.white }} />
+                        ) : (
+                          "-"
+                        ),
+                      },
+                      { label: "Created at", value: c.createdAt },
+                    ]}
+                  />
+                );
+              })}
+            </RecordList>
+            {pagination.pageItems.length === 0 && <EmptyState icon="people-outline" text="No clients match your filters" />}
+            {filtered.length > 0 && <Pagination {...pagination} />}
+          </View>
+        </ScrollView>
+
+        <ClientFormModal
+          visible={formMode !== null}
+          mode={formMode ?? "add"}
+          client={editingClient}
+          onClose={() => setFormMode(null)}
+        />
+
+        <ConfirmDeleteModal
+          visible={!!deleteIds}
+          onClose={() => setDeleteIds(null)}
+          title={deleteIds && deleteIds.length > 1 ? "Delete Clients" : "Delete Client"}
+          message={
+            deleteIds && deleteIds.length > 1
+              ? `Are you sure you want to delete ${deleteIds.length} clients? This action cannot be undone.`
+              : "Are you sure you want to delete this client? This action cannot be undone."
           }
-        }}
-      />
-    </View>
+          onConfirm={() => {
+            if (deleteIds) {
+              clientsStore.remove(deleteIds);
+              setSelected((s) => s.filter((id) => !deleteIds.includes(id)));
+            }
+          }}
+        />
+      </View>
+    </TabRootInset>
   );
 }
 

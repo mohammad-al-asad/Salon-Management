@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, StyleSheet } from "react-native";
 import { router } from "expo-router";
 import Header from "@/components/Header";
+import TabRootInset from "@/components/ui/TabRootInset";
 import CalendarSubHeader from "@/components/calendar/CalendarSubHeader";
 import CalendarBoard from "@/components/calendar/CalendarBoard";
 import CalendarOptionsMenu from "@/components/calendar/CalendarOptionsMenu";
@@ -17,21 +18,23 @@ export default function CalendarScreen() {
   const [menuAnchor, setMenuAnchor] = useState<Anchor | null>(null);
 
   return (
-    <View style={styles.container}>
-      <Header />
-      <CalendarSubHeader
-        active="calendar"
-        onOpenMenu={setMenuAnchor}
-        onAddAppointment={() =>
-          router.push({
-            pathname: "/(drawer)/(tabs)/calendar/add" as any,
-            params: { staffId: CURRENT_EMPLOYEE_ID, date: todayISO(), startTime: "09:00" },
-          })
-        }
-      />
-      <CalendarBoard initialStaffIds={staffList.map((s) => s.id)} />
-      <CalendarOptionsMenu visible={!!menuAnchor} anchor={menuAnchor} onClose={() => setMenuAnchor(null)} />
-    </View>
+    <TabRootInset>
+      <View style={styles.container}>
+        <Header />
+        <CalendarSubHeader
+          active="calendar"
+          onOpenMenu={setMenuAnchor}
+          onAddAppointment={() =>
+            router.push({
+              pathname: "/(drawer)/(tabs)/calendar/add" as any,
+              params: { staffId: CURRENT_EMPLOYEE_ID, date: todayISO(), startTime: "09:00" },
+            })
+          }
+        />
+        <CalendarBoard initialStaffIds={staffList.map((s) => s.id)} />
+        <CalendarOptionsMenu visible={!!menuAnchor} anchor={menuAnchor} onClose={() => setMenuAnchor(null)} />
+      </View>
+    </TabRootInset>
   );
 }
 

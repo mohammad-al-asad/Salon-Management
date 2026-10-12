@@ -28,17 +28,17 @@ export default function TabLayout() {
         <NativeTabs.Trigger.Icon sf="square.grid.2x2" md="dashboard" />
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="calendar">
+      <NativeTabs.Trigger name="calendar" disableAutomaticContentInsets>
         <NativeTabs.Trigger.Label>Appointments</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="calendar" md="calendar_today" />
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="clients">
+      <NativeTabs.Trigger name="clients" disableAutomaticContentInsets>
         <NativeTabs.Trigger.Label>Clients</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="person.2" md="people" />
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="shifts">
+      <NativeTabs.Trigger name="shifts" disableAutomaticContentInsets>
         <NativeTabs.Trigger.Label>Shifts</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="clock" md="schedule" />
       </NativeTabs.Trigger>
