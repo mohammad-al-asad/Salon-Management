@@ -23,7 +23,7 @@
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
-            "expo-router",
+      "expo-router",
       [
         "expo-splash-screen",
         {
@@ -37,6 +37,13 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "d614c5e2-da7e-443e-bd5d-98ad3f12ff61"
+      }
+    },
+    "owner": "mohammad-al-asad"
   }
 }

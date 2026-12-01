@@ -37,6 +37,13 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "5568636c-59e8-47c5-8b93-932de2bd93ad"
+      }
+    },
+    "owner": "mohammad-al-asad"
   }
 }
